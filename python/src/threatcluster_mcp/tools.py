@@ -342,9 +342,33 @@ class ToolRunner:
         fn = getattr(self, f"tool_{name}", None)
         if fn is None:
             raise ToolInputError(f"unknown tool '{name}'")
-        data, cost = await fn(**args)
+        # The API's additive `notice` (a tier clamp, the free field strip or
+        # delay, a Starter trial that started with the call, the checkout
+        # link once the trial is spent) used to stop here: every tool rebuilds
+        # its answer from the rows. Collect each distinct notice the calls
+        # returned and pass it through (22 Nov 2026).
+        notices: list[dict] = []
+        orig_get = self.client.get
+
+        async def tapped(path: str, params: Optional[dict[str, Any]] = None) -> tuple[Any, int]:
+            body, c = await orig_get(path, params)
+            n = body.get("notice") if isinstance(body, dict) else None
+            if isinstance(n, dict) and n.get("message") and all(x.get("message") != n["message"] for x in notices):
+                notices.append(n)
+            return body, c
+
+        self.client.get = tapped  # type: ignore[method-assign]
+        try:
+            data, cost = await fn(**args)
+        finally:
+            try:
+                del self.client.get
+            except AttributeError:
+                pass
         result: dict[str, Any] = {"tool": name, "as_of": now_iso(), "cost": cost, "budget": self.client.budget.brief()}
         result.update(data)
+        if notices:
+            result["notice"] = merge_notices(notices)
         return result
 
     # -- search_threats ----------------------------------------------------
@@ -711,6 +735,24 @@ class ToolRunner:
                        if snap["session"]["api_calls"] == 0 else
                        "Free keys: 100 credits/day, 30 requests/minute. Cheap reads cost 1, search_everything 5."),
         }, 0
+
+
+def merge_notices(notices: list[dict]) -> dict:
+    """One notice for the tool result: the API's own object when there was one,
+    otherwise the messages joined and the link fields of the first that has
+    them. trial_started is true when any call started the trial."""
+    if len(notices) == 1:
+        return dict(notices[0])
+    out: dict[str, Any] = {"code": notices[0].get("code") or "tier_clamped",
+                           "message": " ".join(str(n.get("message")) for n in notices)}
+    for key in ("tier", "upgrade_url", "trial_url", "checkout_url", "trial_ends"):
+        for n in notices:
+            if n.get(key):
+                out[key] = n[key]
+                break
+    if any(n.get("trial_started") for n in notices):
+        out["trial_started"] = True
+    return out
 
 
 def render_prompt(spec: dict, args: Optional[dict]) -> str:

@@ -396,6 +396,22 @@ const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === "obj
 // ---------------------------------------------------------------------------
 type ToolResult = [Record<string, unknown>, number];
 
+/** One notice for a tool result: the API's own object when there was one,
+ *  otherwise the messages joined and the link fields of the first that has them. */
+export function mergeNotices(notices: Record<string, unknown>[]): Record<string, unknown> {
+  if (notices.length === 1) return { ...notices[0] };
+  const out: Record<string, unknown> = {
+    code: notices[0].code || "tier_clamped",
+    message: notices.map((n) => String(n.message)).join(" "),
+  };
+  for (const key of ["tier", "upgrade_url", "trial_url", "checkout_url", "trial_ends"]) {
+    const hit = notices.find((n) => n[key]);
+    if (hit) out[key] = hit[key];
+  }
+  if (notices.some((n) => n.trial_started)) out.trial_started = true;
+  return out;
+}
+
 export class ToolRunner {
   readonly shape: Shaper;
   constructor(readonly client: ThreatClusterClient) {
@@ -405,8 +421,28 @@ export class ToolRunner {
   async run(name: string, args: Record<string, any>): Promise<Record<string, unknown>> {
     const fn = (this as any)[`tool_${name}`];
     if (typeof fn !== "function") throw new ToolInputError(`unknown tool '${name}'`);
-    const [data, cost] = (await fn.call(this, args)) as ToolResult;
-    return { tool: name, as_of: nowIso(), cost, budget: this.client.budget.brief(), ...data };
+    // The API's additive `notice` (a tier clamp, the free field strip or delay, a
+    // Starter trial that started with the call, the checkout link once the trial
+    // is spent) used to stop here: every tool rebuilds its answer from the rows.
+    // Collect each distinct notice the calls returned and pass it through.
+    const notices: Record<string, unknown>[] = [];
+    const client = this.client as any;
+    const orig = client.get;
+    client.get = async (path: string, params: Record<string, unknown> = {}) => {
+      const [body, c] = await orig.call(this.client, path, params);
+      const n = body && typeof body === "object" && !Array.isArray(body) ? (body as any).notice : null;
+      if (n && typeof n === "object" && n.message && notices.every((x) => x.message !== n.message)) notices.push(n);
+      return [body, c];
+    };
+    let data: Record<string, unknown>, cost: number;
+    try {
+      [data, cost] = (await fn.call(this, args)) as ToolResult;
+    } finally {
+      delete client.get;
+    }
+    const result: Record<string, unknown> = { tool: name, as_of: nowIso(), cost, budget: this.client.budget.brief(), ...data };
+    if (notices.length) result.notice = mergeNotices(notices);
+    return result;
   }
 
   async tool_search_threats(a: { query: string; alternatives?: string[]; days?: number; limit: number }): Promise<ToolResult> {

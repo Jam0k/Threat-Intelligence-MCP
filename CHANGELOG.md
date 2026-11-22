@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-11-22
+
+### Added
+- Tool results carry the API's `notice` when a call returned one: a plan clamp (rows,
+  lookback, paging), free-tier field trimming, the 24-hour delay on free leak-site
+  victim data, a Starter trial that started with the call (`trial_started`,
+  `trial_ends`), and the checkout link once the account's trial is spent
+  (`checkout_url`). Several distinct notices in one tool call are merged. Additive:
+  nothing renamed. Refusals already carry the notice sentence in the error message.
+
 ## [0.2.7] - 2026-11-17
 
 ### Added
