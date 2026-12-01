@@ -327,7 +327,7 @@ export class ThreatClusterClient {
           `Free keys carry the five read scopes; MSSP scopes need a Business or MSSP plan: ${PRICING_URL}`;
       } else if (code === "lookback_exceeded") {
         const days = detail && typeof detail === "object" && detail.lookback_days ? detail.lookback_days : 7;
-        hint = `Free keys see the last ${days} days; Researcher and above have no lookback limit: ${PRICING_URL}`;
+        hint = `Free keys see the last ${days} days; Starter sees 90 days and Growth the full archive: ${PRICING_URL}`;
       } else {
         code = code || "forbidden";
       }

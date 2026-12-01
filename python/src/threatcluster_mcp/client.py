@@ -346,7 +346,7 @@ class ThreatClusterClient:
                 hint = (f"This key lacks the '{req}' scope (granted: {', '.join(granted) or 'none'}). "
                         f"Free keys carry the five read scopes; MSSP scopes need a Business or MSSP plan: {PRICING_URL}")
             elif code == "lookback_exceeded":
-                hint = f"Free keys see the last {detail.get('lookback_days', 7) if isinstance(detail, dict) else 7} days; Researcher and above have no lookback limit: {PRICING_URL}"
+                hint = f"Free keys see the last {detail.get('lookback_days', 7) if isinstance(detail, dict) else 7} days; Starter sees 90 days and Growth the full archive: {PRICING_URL}"
             else:
                 code = code or "forbidden"
         elif status == 404:
