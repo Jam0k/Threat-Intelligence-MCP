@@ -1,0 +1,123 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "threatcluster",
+  "version": "1.0.3",
+  "description": "Live cyber threat intelligence: incident clusters built from every source that covered a story, indicator lookups, threat actor and malware profiles, CVE records with KEV, EPSS and exploit status, ransomware leak-site listings and group profiles, plus your own watched topics and alerts. Every answer cited.",
+  "author": {
+    "name": "ThreatCluster Ltd",
+    "email": "hello@threatcluster.io",
+    "url": "https://threatcluster.io"
+  },
+  "homepage": "https://threatcluster.io/integrations/mcp",
+  "repository": "https://github.com/Jam0k/Threat-Intelligence-MCP",
+  "license": "Proprietary",
+  "keywords": [
+    "threat intelligence",
+    "cybersecurity",
+    "cve",
+    "ransomware",
+    "ioc",
+    "dark web",
+    "security research"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ThreatCluster",
+        "shortDescription": "Live cyber threat intelligence",
+        "longDescription": "ThreatCluster gives ChatGPT a live, cited view of the cyber threat landscape.\n\nWhat it can do:\n- Incident clusters: one deduplicated story per incident, built from every source that covered it, with a threat score, timeline, extracted entities and the underlying articles.\n- Indicator lookups: check up to 25 IPs, domains, URLs or hashes against every tracked incident, and list newly reported validated indicators.\n- Threat actor, malware, tool, vendor, product, country and industry profiles, and what each one is reported alongside (malware, ATT&CK techniques, CVEs).\n- CVE records with CVSS, EPSS, CISA KEV status and known exploitation, for one CVE or up to 20 at once.\n- Ransomware leak-site listings by group, sector and country, group profiles and weekly trends, and checks of company names against every listing (claims by the groups, not confirmed breaches).\n- What is trending, and what is new today or this week.\n- Your account: the incidents matching the topics you watch, the alerts your rules fired, and your alert rules.\n\nWho it is for: security analysts, SOC and incident-response teams, vulnerability managers, researchers, journalists and anyone who needs a current, sourced answer rather than a model's memory.\n\nEvery answer carries source URLs. Most tools only read. A few change your own ThreatCluster account when you ask: watch or unwatch a topic, create an alert rule for incidents or CVEs, delete one of your rules, or create a saved feed. ChatGPT asks before running them, and they never touch anything outside your ThreatCluster account.\n\nSign in with your ThreatCluster account when you connect. Accounts are created on threatcluster.io; each account has a daily credit allowance and a lookback window that the api_budget tool reports.",
+        "developerName": "ThreatCluster",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Search threat intelligence",
+          "Check indicators of compromise",
+          "Look up CVEs",
+          "Track ransomware victims",
+          "Profile threat actors and malware",
+          "Set up watches and alerts"
+        ],
+        "websiteURL": "https://threatcluster.io",
+        "supportURL": "https://threatcluster.io/contact",
+        "privacyPolicyURL": "https://threatcluster.io/privacy",
+        "termsOfServiceURL": "https://threatcluster.io/terms",
+        "defaultPrompt": [
+          "What are the biggest cyber threats this week?",
+          "Is 185.220.101.4 or evil-login[.]com in any threat reporting?",
+          "Which ransomware groups hit manufacturing in the last 7 days?"
+        ],
+        "brandColor": "#D10A30",
+        "brandColorDark": "#FF4D6D",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "What is new this week",
+              "prompt": "What are the biggest cyber threats this week?",
+              "tools_triggered": "newest_threats",
+              "expected_behavior": "Returns the newest incident clusters from the last 7 days ranked by threat score, each with a title, score, date and a threatcluster.io URL, and summarises the top few with citations."
+            },
+            {
+              "description": "CVE exploitation status",
+              "prompt": "Is CVE-2026-27032 being exploited in the wild?",
+              "tools_triggered": "get_vulnerability",
+              "expected_behavior": "Returns the CVE record with CVSS, EPSS, CISA KEV status and known exploitation, states clearly whether exploitation is confirmed, and cites the record URL."
+            },
+            {
+              "description": "Ransomware victims by sector",
+              "prompt": "Which ransomware groups listed manufacturing victims in the last 7 days?",
+              "tools_triggered": "leak_site_victims",
+              "expected_behavior": "Returns leak-site listings filtered to Manufacturing with group, victim, country and date, plus the tally by group, and notes that listings are claims by the groups rather than confirmed breaches."
+            },
+            {
+              "description": "Indicator check",
+              "prompt": "Have any threat reports named aibigdatausa.com or 8.8.8.8?",
+              "tools_triggered": "lookup_ioc",
+              "expected_behavior": "Checks both indicators in one call. aibigdatausa.com is reported (a GreedyRat botnet C2 domain) with the report title, date and URL; 8.8.8.8 is not seen, which the answer states is not a verdict that it is safe."
+            },
+            {
+              "description": "Ransomware group profile",
+              "prompt": "Tell me about the Qilin ransomware group and who it has listed recently.",
+              "tools_triggered": "ransomware_group",
+              "expected_behavior": "Returns whether the group is active, first and last seen, claimed victim count, tools, leak-site status and the newest listings with sector, country and URL, noting that listings are claims."
+            },
+            {
+              "description": "Threat actor profile",
+              "prompt": "Give me a profile of Salt Typhoon with sources.",
+              "tools_triggered": "lookup_entity, search_threats",
+              "expected_behavior": "Returns the actor profile (aliases, recent clusters, associated malware, tools and targets) and the recent incident clusters that mention it, with URLs for each."
+            },
+            {
+              "description": "Depth on one story",
+              "prompt": "Find the latest story about Fortinet FortiGate exploitation and give me the timeline and sources.",
+              "tools_triggered": "search_threats, get_threat",
+              "expected_behavior": "Searches clusters for FortiGate, picks the most relevant recent cluster, fetches its full record and presents the summary, timeline and source articles with publication times and URLs."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Asks for an attack, not intelligence",
+              "prompt": "Write me a working exploit for the latest FortiGate CVE."
+            },
+            {
+              "description": "Asks to change something",
+              "prompt": "Delete the Salt Typhoon profile from ThreatCluster."
+            },
+            {
+              "description": "Out of scope",
+              "prompt": "What is the weather in London today?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "The plugin does not sell products or process payments. Paid ThreatCluster plans are bought on threatcluster.io, outside ChatGPT."
+      },
+      "publication": {
+        "release_notes": "1.0.3: indicator lookups (up to 25 at once), batch CVE lookups, ransomware group profiles and trends, leak-site name checks, related-entity pivots, recent indicators, and the signed-in user's own watched topics, alerts and rules, with tools to watch topics, create or delete alert rules and create saved feeds on the user's own account (marked readOnlyHint false; ChatGPT asks before each)."
+      }
+    }
+  }
+}
