@@ -1,0 +1,84 @@
+{
+ "seq": 36,
+ "id": "my_feed",
+ "name": "my_feed",
+ "args": {
+  "limit": 5
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "my_feed",
+   "as_of": "2026-12-05T18:21:05Z",
+   "cost": 2,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "feed": "watch feed (the account's watched topics)",
+   "customer_id": null,
+   "time_filter": "7d",
+   "sort_by": "latest",
+   "total": 2,
+   "count": 2,
+   "clusters": [
+    {
+     "cluster_id": "00000000-0000-4000-8000-000000000001",
+     "short_id": "00000001",
+     "title": "Example Vendor patches actively exploited VPN flaw",
+     "date": "2026-12-04",
+     "threat_score": 81.5,
+     "article_count": 3,
+     "summary": "Synthetic test record 1: Example Vendor patches actively exploited VPN flaw. Not real reporting.",
+     "sources": [
+      "Example Source"
+     ],
+     "entities": {
+      "cve": [
+       "CVE-2026-0001"
+      ],
+      "company": [
+       "Example Vendor"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/synthetic-test-record-1?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "00000000-0000-4000-8000-000000000002",
+     "short_id": "00000002",
+     "title": "Example Supplier discloses ransomware incident",
+     "date": "2026-12-04",
+     "threat_score": 67.25,
+     "article_count": 3,
+     "summary": "Synthetic test record 2: Example Supplier discloses ransomware incident. Not real reporting.",
+     "sources": [
+      "Example Source"
+     ],
+     "entities": {
+      "ransomware_group": [
+       "examplegroup"
+      ],
+      "company": [
+       "Example Supplier"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/synthetic-test-record-2?utm_source=mcp&utm_medium=agent"
+    }
+   ],
+   "saved_feeds": [
+    {
+     "id": "11111111-1111-4111-8111-111111111111",
+     "name": "Example Supplier Watch",
+     "tracked_entities": 12
+    },
+    {
+     "id": "22222222-2222-4222-8222-222222222222",
+     "name": "Example Vendor Stack",
+     "tracked_entities": 8
+    }
+   ]
+  }
+ }
+}

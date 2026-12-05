@@ -8,7 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { ThreatClusterClient, nowIso, type Json } from "./client.js";
+import { ApiError, ThreatClusterClient, nowIso, type Json } from "./client.js";
 
 // ---------------------------------------------------------------------------
 // Spec
@@ -22,6 +22,7 @@ const PropertySchema: z.ZodType<any> = z.lazy(() => z.object({
   maximum: z.number().optional(),
   minLength: z.number().optional(),
   maxLength: z.number().optional(),
+  minItems: z.number().optional(),
   maxItems: z.number().optional(),
   pattern: z.string().optional(),
   items: PropertySchema.optional(),
@@ -42,13 +43,15 @@ const ToolSchema = z.object({
   endpoints: z.array(z.string()),
   credits: z.string(),
   credits_max: z.number().int().nonnegative(),
+  arg_aliases: z.record(z.string(), z.string().nullable()).optional(),
 }).strict();
 
 const PromptSchema = z.object({
   name: z.string(),
   title: z.string(),
   description: z.string(),
-  arguments: z.array(z.object({ name: z.string(), description: z.string().optional(), required: z.boolean().optional() }).strict()),
+  arguments: z.array(z.object({ name: z.string(), description: z.string().optional(), required: z.boolean().optional(),
+    fallback: z.string().optional() }).strict()),
   template: z.string(),
 }).strict();
 
@@ -121,18 +124,27 @@ function check(name: string, ps: PropertySpec, v: unknown): unknown {
   }
   if (t === "integer") {
     if (typeof v !== "number" || !Number.isInteger(v)) throw new ToolInputError(`argument '${name}' must be an integer`);
+    // Out of range is clamped, not refused: an agent asking for limit=15 on a
+    // tool capped at 10 should get the 10 results, not an error.
+    let n: number = v;
     const lo = ps.minimum, hi = ps.maximum;
-    if ((lo !== undefined && v < lo) || (hi !== undefined && v > hi)) {
-      throw new ToolInputError(`argument '${name}' must be an integer between ${lo} and ${hi}`);
-    }
-    return v;
+    if (lo !== undefined && lo !== null && n < lo) n = lo;
+    if (hi !== undefined && hi !== null && n > hi) n = hi;
+    return n;
   }
   if (t === "boolean") {
     if (typeof v !== "boolean") throw new ToolInputError(`argument '${name}' must be true or false`);
     return v;
   }
   if (t === "array") {
+    if (typeof v === "string") {
+      // "a, b c" for a list of strings: agents often send one string.
+      v = ps.items && ps.items.type === "string" ? v.split(/[\s,;]+/).filter((x) => x) : v;
+    }
     if (!Array.isArray(v)) throw new ToolInputError(`argument '${name}' must be a list`);
+    if (ps.minItems !== undefined && ps.minItems !== null && v.length < ps.minItems) {
+      throw new ToolInputError(`argument '${name}' must be a list of at least ${ps.minItems} items`);
+    }
     if (ps.maxItems !== undefined && v.length > ps.maxItems) {
       throw new ToolInputError(`argument '${name}' must be a list of at most ${ps.maxItems} items`);
     }
@@ -141,11 +153,27 @@ function check(name: string, ps: PropertySpec, v: unknown): unknown {
   return v;
 }
 
-export function validateArgs(schema: ToolSpec["inputSchema"], args: unknown): Record<string, unknown> {
+/** Validate `args` against a tool's inputSchema and fill defaults.
+ *
+ * `aliases` (the tool's `arg_aliases` in tools.json) renames argument names
+ * agents commonly guess; an alias mapped to null drops the argument. An alias
+ * never overrides the real argument when both are sent. */
+export function validateArgs(schema: ToolSpec["inputSchema"], args: unknown,
+                             aliases?: Record<string, string | null> | null): Record<string, unknown> {
   if (args === null || args === undefined) args = {};
   if (typeof args !== "object" || Array.isArray(args)) throw new ToolInputError("arguments must be an object");
-  const a = args as Record<string, unknown>;
+  let a = args as Record<string, unknown>;
   const props = schema.properties;
+  if (aliases && Object.keys(aliases).length) {
+    a = { ...a };
+    for (const [alias, real] of Object.entries(aliases)) {
+      if (Object.prototype.hasOwnProperty.call(a, alias) && !Object.prototype.hasOwnProperty.call(props, alias)) {
+        const v = a[alias];
+        delete a[alias];
+        if (real && Object.prototype.hasOwnProperty.call(props, real) && (a[real] === null || a[real] === undefined)) a[real] = v;
+      }
+    }
+  }
   for (const k of Object.keys(a)) {
     if (!(k in props)) throw new ToolInputError(`unknown argument '${k}'`);
   }
@@ -176,9 +204,48 @@ const TIME_FILTER_DAYS: Record<string, number> = { "24h": 1, "7d": 7, "14d": 14,
 const ENOUGH_HITS = 3;
 /** Words fanned out per search_everything call; caps the credit cost. */
 const MAX_SEARCH_WORDS = 4;
+/** search_everything sums three buckets, so a stage must be both wide enough
+ *  and spread across more than one bucket to stop the ladder. */
+const ENOUGH_HITS_EVERYTHING = 8;
+const MIN_BUCKETS_EVERYTHING = 2;
+const MAX_BATCH_CVES = 20;
+const MAX_BATCH_IOCS = 25;
+/** Every link an agent cites carries this, so visits from agent answers are attributable. */
+export const LINK_TAG = "?utm_source=mcp&utm_medium=agent";
 const IOC_KEYS = ["type", "ioc_type", "value", "confidence", "reason", "context", "first_seen", "last_seen", "source", "tags"];
 
 const g = (o: any, k: string): any => (o && typeof o === "object" && o[k] !== undefined ? o[k] : null);
+
+/** Python's dict.get(k, default): the default only when the key is absent. */
+const getd = (o: any, k: string, d: unknown): any => (o && typeof o === "object" && k in o ? (o[k] === undefined ? null : o[k]) : d);
+
+/** Python truthiness. */
+const truthy = (v: unknown): boolean => {
+  if (v === null || v === undefined || v === false || v === 0 || v === "") return false;
+  if (Array.isArray(v)) return v.length > 0;
+  if (typeof v === "object") return Object.keys(v as object).length > 0;
+  return true;
+};
+
+/** Python's str() for the scalars an API row can hold. */
+const pyStr = (v: unknown): string => (v === null || v === undefined ? "None" : v === true ? "True" : v === false ? "False" : String(v));
+
+/** Python's int() for a count field (number, numeric string or null). */
+const pyInt = (v: unknown): number => {
+  if (typeof v === "number") return Math.trunc(v);
+  if (typeof v === "boolean") return v ? 1 : 0;
+  const n = parseInt(String(v).trim(), 10);
+  return Number.isFinite(n) ? n : 0;
+};
+
+/** Python's round(): half to even. */
+export function pyRound(x: number): number {
+  const f = Math.floor(x);
+  const d = x - f;
+  if (d > 0.5) return f + 1;
+  if (d < 0.5) return f;
+  return f % 2 === 0 ? f : f + 1;
+}
 
 export function trunc(s: unknown, n: number): string | null {
   if (s === null || s === undefined) return null;
@@ -257,20 +324,20 @@ export class Shaper {
 
   clusterUrl(c: any): string {
     const ident = g(c, "slug") || g(c, "short_id") || shortId(g(c, "cluster_id"));
-    return `${this.site}/cluster/${ident}`;
+    return `${this.site}/cluster/${ident}${LINK_TAG}`;
   }
   entityUrl(etype: string, value: string): string {
-    return `${this.site}/entities/${String(etype).replace(/_/g, "-")}/${pyQuote(String(value))}`;
+    return `${this.site}/entities/${String(etype).replace(/_/g, "-")}/${pyQuote(String(value))}${LINK_TAG}`;
   }
   groupUrl(group: string): string {
-    return `${this.site}/dark-web/group/${pyQuote(String(group))}`;
+    return `${this.site}/dark-web/group/${pyQuote(String(group))}${LINK_TAG}`;
   }
   victimUrl(v: any): string {
-    if (g(v, "id")) return `${this.site}/dark-web/victim/${pyQuote(String(v.id))}`;
+    if (g(v, "id")) return `${this.site}/dark-web/victim/${pyQuote(String(v.id))}${LINK_TAG}`;
     return this.groupUrl(String(g(v, "group") || ""));
   }
   cveUrl(cveId: string): string {
-    return `${this.site}/entities/cve/${pyQuote(String(cveId).toUpperCase())}`;
+    return `${this.site}/entities/cve/${pyQuote(String(cveId).toUpperCase())}${LINK_TAG}`;
   }
 
   cluster(c: any, summaryChars = 350): Record<string, unknown> {
@@ -281,7 +348,6 @@ export class Shaper {
       title: g(c, "ai_title") || g(c, "title"),
       date: dateOnly(g(c, "date_range_latest") || g(c, "updated_at") || g(c, "created_at")),
       threat_score: g(c, "threat_score"),
-      urgency: g(c, "urgency_level"),
       article_count: g(c, "article_count"),
       summary: trunc(g(c, "ai_summary"), summaryChars),
       sources: (Array.isArray(c.sources) ? c.sources : []).slice(0, 5),
@@ -311,7 +377,6 @@ export class Shaper {
       date: dateOnly(g(c, "date_range_latest") || g(c, "updated_at") || g(c, "created_at")),
       first_seen: dateOnly(g(c, "date_range_earliest") || g(c, "created_at")),
       threat_score: g(c, "threat_score"),
-      urgency: g(c, "urgency_level"),
       article_count: g(c, "article_count"),
       summary: trunc(g(c, "ai_summary"), 1500),
       analysis: g(c, "enhanced_summary") ? trunc(c.enhanced_summary, 1200) : null,
@@ -325,7 +390,8 @@ export class Shaper {
         source_url: g(e, "source_url"),
       })),
       timeline_truncated: Boolean(g(c, "timeline_truncated")) || timeline.length > 8,
-      entities: Object.fromEntries(Object.entries(ents).map(([t, vals]) => [t, vals.slice(0, 10)])),
+      // email entities are personal identifiers; never surface them in agent responses
+      entities: Object.fromEntries(Object.entries(ents).filter(([t]) => t !== "email").map(([t, vals]) => [t, vals.slice(0, 10)])),
       articles: articles.slice(0, 8).map((a) => ({
         date: dateOnly(g(a, "pub_date")),
         source: g(a, "source"),
@@ -359,9 +425,12 @@ export class Shaper {
       url: this.cveUrl(String(g(c, "cve_id") || "")),
     };
     if (full) {
+      out.affected = cpeProducts(g(c, "cpe_configurations"));
+      out.first_exploit_date = dateOnly(g(c, "first_exploit_date"));
       cvss.vector = g(c, "cvss_v3_vector");
       out.cwe_ids = Array.isArray(c.cwe_ids) ? c.cwe_ids.slice() : [];
-      out.exploit_urls = (Array.isArray(c.exploit_urls) ? c.exploit_urls : []).slice(0, 5);
+      out.exploit_urls = (Array.isArray(c.exploit_urls) ? c.exploit_urls : [])
+        .map((e: any) => (isObj(e) ? g(e, "url") : pyStr(e))).slice(0, 5);
       const refs: any[] = Array.isArray(c.reference_urls) ? c.reference_urls : [];
       out.references = refs.map((r) => (r && typeof r === "object" ? g(r, "url") : String(r))).slice(0, 5);
     }
@@ -370,7 +439,7 @@ export class Shaper {
 
   victim(v: any): Record<string, unknown> {
     return {
-      date: dateOnly(g(v, "discovered")),
+      date: dateOnly(g(v, "discovered") || g(v, "first_seen")),
       group: g(v, "group") || g(v, "group_name"),
       victim: g(v, "name") || g(v, "victim_name"),
       sector: g(v, "sector"),
@@ -379,6 +448,42 @@ export class Shaper {
       url: this.victimUrl(v),
     };
   }
+}
+
+/** 'vendor product (versions)' per vulnerable CPE, deduplicated, max 8. */
+export function cpeProducts(cfgs: unknown): string[] {
+  const out: string[] = [];
+  for (const c of arr(cfgs)) {
+    if (!isObj(c) || c.vulnerable === false || !truthy(g(c, "product"))) continue;
+    const rng: string[] = [];
+    if (truthy(g(c, "version_start"))) rng.push((g(c, "version_start_op") !== "excluding" ? ">=" : ">") + pyStr(c.version_start));
+    if (truthy(g(c, "version_end"))) rng.push((g(c, "version_end_op") !== "including" ? "<" : "<=") + pyStr(c.version_end));
+    const s = `${pyStr(g(c, "vendor"))} ${pyStr(c.product)}` + (rng.length ? ` (${rng.join(" ")})` : "");
+    if (!out.includes(s)) out.push(s);
+  }
+  return out.slice(0, 8);
+}
+
+const DEFANG: Array<[string, string]> = [["hxxps://", "https://"], ["hxxp://", "http://"], ["[.]", "."], ["(.)", "."], ["{.}", "."],
+  ["[:]", ":"], ["[@]", "@"], ["[at]", "@"], ["[dot]", "."]];
+const HASH_LEN: Record<number, string> = { 32: "md5", 40: "sha1", 64: "sha256" };
+const IPV4_RE = /^\p{Nd}{1,3}(\.\p{Nd}{1,3}){3}$/u;
+
+export function refang(v: string): string {
+  v = v.trim().replace(/^['"<>]+|['"<>]+$/g, "");
+  for (const [a, b] of DEFANG) v = v.split(a).join(b);
+  return v;
+}
+
+export function guessIndicatorType(v: string): string {
+  if (IPV4_RE.test(v)) return "ipv4";
+  if (v.includes(":") && /^[0-9A-Fa-f:]+$/.test(v)) return "ipv6";
+  if (/^[0-9A-Fa-f]+$/.test(v) && HASH_LEN[v.length]) return HASH_LEN[v.length];
+  if (/^[a-z]+:\/\//iu.test(v)) return "url";
+  if (v.includes("@")) return "email";
+  if (/^cve-\p{Nd}{4}-\p{Nd}{4,}$/iu.test(v)) return "cve";
+  if (v.includes(".")) return "domain";
+  return "unknown";
 }
 
 function compactIoc(row: any): any {
@@ -464,7 +569,7 @@ export class ToolRunner {
     const fetchTerm = async (term: string, tf: string): Promise<any[]> => {
       calls += 1;
       termsSearched.push(term);
-      const [body, c] = await this.client.get("/threats", { keyword: term, limit: 25, time_filter: tf });
+      const [body, c] = await this.client.get("/threats", { keyword: term, limit: 10, time_filter: tf });
       cost += c;
       if (isObj(body) && body.time_filter) windowUsed = String(body.time_filter);
       if (isObj(body) && Number.isInteger(body.lookback_days)) lookbackDays = body.lookback_days;
@@ -569,6 +674,9 @@ export class ToolRunner {
       return out;
     };
     const size = (b: Record<string, unknown>) => BUCKETS.reduce((n, k) => n + arr(b[k]).length, 0);
+    const buckets = (b: Record<string, unknown>) => BUCKETS.reduce((n, k) => n + (arr(b[k]).length ? 1 : 0), 0);
+    /** Stop laddering only on an answer that is wide AND not one-sided. */
+    const goodEnough = (b: Record<string, unknown>) => size(b) >= ENOUGH_HITS_EVERYTHING && buckets(b) >= MIN_BUCKETS_EVERYTHING;
 
     let body: Record<string, unknown> = {};
     let cost = 0;
@@ -586,7 +694,7 @@ export class ToolRunner {
     // Joining the words back into a string only re-ran the phrase (GET /search
     // is a substring match), and picking the longest word chose "ransomware"
     // over "Qilin" — 2,250 generic clusters instead of the 135 that matter.
-    if (best < ENOUGH_HITS && qWords.length >= 2) {
+    if (!goodEnough(body) && qWords.length >= 2) {
       const per: Record<string, unknown>[] = [];
       for (const w of qWords) {
         if (w.length < 2) continue;
@@ -597,13 +705,16 @@ export class ToolRunner {
       if (per.length) {
         const both = merge(per, true);
         if (size(both) > best) { body = both; matched_stage = "all words"; best = size(both); }
-        if (best < ENOUGH_HITS) {
+        if (!goodEnough(body)) {
           const either = merge(per, false);
           if (size(either) > best) { body = either; matched_stage = "any word"; best = size(either); }
         }
       }
     }
-    const entities = arr(body.entities).slice(0, a.limit).filter(isObj).map((e) => ({
+    // email entities are personal identifiers: only return them when the
+    // query itself asks for one (contains an @), never on generic searches
+    const entityRows = arr(body.entities).filter((e) => isObj(e) && (g(e, "entity_type") !== "email" || q0.includes("@")));
+    const entities = entityRows.slice(0, a.limit).map((e) => ({
       type: g(e, "entity_type"),
       value: g(e, "entity_value"),
       cluster_count: g(e, "cluster_count"),
@@ -654,7 +765,9 @@ export class ToolRunner {
   }
 
   async tool_get_threat(a: { identifier: string; include_iocs: boolean }): Promise<ToolResult> {
-    const ident = a.identifier.trim();
+    // A cited URL comes back as the identifier: keep only its last path segment.
+    let ident = a.identifier.trim().split("?")[0].split("#")[0].replace(/\/+$/, "");
+    if (ident.includes("/")) ident = ident.slice(ident.lastIndexOf("/") + 1);
     let [body, cost] = await this.client.get(`/threats/${pyQuote(ident)}`);
     const out = this.shape.clusterDetail(body);
     if (a.include_iocs) {
@@ -664,8 +777,12 @@ export class ToolRunner {
       let rows: any[] | null = isObj(iocs) ? (iocs.iocs ?? null) : null;
       if (rows === null && Array.isArray(iocs)) rows = iocs;
       rows = rows || [];
-      out.iocs = { count: isObj(iocs) && iocs.count !== undefined ? iocs.count : rows.length,
-        indicators: rows.slice(0, 50).map(compactIoc) };
+      const kept = rows.filter((r) => !(isObj(r) && (g(r, "ioc_type") || g(r, "type")) === "email"));
+      const block: Record<string, unknown> = { count: kept.length, indicators: kept.slice(0, 50).map(compactIoc) };
+      if (kept.length < rows.length) {
+        block.note = "email-type indicators are omitted from agent responses; retrieve them via the API IOC export";
+      }
+      out.iocs = block;
     }
     return [out, cost];
   }
@@ -740,10 +857,36 @@ export class ToolRunner {
     }, cost];
   }
 
-  async tool_get_vulnerability(a: { cve_id: string }): Promise<ToolResult> {
-    const cve = a.cve_id.trim().toUpperCase();
-    const [body, cost] = await this.client.get(`/vulnerabilities/${pyQuote(cve)}`);
-    return [this.shape.cve(body, true), cost];
+  async tool_get_vulnerability(a: { cve_id?: string; cve_ids?: string[] }): Promise<ToolResult> {
+    const wanted: string[] = [];
+    for (let c of [...(a.cve_id ? [a.cve_id] : []), ...(a.cve_ids || [])]) {
+      c = c.trim().toUpperCase();
+      if (c && !wanted.includes(c)) wanted.push(c);
+    }
+    if (!wanted.length) throw new ToolInputError("give `cve_id` (one CVE) or `cve_ids` (up to 20)");
+    if (wanted.length > MAX_BATCH_CVES) throw new ToolInputError(`at most ${MAX_BATCH_CVES} CVEs per call`);
+    if (wanted.length === 1 && !truthy(a.cve_ids)) {
+      const [body, cost] = await this.client.get(`/vulnerabilities/${pyQuote(wanted[0])}`);
+      return [this.shape.cve(body, true), cost];
+    }
+    // Batch: same credits as single lookups, one tool call.
+    let cost = 0;
+    const found: Record<string, unknown>[] = [];
+    const missing: string[] = [];
+    for (const c of wanted) {
+      let body: any, c1: number;
+      try {
+        [body, c1] = await this.client.get(`/vulnerabilities/${pyQuote(c)}`);
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.status !== 404) throw e;
+        cost += e.cost;
+        missing.push(c);
+        continue;
+      }
+      cost += c1;
+      found.push({ ...this.shape.cve(body, false), affected: cpeProducts(g(body, "cpe_configurations")) });
+    }
+    return [{ requested: wanted.length, count: found.length, not_found: missing, cves: found }, cost];
   }
 
   async tool_exploited_vulnerabilities(a: { days: number; kev_only: boolean; has_exploit: boolean; severity?: string; vendor?: string; product?: string; limit: number }): Promise<ToolResult> {
@@ -779,16 +922,454 @@ export class ToolRunner {
   }
 
   async tool_api_budget(): Promise<ToolResult> {
+    // GET /me costs nothing and answers on the hosted endpoint too, where
+    // every request is a fresh session with no headers to report yet.
+    let account: Record<string, unknown> = {};
+    const last = (this.client.budget.snapshot() as any).last_error || {};
+    if (this.client.hasKey && last.status !== 401) { // a rejected key gets nothing from /me either
+      try {
+        const [me] = await this.client.get("/me");
+        if (isObj(me)) {
+          const key = isObj(me.key) ? me.key : {};
+          const credits = truthy(g(me, "credits")) ? me.credits : {};
+          account = { plan: g(me, "tier"), rate_limit: g(me, "rate_limit"),
+            credits_used_today: g(credits, "used_today"),
+            credit_pack_balance: g(credits, "pack_balance"),
+            scopes: g(key, "scopes"), request_costs: g(me, "request_costs") };
+        }
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        account = {};
+      }
+    }
     const snap = this.client.budget.snapshot() as any;
     return [{
       key_configured: this.client.hasKey,
       key_source: this.client.keySource,
       api_base: this.client.base,
+      ...(Object.keys(account).length ? { account } : {}),
       ...snap,
-      advice: snap.session.api_calls === 0
-        ? "No API call has been made yet in this session; the first tool call will populate the daily figures."
-        : "Free keys: 100 credits/day, 30 requests/minute. Cheap reads cost 1, search_everything 5.",
+      advice: "Most reads cost 1 credit; search_everything 5; watch_hits, ransomware_trends and recent_iocs 3. " +
+        "`scopes` shows which tools this key can use: my_alerts needs alerts:read, " +
+        "list_customers needs mssp:read, saved feeds need feeds:read.",
     }, 0];
+  }
+
+  async tool_lookup_ioc(a: { indicators: string[]; limit: number }): Promise<ToolResult> {
+    const limit = a.limit;
+    const wanted: string[] = [];
+    for (const raw of a.indicators) {
+      const v = refang(String(raw));
+      if (v && !wanted.includes(v)) wanted.push(v);
+    }
+    if (!wanted.length) throw new ToolInputError("give at least one indicator");
+    if (wanted.length > MAX_BATCH_IOCS) throw new ToolInputError(`at most ${MAX_BATCH_IOCS} indicators per call`);
+    let cost = 0;
+    const rows: Record<string, unknown>[] = [];
+    for (const v of wanted) {
+      const kind = guessIndicatorType(v);
+      if (kind === "email") {
+        rows.push({ indicator: v, type: kind, seen: null, note: "email addresses are not looked up through this server" });
+        continue;
+      }
+      const [body, c] = await this.client.get("/iocs/lookup", { value: v, limit: Math.max(limit, 1) });
+      cost += c;
+      const clusters = arr(g(body, "clusters")).filter(isObj);
+      const hit = clusters.find((x) => truthy(g(x, "matched_entity_type")));
+      const row: Record<string, unknown> = {
+        indicator: v,
+        type: hit ? g(hit, "matched_entity_type") : kind,
+        seen: clusters.length > 0,
+        report_count: getd(body, "count", clusters.length),
+        categories: arr(g(body, "categories")).slice(),
+      };
+      if (clusters.length) {
+        row.reports = clusters.slice(0, limit).map((x) => ({
+          title: g(x, "title"), date: dateOnly(g(x, "created_at")),
+          threat_score: g(x, "threat_score"), confidence: g(x, "confidence"),
+          matched_as: g(x, "matched_entity_value"), url: this.shape.clusterUrl(x),
+        }));
+      }
+      rows.push(row);
+    }
+    const seen = rows.filter((r) => truthy(r.seen)).length;
+    return [{
+      checked: rows.length,
+      seen,
+      results: rows,
+      note: "seen=true means threat reporting ThreatCluster tracks names this indicator (cite the report url). " +
+        "seen=false means no tracked report names it; that is not a verdict that it is safe.",
+    }, cost];
+  }
+
+  async tool_recent_iocs(a: { hours: number; types: string; category?: string; confidence: string; limit: number }): Promise<ToolResult> {
+    const hours = a.hours ?? 24, types = a.types ?? "all", category = a.category ?? null;
+    const confidence = a.confidence ?? "confirmed", limit = a.limit ?? 50;
+    const [body, cost] = await this.client.get("/iocs/feed", { hours, types, category, confidence, format: "json" });
+    const rows = arr(g(body, "iocs")).filter((r) => isObj(r) && (g(r, "type") || g(r, "ioc_type")) !== "email");
+    const byType: Record<string, number> = {};
+    for (const r of rows) {
+      const t = pyStr(g(r, "type") || g(r, "ioc_type"));
+      byType[t] = (byType[t] || 0) + 1;
+    }
+    const filters: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries({ types: types !== "all" ? types : null, category, confidence })) if (truthy(v)) filters[k] = v;
+    return [{
+      hours: g(body, "hours") || hours,
+      filters,
+      total: rows.length,
+      by_type: byType,
+      count: Math.min(rows.length, limit),
+      indicators: rows.slice(0, limit).map((r) => ({
+        type: g(r, "type") || g(r, "ioc_type"), value: g(r, "value"),
+        confidence: g(r, "confidence"), categories: arr(g(r, "categories")).slice(),
+        reason: trunc(g(r, "reason"), 240), first_seen: dateOnly(g(r, "first_seen")),
+      })),
+      note: "Use lookup_ioc on any value to get the reports that name it.",
+    }, cost];
+  }
+
+  async tool_early_signals(a: { kind: string; time_filter: string; limit: number }): Promise<ToolResult> {
+    const kind = a.kind ?? "early_warning", timeFilter = a.time_filter ?? "7d", limit = a.limit ?? 10;
+    const path = kind === "early_warning" ? "/early-warning" : "/breaking";
+    const [body, cost] = await this.client.get(path, { time_filter: timeFilter, limit });
+    const rows = arr(g(body, "threats")).filter(isObj);
+    return [{
+      kind,
+      time_filter: g(body, "time_filter") || timeFilter,
+      count: rows.length,
+      clusters: rows.slice(0, limit).map((c) => ({ ...this.shape.cluster(c, 300), sources_count: arr(g(c, "sources")).length })),
+      note: "early_warning: disclosures seen in a single first-hand source (vendor advisory, researcher, " +
+        "leak site) before wider coverage; treat as unconfirmed. breaking: stories several independent " +
+        "sources covered within hours.",
+    }, cost];
+  }
+
+  async tool_ransomware_group(a: { name: string; victims: number }): Promise<ToolResult> {
+    const name = a.name.trim();
+    const victims = a.victims ?? 10;
+    const tries = [...new Set([name, name.toLowerCase(), name.toLowerCase().replace(/[\s\-_.]+/g, "")])];
+    let body: any = null, cost = 0;
+    let lastErr: ApiError | null = null;
+    for (const t of tries) {
+      try {
+        const [b, c] = await this.client.get(`/darkweb/ransomware/group/${pyQuote(t)}`);
+        body = b;
+        cost += c;
+        break;
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.status !== 404) throw e;
+        cost += e.cost;
+        lastErr = e;
+      }
+    }
+    if (body === null) {
+      return [{ found: false, name,
+        message: `no ransomware leak-site group named '${name}' is tracked; try search_everything ` +
+          "or lookup_entity for actors that do not run a leak site",
+        ...(lastErr ? { api_message: lastErr.message } : {}) }, cost];
+    }
+    const ents = normaliseEntities(g(body, "entities"));
+    const mirrors = arr(g(body, "mirrors")).filter(isObj);
+    const recent = arr(g(body, "recent_victims")).filter((v) => isObj(v) && !truthy(g(v, "delisted")));
+    const sectors = new Map<any, number>();
+    const countries = new Map<any, number>();
+    for (const v of recent) {
+      if (truthy(g(v, "sector"))) sectors.set(v.sector, (sectors.get(v.sector) || 0) + 1);
+      if (truthy(g(v, "country"))) countries.set(v.country, (countries.get(v.country) || 0) + 1);
+    }
+    const gname = pyStr(g(body, "name") || name);
+    let lastChecked: string | null = null;
+    for (const m of mirrors) {
+      const x = g(m, "last_checked_at") || "";
+      if (lastChecked === null || x > lastChecked) lastChecked = x;
+    }
+    return [{
+      found: true,
+      group: gname,
+      active: g(body, "active"),
+      first_seen: dateOnly(g(body, "first_seen")),
+      last_post: dateOnly(g(body, "last_seen")),
+      victim_count: g(body, "victim_count"),
+      description: trunc(g(body, "corpus_description") || g(body, "description"), 900),
+      tools: arr(g(body, "tools")).slice(0, 25),
+      leak_site: { mirrors: mirrors.length, mirrors_up: mirrors.filter((m) => truthy(g(m, "alive"))).length,
+        last_checked: dateOnly(lastChecked) },
+      recent_sectors: [...sectors].map(([k, n]) => ({ sector: k, count: n })).sort((x, y) => y.count - x.count).slice(0, 8),
+      recent_countries: [...countries].map(([k, n]) => ({ country: k, count: n })).sort((x, y) => y.count - x.count).slice(0, 8),
+      industries_named: (ents.industry || []).slice(0, 12),
+      recent_victims: recent.slice(0, victims).map((v) => this.shape.victim({ ...v, group: gname })),
+      url: this.shape.groupUrl(gname),
+      profile_url: this.shape.entityUrl("ransomware_group", gname),
+      note: "Victims are claims posted by the group, not confirmed breaches.",
+    }, cost];
+  }
+
+  async tool_ransomware_trends(a: { weeks: number; sector?: string; top_groups: number }): Promise<ToolResult> {
+    const weeks = a.weeks ?? 12, sector = a.sector ?? null, topGroups = a.top_groups ?? 10;
+    const [body, cost] = await this.client.get("/darkweb/trends", { weeks, heatmap_weeks: Math.min(weeks, 12),
+      heatmap_top_n: topGroups, industry_days: weeks * 7, sector });
+    const hm: any = isObj(g(body, "group_heatmap")) ? body.group_heatmap : {};
+    const cells: any = isObj(g(hm, "cells")) ? hm.cells : {};
+    const groups = arr(g(hm, "groups")).map((grp) => {
+      const w = arr(g(cells, String(grp)));
+      return { group: grp, weekly: w.slice(), total: w.reduce((s: number, x: unknown) => s + pyInt(x || 0), 0),
+        url: this.shape.groupUrl(pyStr(grp)) };
+    });
+    const weekly = arr(g(body, "victims_weekly")).filter(isObj).map((w) => ({ week: g(w, "week"), victims: g(w, "count") }));
+    const counts: number[] = weekly.map((w) => w.victims || 0);
+    const half = Math.floor(counts.length / 2);
+    const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
+    let change: number | null = null;
+    if (half >= 2 && sum(counts.slice(0, half))) {
+      change = pyRound(100 * (sum(counts.slice(half)) - sum(counts.slice(0, half))) / sum(counts.slice(0, half)));
+    }
+    return [{
+      weeks,
+      sector,
+      victims_weekly: weekly,
+      change_pct_second_half_vs_first: change,
+      top_industries: arr(g(body, "top_industries")).slice(0, 12).filter(isObj)
+        .map((r) => ({ industry: g(r, "industry"), victims: g(r, "count") })),
+      group_weeks: arr(g(hm, "weeks")).slice(),
+      top_groups: groups.slice().sort((x, y) => y.total - x.total),
+      note: "Counts are leak-site postings (claims). The latest week may be partial.",
+    }, cost];
+  }
+
+  async tool_related_entities(a: { name: string; entity_type?: string; related_types?: string[]; limit: number }): Promise<ToolResult> {
+    const name = a.name.trim();
+    const entityType = a.entity_type ?? null;
+    const limit = a.limit ?? 15;
+    let [found, cost] = await this.client.get("/entities/search", { q: name, entity_type: entityType, limit: 3 });
+    const hits = arr(g(found, "entities")).filter((h) => isObj(h) && truthy(g(h, "entity_value")));
+    if (!hits.length) {
+      return [{ found: false, name, entity_type: entityType, message: `no entity in the corpus matches '${name}'` }, cost];
+    }
+    const etype = pyStr(g(hits[0], "entity_type") || entityType), evalue = pyStr(hits[0].entity_value);
+    const [body, c2] = await this.client.get(`/entities/${pyQuote(etype)}/${pyQuote(evalue)}/related`, { limit: 50, sub: "true" });
+    cost += c2;
+    const wanted = new Set((a.related_types || []).map((t) => t.trim()).filter((t) => t));
+    const rel = arr(g(body, "related")).filter((r) => isObj(r) && truthy(g(r, "entity_value"))
+      && g(r, "entity_type") !== "email" && (!wanted.size || wanted.has(g(r, "entity_type"))));
+    const grouped: Record<string, Record<string, unknown>[]> = {};
+    for (const r of rel.slice(0, Math.max(limit, 1) * (wanted.size ? 1 : 3))) {
+      const t = pyStr(g(r, "entity_type"));
+      if ((grouped[t] || []).length >= limit) continue;
+      (grouped[t] ||= []).push({ value: r.entity_value, shared_clusters: g(r, "shared_clusters"),
+        url: this.shape.entityUrl(t, pyStr(r.entity_value)) });
+    }
+    const sortedWanted = [...wanted].sort();
+    return [{
+      found: true,
+      entity: { type: etype, value: evalue, url: this.shape.entityUrl(etype, evalue) },
+      related_types: sortedWanted.length ? sortedWanted : null,
+      related: grouped,
+      pairs: !wanted.size ? arr(g(body, "sub_relationships")).slice(0, 10).filter(isObj)
+        .map((p) => ({ a: g(p, "source"), b: g(p, "target"), shared_clusters: g(p, "shared_clusters") })) : [],
+      note: "Relations are co-occurrence in the same incident clusters, ranked by how many clusters share " +
+        "both; they are leads to verify with get_threat, not attribution.",
+    }, cost];
+  }
+
+  /** Saved feeds, or null when the key may not read them (401/403). */
+  async _my_feeds(customerId: number | null): Promise<[Record<string, any>[] | null, number]> {
+    let body: any, c: number;
+    try {
+      [body, c] = await this.client.get("/feeds", { mssp_customer_id: customerId });
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return [null, e.cost];
+      throw e;
+    }
+    return [arr(g(body, "feeds")).filter(isObj), c];
+  }
+
+  async tool_my_feed(a: { feed?: string; time_filter: string; sort_by: string; keyword?: string; customer_id?: number; limit: number }): Promise<ToolResult> {
+    const timeFilter = a.time_filter ?? "7d", sortBy = a.sort_by ?? "latest", keyword = a.keyword ?? null;
+    const customerId = a.customer_id ?? null, limit = a.limit ?? 10;
+    let [feeds, cost] = await this._my_feeds(customerId);
+    const listed = (feeds || []).map((f) => ({ id: g(f, "id"), name: g(f, "name"), tracked_entities: g(f, "entity_count") }));
+    const params: Record<string, unknown> = { time_filter: timeFilter, sort_by: sortBy, keyword, limit,
+      mssp_customer_id: customerId, content_type: "threats" };
+    let chosen: Record<string, any> | null = null;
+    if (a.feed) {
+      const needle = a.feed.trim().toLowerCase();
+      if (feeds === null) {
+        throw new ToolInputError("this key cannot read saved feeds (feeds:read scope); " +
+          "call my_feed without `feed` for the account's own watch feed");
+      }
+      chosen = feeds.find((f) => pyStr(g(f, "id")).toLowerCase() === needle)
+        || feeds.find((f) => pyStr(g(f, "name") || "").toLowerCase() === needle)
+        || feeds.find((f) => pyStr(g(f, "name") || "").toLowerCase().includes(needle))
+        || null;
+      if (chosen === null) {
+        throw new ToolInputError(`no saved feed matches '${a.feed}'. Saved feeds: `
+          + (feeds.map((f) => pyStr(g(f, "name"))).join(", ") || "none"));
+      }
+      params.feed_type = "custom";
+      params.feed_id = g(chosen, "id");
+    } else {
+      params.feed_type = "my_feed";
+    }
+    const [body, c] = await this.client.get("/feed", params);
+    cost += c;
+    const src = truthy(g(body, "items")) ? body.items : truthy(g(body, "threats")) ? body.threats : [];
+    const rows = arr(src).filter((r) => isObj(r) && truthy(g(r, "cluster_id")));
+    const out: Record<string, unknown> = {
+      feed: chosen ? g(chosen, "name") : "watch feed (the account's watched topics)",
+      customer_id: customerId,
+      time_filter: g(body, "time_filter") || timeFilter,
+      sort_by: sortBy,
+      total: g(body, "total"),
+      count: rows.slice(0, limit).length,
+      clusters: rows.slice(0, limit).map((r) => this.shape.cluster(r, 300)),
+      saved_feeds: feeds !== null ? listed : null,
+    };
+    if (!rows.length && !chosen) {
+      out.note = "Nothing matched the account's watched topics in this window. Watches are set at " +
+        `${this.shape.site}/settings; or pass \`feed\` to read a saved feed.`;
+    }
+    return [out, cost];
+  }
+
+  async tool_my_alerts(a: { state: string; days: number; customer_id?: number; limit: number; resolve: number }): Promise<ToolResult> {
+    const state = a.state ?? "any", days = a.days ?? 7, customerId = a.customer_id ?? null;
+    const limit = a.limit ?? 20, resolve = a.resolve ?? 5;
+    // Day granularity (00:00 UTC, `days` days back), as the Python package sends it.
+    const since = new Date(Date.now() - days * 86400 * 1000).toISOString().slice(0, 10) + "T00:00:00Z";
+    let [body, cost] = await this.client.get("/alerts", { state: state === "any" ? null : state, limit: 200,
+      since, mssp_customer_id: customerId });
+    const rows = arr(g(body, "alerts")).filter(isObj);
+    const byRule = new Map<string, number>();
+    for (const x of rows) byRule.set(pyStr(g(x, "rule_name")), (byRule.get(pyStr(g(x, "rule_name"))) || 0) + 1);
+    const UUIDISH = /^[0-9a-fA-F-]{32,36}$/;
+    const titles = new Map<string, Record<string, unknown>>();
+    const refs: string[] = [];
+    for (const x of rows) {
+      const ref = pyStr(g(x, "entity_ref") || "");
+      if (UUIDISH.test(ref) && !refs.includes(ref)) refs.push(ref);
+    }
+    for (const ref of refs.slice(0, resolve)) {
+      try {
+        const [c, c1] = await this.client.get(`/threats/${pyQuote(ref)}`);
+        cost += c1;
+        titles.set(ref, { title: g(c, "ai_title") || g(c, "title"), threat_score: g(c, "threat_score"),
+          url: this.shape.clusterUrl(c) });
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        cost += e.cost;
+        if (e.status !== 403 && e.status !== 404) throw e;
+      }
+    }
+    const target = (x: Record<string, any>): Record<string, unknown> => {
+      const ref = pyStr(g(x, "entity_ref") || "");
+      if (ref.toUpperCase().startsWith("CVE-")) return { type: "cve", id: ref.toUpperCase(), url: this.shape.cveUrl(ref) };
+      if (titles.has(ref)) return { type: "cluster", id: ref, ...titles.get(ref) };
+      if (UUIDISH.test(ref)) return { type: "cluster", id: ref, url: this.shape.clusterUrl({ cluster_id: ref }) };
+      return { type: g(x, "rule_source") || "other", id: ref };
+    };
+    return [{
+      days,
+      state,
+      customer_id: customerId,
+      total: rows.length,
+      total_capped: rows.length >= 200,
+      open: rows.filter((x) => g(x, "disposition") === null || g(x, "disposition") === "open").length,
+      by_rule: [...byRule].map(([k, n]) => ({ rule: k, count: n })).sort((x, y) => y.count - x.count).slice(0, 10),
+      count: Math.min(rows.length, limit),
+      alerts: rows.slice(0, limit).map((x) => ({
+        rule: g(x, "rule_name"), fired_at: g(x, "triggered_at"),
+        state: g(x, "disposition") || "open", customer_id: g(x, "mssp_customer_id"),
+        target: target(x),
+      })),
+    }, cost];
+  }
+
+  async tool_watch_hits(a: { keywords: string[]; limit: number }): Promise<ToolResult> {
+    const limit = a.limit ?? 10;
+    const terms: string[] = [];
+    for (let k of a.keywords) {
+      k = String(k).trim();
+      if (k && !terms.map((t) => t.toLowerCase()).includes(k.toLowerCase())) terms.push(k);
+    }
+    if (!terms.length) throw new ToolInputError("give at least one keyword (a company name, brand or domain)");
+    const [body, cost] = await this.client.get("/darkweb/keyword-hits", { keywords: terms.slice(0, 10).join(","), per_bucket_limit: limit });
+    const hits: any = isObj(g(body, "hits")) ? body.hits : {};
+    const victims = arr(g(hits, "victims")).filter(isObj);
+    const groups = arr(g(hits, "groups")).filter(isObj);
+    return [{
+      keywords: terms.slice(0, 10),
+      total: getd(body, "total", victims.length + groups.length),
+      victims: victims.slice(0, limit).map((v) => this.shape.victim(v)),
+      groups: groups.slice(0, limit).map((x) => ({ group: g(x, "name") || g(x, "group_name"),
+        url: this.shape.groupUrl(pyStr(g(x, "name") || g(x, "group_name") || "")) })),
+      note: "Substring matches on ransomware leak-site victim names and group names. A match is a claim by a " +
+        "group and may be a different organisation with a similar name: check the victim page.",
+    }, cost];
+  }
+
+  async tool_list_customers(a: { search?: string; limit: number }): Promise<ToolResult> {
+    const limit = a.limit ?? 25;
+    const [body, cost] = await this.client.get("/mssp/customers", { search: a.search ?? null, limit });
+    const rows = arr(g(body, "customers")).filter(isObj);
+    return [{
+      total: getd(body, "total", rows.length),
+      customers: rows.slice(0, limit).map((r) => ({ customer_id: g(r, "id"), name: g(r, "name"), domain: g(r, "domain"),
+        sector: g(r, "sector"), country: g(r, "country"), active: g(r, "is_active") })),
+      note: "Pass customer_id to my_feed or my_alerts to work inside one customer's scope.",
+    }, cost];
+  }
+
+  async tool_daily_brief(a: { period: string; country?: string; sector?: string; include_watch_feed: boolean }): Promise<ToolResult> {
+    const period = a.period ?? "24h", sector = a.sector ?? null;
+    const country = a.country ? a.country.toUpperCase() : null;
+    const includeWatch = a.include_watch_feed ?? true;
+    const days = period === "24h" ? 1 : 7;
+    let cost = 0;
+    let c: number;
+    let top: any, early: any, kev: any, facets: any, vic: any;
+    [top, c] = await this.client.get("/threats", { time_filter: period, limit: 8, sort_by: "trending" });
+    cost += c;
+    [early, c] = await this.client.get("/early-warning", { time_filter: period, limit: 5 });
+    cost += c;
+    [kev, c] = await this.client.get("/vulnerabilities", { days: Math.max(days, 2), kev_only: "true", limit: 10 });
+    cost += c;
+    [facets, c] = await this.client.get("/darkweb/ransomware/victims/facets", { days });
+    cost += c;
+    [vic, c] = await this.client.get("/darkweb/ransomware/victims", { days, limit: 10, country, sector });
+    cost += c;
+    let watch: Record<string, unknown>[] | null = null;
+    if (includeWatch) {
+      try {
+        const [f, c3] = await this.client.get("/feed", { feed_type: "my_feed", time_filter: period, limit: 5,
+          sort_by: "latest", content_type: "threats" });
+        cost += c3;
+        const src = truthy(g(f, "items")) ? f.items : truthy(g(f, "threats")) ? f.threats : [];
+        watch = arr(src).slice(0, 5).filter((r) => isObj(r) && truthy(g(r, "cluster_id"))).map((r) => this.shape.clusterBrief(r));
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        cost += e.cost;
+        watch = null;
+      }
+    }
+    const groups = arr(g(facets, "groups")).slice(0, 6).filter(isObj)
+      .map((x) => ({ group: g(x, "value"), victims: g(x, "count"), url: this.shape.groupUrl(pyStr(g(x, "value"))) }));
+    const filters: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries({ country, sector })) if (truthy(v)) filters[k] = v;
+    return [{
+      period,
+      top_stories: arr(g(top, "threats")).slice(0, 8).filter(isObj).map((r) => this.shape.cluster(r, 220)),
+      early_warning: arr(g(early, "threats")).slice(0, 5).filter(isObj).map((r) => this.shape.clusterBrief(r)),
+      kev_added: arr(g(kev, "cves")).slice(0, 10).filter(isObj).map((r) => this.shape.cve(r, false)),
+      ransomware: {
+        listings_in_period: arr(g(facets, "groups")).filter(isObj).reduce((s, x) => s + pyInt(g(x, "count") || 0), 0),
+        most_active_groups: groups,
+        filters,
+        newest_listings: arr(g(vic, "victims")).slice(0, 10).filter(isObj).map((v) => this.shape.victim(v)),
+      },
+      ...(watch !== null ? { watch_feed: watch } : {}),
+      note: "Leak-site listings are claims. Use get_threat on the stories that matter before summarising them.",
+    }, cost];
   }
 }
 
@@ -798,7 +1379,13 @@ export function renderPrompt(spec: PromptSpec, args: Record<string, string> | un
   const day = String(now.getUTCDate()).padStart(2, "0");
   const month = now.toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
   const today = `${weekday} ${day} ${month} ${now.getUTCFullYear()} (UTC)`;
-  const q = args && args.question !== undefined && args.question !== null ? String(args.question).trim() : "";
+  const a: Record<string, unknown> = args || {};
+  const q = a.question !== undefined && a.question !== null ? String(a.question).trim() : "";
   const block = q ? `\n\nQuestion: ${q}` : "";
-  return spec.template.split("{today}").join(today).split("{question_block}").join(block);
+  let text = spec.template.split("{today}").join(today).split("{question_block}").join(block);
+  for (const arg of spec.arguments || []) {
+    const v = a[arg.name];
+    text = text.split("{" + arg.name + "}").join(v !== null && v !== undefined && v !== "" ? String(v).trim() : (arg.fallback || "not given"));
+  }
+  return text;
 }

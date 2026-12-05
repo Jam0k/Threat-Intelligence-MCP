@@ -1,0 +1,164 @@
+{
+ "seq": 29,
+ "id": "early_signals_breaking",
+ "name": "early_signals",
+ "args": {
+  "kind": "breaking",
+  "time_filter": "7d",
+  "limit": 3
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "early_signals",
+   "as_of": "2026-12-05T18:20:59Z",
+   "cost": 1,
+   "budget": {
+    "remaining": 39624,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "kind": "breaking",
+   "time_filter": "7d",
+   "count": 3,
+   "clusters": [
+    {
+     "cluster_id": "f1d56ff1-da47-4e38-a40f-c2eb579d5417",
+     "short_id": "579d5417",
+     "title": "Roche investigates alleged data theft claimed by hacking group Inception",
+     "date": "2026-12-04",
+     "threat_score": 69.834645,
+     "article_count": 12,
+     "summary": "Swiss pharmaceutical group Roche has activated its cybersecurity incident response procedures after reports that hacking group Inception claims to have stolen data relating to patients, employees, medical staff and business partners. Per the attackers' claims on the dark web (posted 2 December 2026…",
+     "sources": [
+      "Mlq.Ai",
+      "Bluewin.Ch"
+     ],
+     "entities": {
+      "ransomware_group": [
+       "inception"
+      ],
+      "company": [
+       "Amgen",
+       "AstraZeneca",
+       "Novo",
+       "Roche"
+      ],
+      "country": [
+       "Switzerland"
+      ],
+      "industry": [
+       "Financial",
+       "Healthcare"
+      ],
+      "attack_type": [
+       "Data Breach"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/hacker-group-inception-claims-169-gb-of-roche-data-incl-3-mi-579d5417?utm_source=mcp&utm_medium=agent",
+     "sources_count": 2
+    },
+    {
+     "cluster_id": "9b97b88f-8e99-43bb-a438-569c6ef69df7",
+     "short_id": "6ef69df7",
+     "title": "Unpatched Zimbra Flaws Allow Calendar Forgery, XSS and Persistent Mailbox Access",
+     "date": "2026-12-04",
+     "threat_score": 68.88047,
+     "article_count": 4,
+     "summary": "Rapid7 disclosed nine vulnerabilities in Zimbra Collaboration Suite as part of a four-part research series covering more than 80 flaws reported to Zimbra since April 2026. Three calendar-forgery flaws (CVE-2026-93627, CVE-2026-93628, CVE-2026-93629, CVSS 5.3) let an unauthenticated sender cancel or…",
+     "sources": [
+      "Heise.De",
+      "Rapid7"
+     ],
+     "entities": {
+      "tool": [
+       "loginAs"
+      ],
+      "cve": [
+       "CVE-2026-137843",
+       "CVE-2026-50054",
+       "CVE-2026-50055",
+       "CVE-2026-73570",
+       "CVE-2026-73571",
+       "CVE-2026-93627"
+      ],
+      "company": [
+       "CISA",
+       "Microsoft",
+       "Rapid7",
+       "Zimbra"
+      ],
+      "platform": [
+       "Classic",
+       "Modern",
+       "Nginx",
+       "OnlyOffice",
+       "Ubuntu",
+       "Zimbra"
+      ],
+      "attack_type": [
+       "Authorization Bypass",
+       "Command Injection",
+       "Cross-site Scripting",
+       "Cross-Site Scripting (xss)",
+       "Data Breach",
+       "Man-in-the-Middle"
+      ],
+      "mitre_attack": [
+       "T1059 - Command And Scripting Interpreter",
+       "T1071 - Application Layer Protocol",
+       "T1505.003 - Web Shell",
+       "T1505 - Server Software Component",
+       "T1566.001 - Spearphishing Attachment",
+       "T1566.002 - Spearphishing Link"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/zimbra-calendar-forgery-stored-xss-and-delegation-flaws-disc-6ef69df7?utm_source=mcp&utm_medium=agent",
+     "sources_count": 2
+    },
+    {
+     "cluster_id": "29ad09ee-c0a7-410a-b4fe-36dc5f013344",
+     "short_id": "5f013344",
+     "title": "Linux Netfilter IPv6 Firewall Bypass (CVE-2026-139281) Patched Upstream; Distributions Still Evaluating",
+     "date": "2026-12-03",
+     "threat_score": 68.66965499999999,
+     "article_count": 13,
+     "summary": "CVE-2026-139281, a flaw in the Linux kernel's Netfilter connection tracking subsystem, can let unauthenticated remote attackers send crafted fragmented IPv6 packets with long extension header chains past stateful firewall rules. A byte-offset value is truncated during fragment reassembly, causing co…",
+     "sources": [
+      "Cybernews"
+     ],
+     "entities": {
+      "cve": [
+       "CVE-2025-41450",
+       "CVE-2026-133311",
+       "CVE-2026-139281",
+       "CVE-2026-87887"
+      ],
+      "company": [
+       "Anssi",
+       "Canonical",
+       "Debian",
+       "Red Hat",
+       "Ubuntu"
+      ],
+      "platform": [
+       "Debian",
+       "Linux",
+       "Linux kernel",
+       "Netfilter",
+       "Red Hat Enterprise Linux",
+       "Red Hat Enterprise Linux 8"
+      ],
+      "attack_type": [
+       "Data Breach"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/linux-netfilter-ipv6-fragment-flaw-cve-2026-139281-lets-remo-5f013344?utm_source=mcp&utm_medium=agent",
+     "sources_count": 1
+    }
+   ],
+   "note": "early_warning: disclosures seen in a single first-hand source (vendor advisory, researcher, leak site) before wider coverage; treat as unconfirmed. breaking: stories several independent sources covered within hours."
+  }
+ }
+}

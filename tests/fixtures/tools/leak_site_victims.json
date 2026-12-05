@@ -11,200 +11,200 @@
   "text": null,
   "structured": {
    "tool": "leak_site_victims",
-   "as_of": "2026-09-04T16:05:41Z",
+   "as_of": "2026-12-05T18:20:47Z",
    "cost": 2,
    "budget": {
-    "remaining": 82,
-    "limit": 100,
-    "resets_at": "2026-09-05T00:00:00Z"
+    "remaining": 39640,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
    },
    "days": 7,
    "filters": {},
-   "window_total_listings": 236,
+   "window_total_listings": 510,
    "by_group": [
     {
-     "group": "qilin",
-     "count": 23,
-     "url": "https://threatcluster.io/dark-web/group/qilin"
+     "group": "n0n",
+     "count": 116,
+     "url": "https://threatcluster.io/dark-web/group/n0n?utm_source=mcp&utm_medium=agent"
     },
     {
      "group": "thegentlemen",
-     "count": 22,
-     "url": "https://threatcluster.io/dark-web/group/thegentlemen"
+     "count": 71,
+     "url": "https://threatcluster.io/dark-web/group/thegentlemen?utm_source=mcp&utm_medium=agent"
     },
     {
-     "group": "zawoo",
-     "count": 19,
-     "url": "https://threatcluster.io/dark-web/group/zawoo"
+     "group": "qilin",
+     "count": 37,
+     "url": "https://threatcluster.io/dark-web/group/qilin?utm_source=mcp&utm_medium=agent"
     },
     {
-     "group": "settra",
-     "count": 17,
-     "url": "https://threatcluster.io/dark-web/group/settra"
+     "group": "m3rx",
+     "count": 32,
+     "url": "https://threatcluster.io/dark-web/group/m3rx?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "group": "alduin",
+     "count": 30,
+     "url": "https://threatcluster.io/dark-web/group/alduin?utm_source=mcp&utm_medium=agent"
     },
     {
      "group": "incransom",
-     "count": 15,
-     "url": "https://threatcluster.io/dark-web/group/incransom"
+     "count": 17,
+     "url": "https://threatcluster.io/dark-web/group/incransom?utm_source=mcp&utm_medium=agent"
     },
     {
-     "group": "krybit",
+     "group": "vortex",
      "count": 15,
-     "url": "https://threatcluster.io/dark-web/group/krybit"
+     "url": "https://threatcluster.io/dark-web/group/vortex?utm_source=mcp&utm_medium=agent"
     },
     {
      "group": "akira",
+     "count": 13,
+     "url": "https://threatcluster.io/dark-web/group/akira?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "group": "booba project",
+     "count": 13,
+     "url": "https://threatcluster.io/dark-web/group/booba%20project?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "group": "h4x0r laab",
      "count": 11,
-     "url": "https://threatcluster.io/dark-web/group/akira"
+     "url": "https://threatcluster.io/dark-web/group/h4x0r%20laab?utm_source=mcp&utm_medium=agent"
     },
     {
-     "group": "braincipher",
-     "count": 8,
-     "url": "https://threatcluster.io/dark-web/group/braincipher"
-    },
-    {
-     "group": "direwolf",
-     "count": 8,
-     "url": "https://threatcluster.io/dark-web/group/direwolf"
-    },
-    {
-     "group": "storm",
-     "count": 8,
-     "url": "https://threatcluster.io/dark-web/group/storm"
-    },
-    {
-     "group": "lockbit5",
-     "count": 7,
-     "url": "https://threatcluster.io/dark-web/group/lockbit5"
+     "group": "inception",
+     "count": 11,
+     "url": "https://threatcluster.io/dark-web/group/inception?utm_source=mcp&utm_medium=agent"
     },
     {
      "group": "silentransomgroup",
-     "count": 7,
-     "url": "https://threatcluster.io/dark-web/group/silentransomgroup"
+     "count": 10,
+     "url": "https://threatcluster.io/dark-web/group/silentransomgroup?utm_source=mcp&utm_medium=agent"
     }
    ],
    "by_sector": [
     {
-     "value": "Manufacturing",
-     "count": 37
-    },
-    {
-     "value": "Professional Services",
-     "count": 30
-    },
-    {
      "value": "Not Found",
-     "count": 28
-    },
-    {
-     "value": "Technology",
-     "count": 28
-    },
-    {
-     "value": "Other",
-     "count": 23
+     "count": 109
     },
     {
      "value": "Healthcare",
-     "count": 22
+     "count": 62
+    },
+    {
+     "value": "Manufacturing",
+     "count": 57
+    },
+    {
+     "value": "Professional Services",
+     "count": 56
+    },
+    {
+     "value": "Technology",
+     "count": 54
+    },
+    {
+     "value": "Other",
+     "count": 45
     },
     {
      "value": "Retail & E-Commerce",
-     "count": 15
+     "count": 36
     },
     {
      "value": "Transportation",
-     "count": 12
+     "count": 20
     },
     {
      "value": "Financial Services",
-     "count": 11
+     "count": 19
     },
     {
-     "value": "Education",
-     "count": 8
+     "value": "Energy & Utilities",
+     "count": 12
     }
    ],
    "by_country": [
     {
      "value": "US",
-     "count": 73
-    },
-    {
-     "value": "DE",
-     "count": 20
+     "count": 193
     },
     {
      "value": "GB",
-     "count": 10
+     "count": 59
     },
     {
-     "value": "CA",
-     "count": 8
+     "value": "FR",
+     "count": 31
     },
     {
-     "value": "IN",
-     "count": 8
-    },
-    {
-     "value": "MX",
-     "count": 7
+     "value": "DE",
+     "count": 21
     },
     {
      "value": "BR",
-     "count": 6
+     "count": 15
     },
     {
-     "value": "NL",
-     "count": 6
+     "value": "CA",
+     "count": 14
+    },
+    {
+     "value": "IT",
+     "count": 11
+    },
+    {
+     "value": "CH",
+     "count": 8
     }
    ],
    "listings_count": 5,
    "listings": [
     {
-     "date": "2026-09-04",
-     "group": "akira",
-     "victim": "Stransky Heiz-Mess-Regeltechnik GmbH",
-     "sector": "Manufacturing",
-     "country": "DE",
-     "website": null,
-     "url": "https://threatcluster.io/dark-web/victim/203a5cbcf5076c58"
-    },
-    {
-     "date": "2026-09-04",
-     "group": "qilin",
-     "victim": "AP CAPITAL PARTNERS LIMITED",
-     "sector": "Financial Services",
-     "country": null,
-     "website": "www.apcapitalpartners.com",
-     "url": "https://threatcluster.io/dark-web/victim/3831ec5e3ed490e2"
-    },
-    {
-     "date": "2026-09-04",
-     "group": "tridentlocker",
-     "victim": "SouthernCarlson",
+     "date": "2026-12-05",
+     "group": "vexy ransomware",
+     "victim": "UNKNOWN - United States",
      "sector": "Not Found",
-     "country": null,
-     "website": null,
-     "url": "https://threatcluster.io/dark-web/victim/52644b01e1074662"
+     "country": "US",
+     "website": "None",
+     "url": "https://threatcluster.io/dark-web/victim/747b54bdb033d496?utm_source=mcp&utm_medium=agent"
     },
     {
-     "date": "2026-09-04",
-     "group": "akira",
-     "victim": "Worrell",
-     "sector": "Not Found",
-     "country": null,
-     "website": null,
-     "url": "https://threatcluster.io/dark-web/victim/4af2248d4b882e32"
+     "date": "2026-12-05",
+     "group": "lamashtu",
+     "victim": "Hunza Group",
+     "sector": "Other",
+     "country": "PK",
+     "website": "hunzagroup.com",
+     "url": "https://threatcluster.io/dark-web/victim/277541924e6d88f9?utm_source=mcp&utm_medium=agent"
     },
     {
-     "date": "2026-09-04",
+     "date": "2026-12-05",
+     "group": "interlock",
+     "victim": "Cleveland Independent School District",
+     "sector": "Education",
+     "country": "US",
+     "website": "clevelandisd.org",
+     "url": "https://threatcluster.io/dark-web/victim/5d9f0eec81234f09?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "date": "2026-12-05",
+     "group": "wallstreet",
+     "victim": "iDocket",
+     "sector": "Professional Services",
+     "country": "US",
+     "website": null,
+     "url": "https://threatcluster.io/dark-web/victim/f7d93fc0b5bd0aeb?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "date": "2026-12-05",
      "group": "qilin",
-     "victim": "Commission de la construction du Quebec (CCQ)",
-     "sector": "Government & Defense",
-     "country": "CA",
-     "website": "www.ccq.org",
-     "url": "https://threatcluster.io/dark-web/victim/53267cff7a61e4c1"
+     "victim": "Enteracloud",
+     "sector": "Technology",
+     "country": "US",
+     "website": "www.enteracloud.com",
+     "url": "https://threatcluster.io/dark-web/victim/5d8fb19a00b7960b?utm_source=mcp&utm_medium=agent"
     }
    ],
    "note": "Listings are claims by the groups, not confirmed breaches. The tally covers every listing in the window (all groups, sectors and countries); the listings are the newest that match the filters."

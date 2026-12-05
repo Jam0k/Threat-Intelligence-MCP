@@ -1,0 +1,57 @@
+{
+ "seq": 25,
+ "id": "lookup_ioc",
+ "name": "lookup_ioc",
+ "args": {
+  "indicators": [
+   "aibigdatausa.com",
+   "203.0.113.77"
+  ]
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "lookup_ioc",
+   "as_of": "2026-12-05T18:20:58Z",
+   "cost": 1,
+   "budget": {
+    "remaining": 39628,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "checked": 2,
+   "seen": 1,
+   "results": [
+    {
+     "indicator": "aibigdatausa.com",
+     "type": "domain",
+     "seen": true,
+     "report_count": 1,
+     "categories": [
+      "botnet",
+      "c2"
+     ],
+     "reports": [
+      {
+       "title": "GreedyRat botnet hijacks Android TV boxes to resell their bandwidth",
+       "date": "2026-11-30",
+       "threat_score": 62.784965,
+       "confidence": "high",
+       "matched_as": "aibigdatausa.com",
+       "url": "https://threatcluster.io/cluster/4cb63a79?utm_source=mcp&utm_medium=agent"
+      }
+     ]
+    },
+    {
+     "indicator": "203.0.113.77",
+     "type": "ipv4",
+     "seen": false,
+     "report_count": 0,
+     "categories": []
+    }
+   ],
+   "note": "seen=true means threat reporting ThreatCluster tracks names this indicator (cite the report url). seen=false means no tracked report names it; that is not a verdict that it is safe."
+  }
+ }
+}

@@ -12,93 +12,123 @@
   "text": null,
   "structured": {
    "tool": "search_threats",
-   "as_of": "2026-09-04T16:05:34Z",
-   "cost": 3,
+   "as_of": "2026-12-05T18:20:41Z",
+   "cost": 2,
    "budget": {
-    "remaining": 97,
-    "limit": 100,
-    "resets_at": "2026-09-05T00:00:00Z"
+    "remaining": 39653,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
    },
    "query": "Cleo Harmony",
    "alternatives": [],
    "days": 7,
-   "window_searched": "7d",
-   "widened_beyond_days": false,
+   "window_searched": "30d",
+   "widened_beyond_days": true,
    "matched_stage": "any word",
    "terms_searched": [
     "Cleo Harmony",
     "Cleo",
+    "Harmony",
+    "Cleo Harmony",
+    "Cleo",
     "Harmony"
    ],
-   "api_calls": 3,
-   "count": 2,
+   "api_calls": 6,
+   "count": 3,
    "clusters": [
     {
-     "cluster_id": "12e03fb1-9b00-4d77-83cb-b00b2532fa3d",
-     "short_id": "2532fa3d",
-     "title": "Critical Cleo Harmony Vulnerability Exploited for Privilege Escalation",
-     "date": "2026-09-02",
-     "threat_score": 72.9,
-     "urgency": "medium",
-     "article_count": 6,
-     "summary": "A newly discovered authentication bypass vulnerability in Cleo Harmony, tracked as CVE-2026-84115, allows remote attackers to escalate privileges by manipulating JWT refresh tokens. The flaw, found in the '/api/connections' function, enables attackers to bypass access controls through crafted HTTP headers. An exploit…",
+     "cluster_id": "86ae8524-14ca-4bd4-9757-2e04cede108e",
+     "short_id": "cede108e",
+     "title": "Electrolux Smart Boiler in Ukraine Found Connecting to Russian Cloud Server",
+     "date": "2026-11-25",
+     "threat_score": 52.881525,
+     "article_count": 1,
+     "summary": "A Ukrainian owner, Alexander Unger, reported that his Electrolux EWH 80 smart boiler looked up and attempted to connect to mqtt.cloud.rusklimat.ru, which resolves to 130.193.49.173, a Yandex.Cloud address in Moscow. Mysterium VPN's research team reproduced the lookup on November 25, 2026. The server is linked to Rusklimat, a Moscow climate-equipmen…",
      "sources": [
-      "Securityweek",
-      "Feeds.Feedburner"
+      "Securityaffairs.Co"
+     ],
+     "entities": {
+      "tool": [
+       "Hommyn"
+      ],
+      "company": [
+       "1C",
+       "Abbyy",
+       "AB Electrolux",
+       "Alexander Unger",
+       "Amazon",
+       "Ballu"
+      ],
+      "platform": [
+       "Android",
+       "ClimatOn",
+       "Google Play",
+       "Hommyn",
+       "Wi-Fi",
+       "Yandex Cloud"
+      ],
+      "country": [
+       "Austria",
+       "Brazil",
+       "Canada",
+       "China",
+       "Germany",
+       "Iceland"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/electrolux-smart-boiler-in-ukraine-found-connecting-to-russi-cede108e?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "0ecbf7ad-d3c0-4593-8732-ae164115c216",
+     "short_id": "4115c216",
+     "title": "Everest ransomware gang lists Nucleon EDR as victim (unverified)",
+     "date": "2026-11-26",
+     "threat_score": 43.691625,
+     "article_count": 2,
+     "summary": "A leak-site post attributed to the Everest ransomware group lists Nucleon EDR, described as a technology-sector entity, with a post date of November 26, 2026. Redpacket Security notes that Everest listings have been reported to include unverified or fabricated victim claims and treats the post as unconfirmed. Ransomware.live indexes the listing as…",
+     "sources": [
+      "Redpacketsecurity",
+      "Ransomware.Live"
      ],
      "entities": {
       "ransomware_group": [
-       "Cl0p"
-      ],
-      "cve": [
-       "CVE-2026-0768",
-       "CVE-2026-81578",
-       "CVE-2026-82078",
-       "CVE-2026-82329",
-       "CVE-2026-83548",
-       "CVE-2026-83549"
-      ],
-      "platform": [
-       "Cleo Harmony",
-       "JFrog Artifactory",
-       "Langflow",
-       "PaperCut",
-       "SonicWall Sma1000",
-       "Windows"
+       "Everest"
       ],
       "attack_type": [
-       "Data Breach",
-       "Zero-Day Exploit"
-      ],
-      "mitre_attack": [
-       "T1021 - Remote Services",
-       "T1068 - Exploitation For Privilege Escalation"
+       "Ransomware"
       ]
      },
-     "url": "https://threatcluster.io/cluster/critical-cleo-harmony-vulnerability-exploited-2532fa3d"
+     "url": "https://threatcluster.io/cluster/everest-ransomware-gang-lists-nucleon-edr-as-victim-unverifi-4115c216?utm_source=mcp&utm_medium=agent"
     },
     {
-     "cluster_id": "7f19185a-62f6-4301-9ce8-23497000511a",
-     "short_id": "7000511a",
-     "title": "Korbit Covers Harmony Token Shortfall After Security Incident",
-     "date": "2026-08-29",
-     "threat_score": 36.9,
-     "urgency": "medium",
+     "cluster_id": "4568c10c-7926-4c24-8aaa-46928e60fd76",
+     "short_id": "8e60fd76",
+     "title": "Akamai Extends Workforce Protector to Microsoft Edge for Business on Mobile",
+     "date": "2026-11-23",
+     "threat_score": 27.097845,
      "article_count": 2,
-     "summary": "Korbit, a South Korean cryptocurrency exchange, reported a shortfall of approximately 210,000 ONE tokens following a security incident on the Harmony network. The exchange's holdings of Harmony tokens were about 4.49 million, while customer deposits reached 4.71 million, leading to a discrepancy valued at around…",
+     "summary": "Akamai and Microsoft have integrated Akamai Workforce Protector into Microsoft Edge for Business on iOS and Android devices, according to Tradingview (Zacks) and Itbeat.Id. The extension provides real-time threat prevention, malicious URL blocking, generative AI governance, and data loss prevention controls within mobile browsing sessions. The arti…",
      "sources": [
-      "Cryptonews",
-      "Cryptorank"
+      "Tradingview",
+      "Itbeat.Id"
      ],
      "entities": {
       "company": [
-       "Korbit"
+       "Akamai",
+       "Microsoft"
       ],
       "platform": [
-       "Harmony"
+       "Android",
+       "IOS",
+       "Microsoft Edge"
+      ],
+      "attack_type": [
+       "Data Breach",
+       "Malware",
+       "Phishing"
       ]
      },
-     "url": "https://threatcluster.io/cluster/korbit-covers-harmony-token-shortfall-after-security-inciden-7000511a"
+     "url": "https://threatcluster.io/cluster/akamai-extends-workforce-protector-to-microsoft-edge-for-bus-8e60fd76?utm_source=mcp&utm_medium=agent"
     }
    ]
   }

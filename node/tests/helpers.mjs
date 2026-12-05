@@ -19,7 +19,8 @@ const API_PREFIX = "/api/public/v1";
 
 export function canonicalKey(pathname, search) {
   const rel = pathname.startsWith(API_PREFIX) ? pathname.slice(API_PREFIX.length) : pathname;
-  const pairs = [...new URLSearchParams(search).entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+  const pairs = [...new URLSearchParams(search).entries()].filter(([k]) => k !== "since") // clock-derived (my_alerts), never matches a recording
+   .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
   return `GET ${rel}` + (pairs.length ? "?" + pairs.map(([k, v]) => `${k}=${v}`).join("&") : "");
 }
 

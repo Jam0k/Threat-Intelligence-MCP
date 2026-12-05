@@ -74,17 +74,27 @@ def _check(name: str, ps: dict, v: Any) -> Any:
                 v = int(v)
             else:
                 raise ToolInputError(f"argument '{name}' must be an integer")
+        # Out of range is clamped, not refused (4 Dec 2026): agents ask for limit=15 on a tool
+        # capped at 10 and got an error instead of the 10 results they could have had.
         lo, hi = ps.get("minimum"), ps.get("maximum")
-        if (lo is not None and v < lo) or (hi is not None and v > hi):
-            raise ToolInputError(f"argument '{name}' must be an integer between {lo} and {hi}")
+        if lo is not None and v < lo:
+            v = lo
+        if hi is not None and v > hi:
+            v = hi
         return v
     if t == "boolean":
         if not isinstance(v, bool):
             raise ToolInputError(f"argument '{name}' must be true or false")
         return v
     if t == "array":
+        if isinstance(v, str):
+            # "a, b c" for a list of strings: agents often send one string.
+            v = [x for x in re.split(r"[\s,;]+", v) if x] if (ps.get("items") or {}).get("type") == "string" else v
         if not isinstance(v, list):
             raise ToolInputError(f"argument '{name}' must be a list")
+        mn = ps.get("minItems")
+        if mn is not None and len(v) < mn:
+            raise ToolInputError(f"argument '{name}' must be a list of at least {mn} items")
         mx = ps.get("maxItems")
         if mx is not None and len(v) > mx:
             raise ToolInputError(f"argument '{name}' must be a list of at most {mx} items")
@@ -93,14 +103,26 @@ def _check(name: str, ps: dict, v: Any) -> Any:
     return v
 
 
-def validate_args(schema: dict, args: Any) -> dict:
+def validate_args(schema: dict, args: Any, aliases: Optional[dict] = None) -> dict:
     """Validate ``args`` against a tool's inputSchema and fill defaults.
-    Raises :class:`ToolInputError` with an agent-readable message."""
+    Raises :class:`ToolInputError` with an agent-readable message.
+
+    ``aliases`` (the tool's ``arg_aliases`` in tools.json) renames argument
+    names agents commonly guess: in Nov 2026 about 1 failed call in 15 was an
+    agent sending ``cluster_id`` to get_threat or ``query`` to lookup_entity.
+    An alias never overrides the real argument when both are sent."""
     if args is None:
         args = {}
     if not isinstance(args, dict):
         raise ToolInputError("arguments must be an object")
     props: dict = schema.get("properties") or {}
+    if aliases:
+        args = dict(args)
+        for alias, real in aliases.items():
+            if alias in args and alias not in props:
+                v = args.pop(alias)
+                if real and real in props and args.get(real) is None:
+                    args[real] = v
     for k in args:
         if k not in props:
             raise ToolInputError(f"unknown argument '{k}'")
@@ -133,6 +155,16 @@ ENOUGH_HITS = 3
 # Words fanned out per search_everything call; caps the credit cost of a
 # long query the way MAX_SEARCH_CALLS caps search_threats.
 MAX_SEARCH_WORDS = 4
+# search_everything sums three buckets (clusters + entities + dark web), so the
+# search_threats threshold of 3 is far too easy to clear: in production
+# "Qilin ransomware group" matched 2 clusters + 1 entity + 0 victims, cleared
+# the bar at exactly 3, and never fanned out -- while "Qilin" alone returns
+# 5/5/5. A stage now has to be BOTH wide enough and spread across more than one
+# bucket, otherwise a couple of literal title matches masquerade as a good answer.
+ENOUGH_HITS_EVERYTHING = 8
+MIN_BUCKETS_EVERYTHING = 2
+MAX_BATCH_CVES = 20
+MAX_BATCH_IOCS = 25
 TIME_FILTER_DAYS = {"24h": 1, "7d": 7, "14d": 14, "30d": 30, "90d": 90}
 
 
@@ -194,6 +226,11 @@ def normalise_entities(ents: Any) -> dict[str, list[str]]:
     return {t: [v for v in vals if v] for t, vals in out.items() if vals}
 
 
+# Every link an agent cites carries this, so visits from agent answers are
+# attributable (it was hosted-only until Dec 2026).
+LINK_TAG = "?utm_source=mcp&utm_medium=agent"
+
+
 class Shaper:
     def __init__(self, site: str) -> None:
         self.site = site.rstrip("/")
@@ -201,21 +238,21 @@ class Shaper:
     # -- urls --------------------------------------------------------------
     def cluster_url(self, c: dict) -> str:
         ident = c.get("slug") or c.get("short_id") or short_id(c.get("cluster_id"))
-        return f"{self.site}/cluster/{ident}"
+        return f"{self.site}/cluster/{ident}{LINK_TAG}"
 
     def entity_url(self, etype: str, value: str) -> str:
-        return f"{self.site}/entities/{str(etype).replace('_', '-')}/{quote(str(value), safe='')}"
+        return f"{self.site}/entities/{str(etype).replace('_', '-')}/{quote(str(value), safe='')}{LINK_TAG}"
 
     def group_url(self, group: str) -> str:
-        return f"{self.site}/dark-web/group/{quote(str(group), safe='')}"
+        return f"{self.site}/dark-web/group/{quote(str(group), safe='')}{LINK_TAG}"
 
     def victim_url(self, v: dict) -> str:
         if v.get("id"):
-            return f"{self.site}/dark-web/victim/{quote(str(v['id']), safe='')}"
+            return f"{self.site}/dark-web/victim/{quote(str(v['id']), safe='')}{LINK_TAG}"
         return self.group_url(str(v.get("group") or ""))
 
     def cve_url(self, cve_id: str) -> str:
-        return f"{self.site}/entities/cve/{quote(str(cve_id).upper(), safe='')}"
+        return f"{self.site}/entities/cve/{quote(str(cve_id).upper(), safe='')}{LINK_TAG}"
 
     # -- rows --------------------------------------------------------------
     def cluster(self, c: dict, summary_chars: int = 350) -> dict:
@@ -226,7 +263,6 @@ class Shaper:
             "title": c.get("ai_title") or c.get("title"),
             "date": date_only(c.get("date_range_latest") or c.get("updated_at") or c.get("created_at")),
             "threat_score": c.get("threat_score"),
-            "urgency": c.get("urgency_level"),
             "article_count": c.get("article_count"),
             "summary": trunc(c.get("ai_summary"), summary_chars),
             "sources": list(c.get("sources") or [])[:5],
@@ -254,7 +290,6 @@ class Shaper:
             "date": date_only(c.get("date_range_latest") or c.get("updated_at") or c.get("created_at")),
             "first_seen": date_only(c.get("date_range_earliest") or c.get("created_at")),
             "threat_score": c.get("threat_score"),
-            "urgency": c.get("urgency_level"),
             "article_count": c.get("article_count"),
             "summary": trunc(c.get("ai_summary"), 1500),
             "analysis": trunc(c.get("enhanced_summary"), 1200) if c.get("enhanced_summary") else None,
@@ -268,7 +303,9 @@ class Shaper:
                 "source_url": e.get("source_url"),
             } for e in timeline[:8]],
             "timeline_truncated": bool(c.get("timeline_truncated")) or len(timeline) > 8,
-            "entities": {t: vals[:10] for t, vals in ents.items()},
+            # email entities are personal identifiers; never surface them in
+            # agent responses (OpenAI plugin review requirement, Nov 2026)
+            "entities": {t: vals[:10] for t, vals in ents.items() if t != "email"},
             "articles": [{
                 "date": date_only(a.get("pub_date")),
                 "source": a.get("source"),
@@ -301,16 +338,18 @@ class Shaper:
             "url": self.cve_url(str(c.get("cve_id") or "")),
         }
         if full:
+            out["affected"] = cpe_products(c.get("cpe_configurations"))
+            out["first_exploit_date"] = date_only(c.get("first_exploit_date"))
             out["cvss"]["vector"] = c.get("cvss_v3_vector")
             out["cwe_ids"] = list(c.get("cwe_ids") or [])
-            out["exploit_urls"] = list(c.get("exploit_urls") or [])[:5]
+            out["exploit_urls"] = [(e.get("url") if isinstance(e, dict) else str(e)) for e in (c.get("exploit_urls") or [])][:5]
             refs = c.get("reference_urls") or []
             out["references"] = [(r.get("url") if isinstance(r, dict) else str(r)) for r in refs][:5]
         return out
 
     def victim(self, v: dict) -> dict:
         return {
-            "date": date_only(v.get("discovered")),
+            "date": date_only(v.get("discovered") or v.get("first_seen")),
             "group": v.get("group") or v.get("group_name"),
             "victim": v.get("name") or v.get("victim_name"),
             "sector": v.get("sector"),
@@ -318,6 +357,54 @@ class Shaper:
             "website": v.get("website"),
             "url": self.victim_url(v),
         }
+
+
+def cpe_products(cfgs: Any) -> list[str]:
+    """'vendor product (versions)' per vulnerable CPE, deduplicated, max 8."""
+    out: list[str] = []
+    for c in cfgs or []:
+        if not isinstance(c, dict) or c.get("vulnerable") is False or not c.get("product"):
+            continue
+        rng = []
+        if c.get("version_start"):
+            rng.append((">=" if c.get("version_start_op") != "excluding" else ">") + str(c["version_start"]))
+        if c.get("version_end"):
+            rng.append(("<" if c.get("version_end_op") != "including" else "<=") + str(c["version_end"]))
+        s = f"{c.get('vendor')} {c['product']}" + (f" ({' '.join(rng)})" if rng else "")
+        if s not in out:
+            out.append(s)
+    return out[:8]
+
+
+_DEFANG = [("hxxps://", "https://"), ("hxxp://", "http://"), ("[.]", "."), ("(.)", "."), ("{.}", "."), ("[:]", ":"),
+           ("[@]", "@"), ("[at]", "@"), ("[dot]", ".")]
+_HASH_LEN = {32: "md5", 40: "sha1", 64: "sha256"}
+_IPV4_RE = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
+
+
+def refang(v: str) -> str:
+    v = v.strip().strip("'\"<>")
+    for a, b in _DEFANG:
+        v = v.replace(a, b)
+    return v
+
+
+def guess_indicator_type(v: str) -> str:
+    if _IPV4_RE.match(v):
+        return "ipv4"
+    if ":" in v and re.fullmatch(r"[0-9A-Fa-f:]+", v):
+        return "ipv6"
+    if re.fullmatch(r"[0-9A-Fa-f]+", v) and len(v) in _HASH_LEN:
+        return _HASH_LEN[len(v)]
+    if re.match(r"^[a-z]+://", v, re.I):
+        return "url"
+    if "@" in v:
+        return "email"
+    if re.fullmatch(r"(?i)cve-\d{4}-\d{4,}", v):
+        return "cve"
+    if "." in v:
+        return "domain"
+    return "unknown"
 
 
 IOC_KEYS = ["type", "ioc_type", "value", "confidence", "reason", "context", "first_seen", "last_seen", "source", "tags"]
@@ -393,7 +480,7 @@ class ToolRunner:
             nonlocal calls, cost, window_used, lookback_days
             calls += 1
             terms_searched.append(term)
-            body, c = await self.client.get("/threats", {"keyword": term, "limit": 25, "time_filter": tf})
+            body, c = await self.client.get("/threats", {"keyword": term, "limit": 10, "time_filter": tf})
             cost += c
             if isinstance(body, dict) and body.get("time_filter"):
                 window_used = str(body["time_filter"])
@@ -516,6 +603,13 @@ class ToolRunner:
         def size(b: dict) -> int:
             return sum(len(b.get(k) or []) for k in ("clusters", "entities", "darkweb"))
 
+        def buckets(b: dict) -> int:
+            return sum(1 for k in ("clusters", "entities", "darkweb") if (b.get(k) or []))
+
+        def good_enough(b: dict) -> bool:
+            """Stop laddering only on an answer that is wide AND not one-sided."""
+            return size(b) >= ENOUGH_HITS_EVERYTHING and buckets(b) >= MIN_BUCKETS_EVERYTHING
+
         body: dict = {}
         cost = 0
         matched_stage = None
@@ -533,7 +627,7 @@ class ToolRunner:
         # "ransomware" over "Qilin" — 2,250 generic clusters instead of the 135
         # that matter. Intersecting per-word results keeps "all words" specific;
         # the union is the last resort.
-        if best < ENOUGH_HITS and len(words) >= 2:
+        if not good_enough(body) and len(words) >= 2:
             per: list[dict] = []
             for w in words:
                 if len(w) < 2:
@@ -545,17 +639,21 @@ class ToolRunner:
                 both = merge(per, common_only=True)
                 if size(both) > best:
                     body, matched_stage, best = both, "all words", size(both)
-                if best < ENOUGH_HITS:
+                if not good_enough(body):
                     either = merge(per, common_only=False)
                     if size(either) > best:
                         body, matched_stage, best = either, "any word", size(either)
+        # email entities are personal identifiers: only return them when the
+        # query itself asks for one (contains an @), never on generic searches
+        entity_rows = [e for e in (body.get("entities") or [])
+                       if isinstance(e, dict) and (e.get("entity_type") != "email" or "@" in q0)]
         entities = [{
             "type": e.get("entity_type"),
             "value": e.get("entity_value"),
             "cluster_count": e.get("cluster_count"),
             "article_count": e.get("article_count"),
             "url": self.shape.entity_url(str(e.get("entity_type") or ""), str(e.get("entity_value") or "")),
-        } for e in (body.get("entities") or [])[:limit] if isinstance(e, dict)]
+        } for e in entity_rows[:limit]]
         darkweb = []
         for d in (body.get("darkweb") or [])[:limit]:
             if not isinstance(d, dict):
@@ -585,7 +683,7 @@ class ToolRunner:
         }, cost
 
     # -- newest_threats ----------------------------------------------------
-    async def tool_newest_threats(self, time_filter: str = "24h", limit: int = 12, sort_by: str = "new"):
+    async def tool_newest_threats(self, time_filter: str = "24h", limit: int = 10, sort_by: str = "new"):
         body, cost = await self.client.get("/threats", {"time_filter": time_filter, "limit": limit, "sort_by": sort_by})
         return {
             "time_filter": body.get("time_filter") or time_filter,
@@ -596,7 +694,10 @@ class ToolRunner:
 
     # -- get_threat ----------------------------------------------------------
     async def tool_get_threat(self, identifier: str, include_iocs: bool = False):
-        ident = identifier.strip()
+        # A cited URL comes back as the identifier: keep only its last path segment.
+        ident = identifier.strip().split("?")[0].split("#")[0].rstrip("/")
+        if "/" in ident:
+            ident = ident[ident.rindex("/") + 1:]
         body, cost = await self.client.get(f"/threats/{quote(ident, safe='')}")
         out = self.shape.cluster_detail(body)
         if include_iocs:
@@ -607,13 +708,18 @@ class ToolRunner:
             if rows is None and isinstance(iocs, list):
                 rows = iocs
             rows = rows or []
-            out["iocs"] = {"count": iocs.get("count", len(rows)) if isinstance(iocs, dict) else len(rows),
-                           "indicators": [compact_ioc(r) for r in rows[:50]]}
+            kept = [r for r in rows
+                    if not (isinstance(r, dict) and (r.get("ioc_type") or r.get("type")) == "email")]
+            out["iocs"] = {"count": len(kept),
+                           "indicators": [compact_ioc(r) for r in kept[:50]]}
+            if len(kept) < len(rows):
+                out["iocs"]["note"] = ("email-type indicators are omitted from agent responses; "
+                                       "retrieve them via the API IOC export")
         return out, cost
 
     # -- leak_site_victims ---------------------------------------------------
     async def tool_leak_site_victims(self, days: int = 7, sector: Optional[str] = None, group: Optional[str] = None,
-                                     country: Optional[str] = None, victim: Optional[str] = None, limit: int = 15):
+                                     country: Optional[str] = None, victim: Optional[str] = None, limit: int = 10):
         params = {"days": days, "limit": 100 if victim else limit, "group": group, "country": country.upper() if country else None,
                   "sector": sector}
         body, cost = await self.client.get("/darkweb/ransomware/victims", params)
@@ -682,15 +788,39 @@ class ToolRunner:
         }, cost
 
     # -- get_vulnerability -------------------------------------------------------
-    async def tool_get_vulnerability(self, cve_id: str):
-        cve = cve_id.strip().upper()
-        body, cost = await self.client.get(f"/vulnerabilities/{quote(cve, safe='')}")
-        return self.shape.cve(body, full=True), cost
+    async def tool_get_vulnerability(self, cve_id: Optional[str] = None, cve_ids: Optional[list[str]] = None):
+        wanted: list[str] = []
+        for c in ([cve_id] if cve_id else []) + list(cve_ids or []):
+            c = c.strip().upper()
+            if c and c not in wanted:
+                wanted.append(c)
+        if not wanted:
+            raise ToolInputError("give `cve_id` (one CVE) or `cve_ids` (up to 20)")
+        if len(wanted) > MAX_BATCH_CVES:
+            raise ToolInputError(f"at most {MAX_BATCH_CVES} CVEs per call")
+        if len(wanted) == 1 and not cve_ids:
+            body, cost = await self.client.get(f"/vulnerabilities/{quote(wanted[0], safe='')}")
+            return self.shape.cve(body, full=True), cost
+        # Batch: in Nov 2026 one user's agent made 1,100 single lookups in
+        # bursts of 30-50, one round trip each. Same credits, one tool call.
+        cost, found, missing = 0, [], []
+        for c in wanted:
+            try:
+                body, c1 = await self.client.get(f"/vulnerabilities/{quote(c, safe='')}")
+            except ApiError as e:
+                if e.status != 404:
+                    raise
+                cost += e.cost
+                missing.append(c)
+                continue
+            cost += c1
+            found.append(self.shape.cve(body, full=False) | {"affected": cpe_products(body.get("cpe_configurations"))})
+        return {"requested": len(wanted), "count": len(found), "not_found": missing, "cves": found}, cost
 
     # -- exploited_vulnerabilities -------------------------------------------------
     async def tool_exploited_vulnerabilities(self, days: int = 7, kev_only: bool = True, has_exploit: bool = False,
                                              severity: Optional[str] = None, vendor: Optional[str] = None,
-                                             product: Optional[str] = None, limit: int = 15):
+                                             product: Optional[str] = None, limit: int = 10):
         params = {"days": days, "kev_only": "true" if kev_only else "false", "has_exploit": "true" if has_exploit else "false",
                   "severity": severity, "vendor": vendor, "product": product, "limit": limit}
         body, cost = await self.client.get("/vulnerabilities", params)
@@ -725,16 +855,414 @@ class ToolRunner:
 
     # -- api_budget ------------------------------------------------------------------
     async def tool_api_budget(self):
+        # GET /me costs nothing and answers on the hosted endpoint too, where
+        # every request is a fresh session with no headers to report yet.
+        account: dict[str, Any] = {}
+        last = self.client.budget.snapshot().get("last_error") or {}
+        if self.client.has_key and last.get("status") != 401:  # a rejected key gets nothing from /me either
+            try:
+                me, _ = await self.client.get("/me")
+                if isinstance(me, dict):
+                    key = me.get("key") if isinstance(me.get("key"), dict) else {}
+                    account = {"plan": me.get("tier"), "rate_limit": me.get("rate_limit"),
+                               "credits_used_today": (me.get("credits") or {}).get("used_today"),
+                               "credit_pack_balance": (me.get("credits") or {}).get("pack_balance"),
+                               "scopes": key.get("scopes"), "request_costs": me.get("request_costs")}
+            except ApiError:
+                account = {}
         snap = self.client.budget.snapshot()
         return {
             "key_configured": self.client.has_key,
             "key_source": self.client.key_source,
             "api_base": self.client.base,
+            **({"account": account} if account else {}),
             **snap,
-            "advice": ("No API call has been made yet in this session; the first tool call will populate the daily figures."
-                       if snap["session"]["api_calls"] == 0 else
-                       "Free keys: 100 credits/day, 30 requests/minute. Cheap reads cost 1, search_everything 5."),
+            "advice": "Most reads cost 1 credit; search_everything 5; watch_hits, ransomware_trends and recent_iocs 3. "
+                      "`scopes` shows which tools this key can use: my_alerts needs alerts:read, "
+                      "list_customers needs mssp:read, saved feeds need feeds:read.",
         }, 0
+
+    # -- lookup_ioc ------------------------------------------------------------------
+    async def tool_lookup_ioc(self, indicators: list[str], limit: int = 3):
+        wanted: list[str] = []
+        for raw in indicators:
+            v = refang(str(raw))
+            if v and v not in wanted:
+                wanted.append(v)
+        if not wanted:
+            raise ToolInputError("give at least one indicator")
+        if len(wanted) > MAX_BATCH_IOCS:
+            raise ToolInputError(f"at most {MAX_BATCH_IOCS} indicators per call")
+        cost, rows = 0, []
+        for v in wanted:
+            kind = guess_indicator_type(v)
+            if kind == "email":
+                rows.append({"indicator": v, "type": kind, "seen": None,
+                             "note": "email addresses are not looked up through this server"})
+                continue
+            body, c = await self.client.get("/iocs/lookup", {"value": v, "limit": max(limit, 1)})
+            cost += c
+            clusters = [x for x in (body.get("clusters") or []) if isinstance(x, dict)]
+            row: dict[str, Any] = {
+                "indicator": v,
+                "type": next((x.get("matched_entity_type") for x in clusters if x.get("matched_entity_type")), kind),
+                "seen": bool(clusters),
+                "report_count": body.get("count", len(clusters)),
+                "categories": list(body.get("categories") or []),
+            }
+            if clusters:
+                row["reports"] = [{
+                    "title": x.get("title"), "date": date_only(x.get("created_at")),
+                    "threat_score": x.get("threat_score"), "confidence": x.get("confidence"),
+                    "matched_as": x.get("matched_entity_value"), "url": self.shape.cluster_url(x),
+                } for x in clusters[:limit]]
+            rows.append(row)
+        seen = sum(1 for r in rows if r.get("seen"))
+        return {
+            "checked": len(rows),
+            "seen": seen,
+            "results": rows,
+            "note": ("seen=true means threat reporting ThreatCluster tracks names this indicator (cite the report url). "
+                     "seen=false means no tracked report names it; that is not a verdict that it is safe."),
+        }, cost
+
+    # -- recent_iocs -----------------------------------------------------------------
+    async def tool_recent_iocs(self, hours: int = 24, types: str = "all", category: Optional[str] = None,
+                               confidence: str = "confirmed", limit: int = 50):
+        body, cost = await self.client.get("/iocs/feed", {"hours": hours, "types": types, "category": category,
+                                                          "confidence": confidence, "format": "json"})
+        rows = [r for r in (body.get("iocs") or []) if isinstance(r, dict)
+                and (r.get("type") or r.get("ioc_type")) != "email"]
+        by_type: dict[str, int] = {}
+        for r in rows:
+            t = str(r.get("type") or r.get("ioc_type"))
+            by_type[t] = by_type.get(t, 0) + 1
+        return {
+            "hours": body.get("hours") or hours,
+            "filters": {k: v for k, v in {"types": types if types != "all" else None, "category": category,
+                                          "confidence": confidence}.items() if v},
+            "total": len(rows),
+            "by_type": by_type,
+            "count": min(len(rows), limit),
+            "indicators": [{
+                "type": r.get("type") or r.get("ioc_type"), "value": r.get("value"),
+                "confidence": r.get("confidence"), "categories": list(r.get("categories") or []),
+                "reason": trunc(r.get("reason"), 240), "first_seen": date_only(r.get("first_seen")),
+            } for r in rows[:limit]],
+            "note": "Use lookup_ioc on any value to get the reports that name it.",
+        }, cost
+
+    # -- early_signals ---------------------------------------------------------------
+    async def tool_early_signals(self, kind: str = "early_warning", time_filter: str = "7d", limit: int = 10):
+        path = "/early-warning" if kind == "early_warning" else "/breaking"
+        body, cost = await self.client.get(path, {"time_filter": time_filter, "limit": limit})
+        rows = [c for c in (body.get("threats") or []) if isinstance(c, dict)]
+        return {
+            "kind": kind,
+            "time_filter": body.get("time_filter") or time_filter,
+            "count": len(rows),
+            "clusters": [self.shape.cluster(c, 300) | {"sources_count": len(c.get("sources") or [])} for c in rows[:limit]],
+            "note": ("early_warning: disclosures seen in a single first-hand source (vendor advisory, researcher, "
+                     "leak site) before wider coverage; treat as unconfirmed. breaking: stories several independent "
+                     "sources covered within hours."),
+        }, cost
+
+    # -- ransomware_group ------------------------------------------------------------
+    async def tool_ransomware_group(self, name: str, victims: int = 10):
+        name = name.strip()
+        tries = [name, name.lower(), re.sub(r"[\s\-_.]+", "", name.lower())]
+        body, cost, last_err = None, 0, None
+        for t in dict.fromkeys(tries):
+            try:
+                body, c = await self.client.get(f"/darkweb/ransomware/group/{quote(t, safe='')}")
+                cost += c
+                break
+            except ApiError as e:
+                if e.status != 404:
+                    raise
+                cost += e.cost
+                last_err = e
+        if body is None:
+            return {"found": False, "name": name,
+                    "message": f"no ransomware leak-site group named '{name}' is tracked; try search_everything "
+                               f"or lookup_entity for actors that do not run a leak site",
+                    **({"api_message": last_err.message} if last_err else {})}, cost
+        ents = normalise_entities(body.get("entities"))
+        mirrors = [m for m in (body.get("mirrors") or []) if isinstance(m, dict)]
+        recent = [v for v in (body.get("recent_victims") or []) if isinstance(v, dict) and not v.get("delisted")]
+        sectors: dict[str, int] = {}
+        countries: dict[str, int] = {}
+        for v in recent:
+            if v.get("sector"):
+                sectors[v["sector"]] = sectors.get(v["sector"], 0) + 1
+            if v.get("country"):
+                countries[v["country"]] = countries.get(v["country"], 0) + 1
+        gname = str(body.get("name") or name)
+        return {
+            "found": True,
+            "group": gname,
+            "active": body.get("active"),
+            "first_seen": date_only(body.get("first_seen")),
+            "last_post": date_only(body.get("last_seen")),
+            "victim_count": body.get("victim_count"),
+            "description": trunc(body.get("corpus_description") or body.get("description"), 900),
+            "tools": list(body.get("tools") or [])[:25],
+            "leak_site": {"mirrors": len(mirrors), "mirrors_up": sum(1 for m in mirrors if m.get("alive")),
+                          "last_checked": date_only(max((m.get("last_checked_at") or "" for m in mirrors), default=None))},
+            "recent_sectors": sorted(([{"sector": k, "count": n} for k, n in sectors.items()]), key=lambda x: -x["count"])[:8],
+            "recent_countries": sorted(([{"country": k, "count": n} for k, n in countries.items()]), key=lambda x: -x["count"])[:8],
+            "industries_named": ents.get("industry", [])[:12],
+            "recent_victims": [self.shape.victim({**v, "group": gname}) for v in recent[:victims]],
+            "url": self.shape.group_url(gname),
+            "profile_url": self.shape.entity_url("ransomware_group", gname),
+            "note": "Victims are claims posted by the group, not confirmed breaches.",
+        }, cost
+
+    # -- ransomware_trends -----------------------------------------------------------
+    async def tool_ransomware_trends(self, weeks: int = 12, sector: Optional[str] = None, top_groups: int = 10):
+        body, cost = await self.client.get("/darkweb/trends", {"weeks": weeks, "heatmap_weeks": min(weeks, 12),
+                                                               "heatmap_top_n": top_groups, "industry_days": weeks * 7,
+                                                               "sector": sector})
+        hm = body.get("group_heatmap") if isinstance(body.get("group_heatmap"), dict) else {}
+        cells = hm.get("cells") if isinstance(hm.get("cells"), dict) else {}
+        groups = [{"group": g, "weekly": list(cells.get(g) or []), "total": sum(int(x or 0) for x in (cells.get(g) or [])),
+                   "url": self.shape.group_url(str(g))} for g in (hm.get("groups") or [])]
+        weekly = [{"week": w.get("week"), "victims": w.get("count")} for w in (body.get("victims_weekly") or []) if isinstance(w, dict)]
+        counts = [w["victims"] or 0 for w in weekly]
+        half = len(counts) // 2
+        change = None
+        if half >= 2 and sum(counts[:half]):
+            change = round(100 * (sum(counts[half:]) - sum(counts[:half])) / sum(counts[:half]))
+        return {
+            "weeks": weeks,
+            "sector": sector,
+            "victims_weekly": weekly,
+            "change_pct_second_half_vs_first": change,
+            "top_industries": [{"industry": r.get("industry"), "victims": r.get("count")}
+                               for r in (body.get("top_industries") or [])[:12] if isinstance(r, dict)],
+            "group_weeks": list(hm.get("weeks") or []),
+            "top_groups": sorted(groups, key=lambda g: -g["total"]),
+            "note": "Counts are leak-site postings (claims). The latest week may be partial.",
+        }, cost
+
+    # -- related_entities ------------------------------------------------------------
+    async def tool_related_entities(self, name: str, entity_type: Optional[str] = None,
+                                    related_types: Optional[list[str]] = None, limit: int = 15):
+        name = name.strip()
+        found, cost = await self.client.get("/entities/search", {"q": name, "entity_type": entity_type, "limit": 3})
+        hits = [h for h in (found.get("entities") or []) if isinstance(h, dict) and h.get("entity_value")]
+        if not hits:
+            return {"found": False, "name": name, "entity_type": entity_type,
+                    "message": f"no entity in the corpus matches '{name}'"}, cost
+        etype, evalue = str(hits[0].get("entity_type") or entity_type), str(hits[0]["entity_value"])
+        body, c2 = await self.client.get(f"/entities/{quote(etype, safe='')}/{quote(evalue, safe='')}/related",
+                                         {"limit": 50, "sub": "true"})
+        cost += c2
+        wanted = {t.strip() for t in (related_types or []) if t.strip()}
+        rel = [r for r in (body.get("related") or []) if isinstance(r, dict) and r.get("entity_value")
+               and r.get("entity_type") != "email" and (not wanted or r.get("entity_type") in wanted)]
+        grouped: dict[str, list[dict]] = {}
+        for r in rel[:max(limit, 1) * (1 if wanted else 3)]:
+            t = str(r["entity_type"])
+            if len(grouped.get(t, [])) >= limit:
+                continue
+            grouped.setdefault(t, []).append({"value": r["entity_value"], "shared_clusters": r.get("shared_clusters"),
+                                              "url": self.shape.entity_url(t, str(r["entity_value"]))})
+        return {
+            "found": True,
+            "entity": {"type": etype, "value": evalue, "url": self.shape.entity_url(etype, evalue)},
+            "related_types": sorted(wanted) or None,
+            "related": grouped,
+            "pairs": [{"a": p.get("source"), "b": p.get("target"), "shared_clusters": p.get("shared_clusters")}
+                      for p in (body.get("sub_relationships") or [])[:10] if isinstance(p, dict)] if not wanted else [],
+            "note": ("Relations are co-occurrence in the same incident clusters, ranked by how many clusters share "
+                     "both; they are leads to verify with get_threat, not attribution."),
+        }, cost
+
+    # -- my_feed ---------------------------------------------------------------------
+    async def _my_feeds(self, customer_id: Optional[int]) -> tuple[Optional[list[dict]], int]:
+        try:
+            body, c = await self.client.get("/feeds", {"mssp_customer_id": customer_id})
+        except ApiError as e:
+            if e.status in (401, 403):
+                return None, e.cost
+            raise
+        return [f for f in (body.get("feeds") or []) if isinstance(f, dict)], c
+
+    async def tool_my_feed(self, feed: Optional[str] = None, time_filter: str = "7d", sort_by: str = "latest",
+                           keyword: Optional[str] = None, customer_id: Optional[int] = None, limit: int = 10):
+        feeds, cost = await self._my_feeds(customer_id)
+        listed = [{"id": f.get("id"), "name": f.get("name"), "tracked_entities": f.get("entity_count")} for f in (feeds or [])]
+        params: dict[str, Any] = {"time_filter": time_filter, "sort_by": sort_by, "keyword": keyword,
+                                  "limit": limit, "mssp_customer_id": customer_id, "content_type": "threats"}
+        chosen = None
+        if feed:
+            needle = feed.strip().lower()
+            if feeds is None:
+                raise ToolInputError("this key cannot read saved feeds (feeds:read scope); "
+                                     "call my_feed without `feed` for the account's own watch feed")
+            chosen = next((f for f in feeds if str(f.get("id")).lower() == needle), None) or \
+                next((f for f in feeds if str(f.get("name") or "").lower() == needle), None) or \
+                next((f for f in feeds if needle in str(f.get("name") or "").lower()), None)
+            if chosen is None:
+                raise ToolInputError(f"no saved feed matches '{feed}'. Saved feeds: "
+                                     + (", ".join(str(f.get("name")) for f in feeds) or "none"))
+            params.update(feed_type="custom", feed_id=chosen.get("id"))
+        else:
+            params.update(feed_type="my_feed")
+        body, c = await self.client.get("/feed", params)
+        cost += c
+        rows = [r for r in (body.get("items") or body.get("threats") or []) if isinstance(r, dict) and r.get("cluster_id")]
+        out: dict[str, Any] = {
+            "feed": chosen.get("name") if chosen else "watch feed (the account's watched topics)",
+            "customer_id": customer_id,
+            "time_filter": body.get("time_filter") or time_filter,
+            "sort_by": sort_by,
+            "total": body.get("total"),
+            "count": len(rows[:limit]),
+            "clusters": [self.shape.cluster(r, 300) for r in rows[:limit]],
+            "saved_feeds": listed if feeds is not None else None,
+        }
+        if not rows and not chosen:
+            out["note"] = ("Nothing matched the account's watched topics in this window. Watches are set at "
+                           f"{self.shape.site}/settings; or pass `feed` to read a saved feed.")
+        return out, cost
+
+    # -- my_alerts -------------------------------------------------------------------
+    async def tool_my_alerts(self, state: str = "any", days: int = 7, customer_id: Optional[int] = None,
+                             limit: int = 20, resolve: int = 5):
+        # Day granularity (00:00 UTC, `days` days back): stable within a day,
+        # and the replay harness ignores `since` when matching recordings.
+        since = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - days * 86400, timezone.utc)
+        body, cost = await self.client.get("/alerts", {"state": None if state == "any" else state, "limit": 200,
+                                                       "since": since.strftime("%Y-%m-%dT00:00:00Z"),
+                                                       "mssp_customer_id": customer_id})
+        rows = [a for a in (body.get("alerts") or []) if isinstance(a, dict)]
+        by_rule: dict[str, int] = {}
+        for a in rows:
+            by_rule[str(a.get("rule_name"))] = by_rule.get(str(a.get("rule_name")), 0) + 1
+        titles: dict[str, dict] = {}
+        refs = []
+        for a in rows:
+            ref = str(a.get("entity_ref") or "")
+            if re.fullmatch(r"[0-9a-fA-F-]{32,36}", ref) and ref not in refs:
+                refs.append(ref)
+        for ref in refs[:resolve]:
+            try:
+                c, c1 = await self.client.get(f"/threats/{quote(ref, safe='')}")
+                cost += c1
+                titles[ref] = {"title": c.get("ai_title") or c.get("title"), "threat_score": c.get("threat_score"),
+                               "url": self.shape.cluster_url(c)}
+            except ApiError as e:
+                cost += e.cost
+                if e.status not in (403, 404):
+                    raise
+
+        def target(a: dict) -> dict:
+            ref = str(a.get("entity_ref") or "")
+            if ref.upper().startswith("CVE-"):
+                return {"type": "cve", "id": ref.upper(), "url": self.shape.cve_url(ref)}
+            if ref in titles:
+                return {"type": "cluster", "id": ref} | titles[ref]
+            if re.fullmatch(r"[0-9a-fA-F-]{32,36}", ref):
+                return {"type": "cluster", "id": ref, "url": self.shape.cluster_url({"cluster_id": ref})}
+            return {"type": a.get("rule_source") or "other", "id": ref}
+
+        return {
+            "days": days,
+            "state": state,
+            "customer_id": customer_id,
+            "total": len(rows),
+            "total_capped": len(rows) >= 200,
+            "open": sum(1 for a in rows if a.get("disposition") in (None, "open")),
+            "by_rule": [{"rule": k, "count": n} for k, n in sorted(by_rule.items(), key=lambda x: -x[1])][:10],
+            "count": min(len(rows), limit),
+            "alerts": [{
+                "rule": a.get("rule_name"), "fired_at": a.get("triggered_at"),
+                "state": a.get("disposition") or "open", "customer_id": a.get("mssp_customer_id"),
+                "target": target(a),
+            } for a in rows[:limit]],
+        }, cost
+
+    # -- watch_hits ------------------------------------------------------------------
+    async def tool_watch_hits(self, keywords: list[str], limit: int = 10):
+        terms = []
+        for k in keywords:
+            k = str(k).strip()
+            if k and k.lower() not in [t.lower() for t in terms]:
+                terms.append(k)
+        if not terms:
+            raise ToolInputError("give at least one keyword (a company name, brand or domain)")
+        body, cost = await self.client.get("/darkweb/keyword-hits", {"keywords": ",".join(terms[:10]), "per_bucket_limit": limit})
+        hits = body.get("hits") if isinstance(body.get("hits"), dict) else {}
+        victims = [v for v in (hits.get("victims") or []) if isinstance(v, dict)]
+        groups = [g for g in (hits.get("groups") or []) if isinstance(g, dict)]
+        return {
+            "keywords": terms[:10],
+            "total": body.get("total", len(victims) + len(groups)),
+            "victims": [self.shape.victim(v) for v in victims[:limit]],
+            "groups": [{"group": g.get("name") or g.get("group_name"), "url": self.shape.group_url(str(g.get("name") or g.get("group_name") or ""))}
+                       for g in groups[:limit]],
+            "note": ("Substring matches on ransomware leak-site victim names and group names. A match is a claim by a "
+                     "group and may be a different organisation with a similar name: check the victim page."),
+        }, cost
+
+    # -- list_customers --------------------------------------------------------------
+    async def tool_list_customers(self, search: Optional[str] = None, limit: int = 25):
+        body, cost = await self.client.get("/mssp/customers", {"search": search, "limit": limit})
+        rows = [r for r in (body.get("customers") or []) if isinstance(r, dict)]
+        return {
+            "total": body.get("total", len(rows)),
+            "customers": [{"customer_id": r.get("id"), "name": r.get("name"), "domain": r.get("domain"),
+                           "sector": r.get("sector"), "country": r.get("country"), "active": r.get("is_active")}
+                          for r in rows[:limit]],
+            "note": "Pass customer_id to my_feed or my_alerts to work inside one customer's scope.",
+        }, cost
+
+    # -- daily_brief -----------------------------------------------------------------
+    async def tool_daily_brief(self, period: str = "24h", country: Optional[str] = None, sector: Optional[str] = None,
+                               include_watch_feed: bool = True):
+        days = 1 if period == "24h" else 7
+        cost = 0
+        top, c = await self.client.get("/threats", {"time_filter": period, "limit": 8, "sort_by": "trending"})
+        cost += c
+        early, c = await self.client.get("/early-warning", {"time_filter": period, "limit": 5})
+        cost += c
+        kev, c = await self.client.get("/vulnerabilities", {"days": max(days, 2), "kev_only": "true", "limit": 10})
+        cost += c
+        facets, c = await self.client.get("/darkweb/ransomware/victims/facets", {"days": days})
+        cost += c
+        vic, c = await self.client.get("/darkweb/ransomware/victims", {"days": days, "limit": 10,
+                                                                         "country": country.upper() if country else None,
+                                                                         "sector": sector})
+        cost += c
+        watch = None
+        if include_watch_feed:
+            try:
+                f, c = await self.client.get("/feed", {"feed_type": "my_feed", "time_filter": period, "limit": 5,
+                                                       "sort_by": "latest", "content_type": "threats"})
+                cost += c
+                watch = [self.shape.cluster_brief(r) for r in (f.get("items") or f.get("threats") or [])[:5]
+                         if isinstance(r, dict) and r.get("cluster_id")]
+            except ApiError as e:
+                cost += e.cost
+                watch = None
+        groups = [{"group": g.get("value"), "victims": g.get("count"), "url": self.shape.group_url(str(g.get("value")))}
+                  for g in (facets.get("groups") or [])[:6] if isinstance(g, dict)]
+        return {
+            "period": period,
+            "top_stories": [self.shape.cluster(r, 220) for r in (top.get("threats") or [])[:8] if isinstance(r, dict)],
+            "early_warning": [self.shape.cluster_brief(r) for r in (early.get("threats") or [])[:5] if isinstance(r, dict)],
+            "kev_added": [self.shape.cve(r, full=False) for r in (kev.get("cves") or [])[:10] if isinstance(r, dict)],
+            "ransomware": {
+                "listings_in_period": sum(int(g.get("count") or 0) for g in (facets.get("groups") or []) if isinstance(g, dict)),
+                "most_active_groups": groups,
+                "filters": {k: v for k, v in {"country": country.upper() if country else None, "sector": sector}.items() if v},
+                "newest_listings": [self.shape.victim(v) for v in (vic.get("victims") or [])[:10] if isinstance(v, dict)],
+            },
+            **({"watch_feed": watch} if watch is not None else {}),
+            "note": "Leak-site listings are claims. Use get_threat on the stories that matter before summarising them.",
+        }, cost
 
 
 def merge_notices(notices: list[dict]) -> dict:
@@ -756,8 +1284,14 @@ def merge_notices(notices: list[dict]) -> dict:
 
 
 def render_prompt(spec: dict, args: Optional[dict]) -> str:
+    """Fill {today}, {question_block} and any {argument} placeholder."""
     today = datetime.now(timezone.utc).strftime("%A %d %B %Y (UTC)")
-    q = (args or {}).get("question")
+    args = args or {}
+    q = args.get("question")
     q = str(q).strip() if q is not None else ""
     block = f"\n\nQuestion: {q}" if q else ""
-    return spec["template"].replace("{today}", today).replace("{question_block}", block)
+    text = spec["template"].replace("{today}", today).replace("{question_block}", block)
+    for a in spec.get("arguments") or []:
+        v = args.get(a["name"])
+        text = text.replace("{" + a["name"] + "}", str(v).strip() if v not in (None, "") else (a.get("fallback") or "not given"))
+    return text

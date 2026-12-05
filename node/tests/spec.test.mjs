@@ -16,6 +16,8 @@ test("spec parses under the strict zod schema and matches the file", () => {
 });
 
 test("tool list and order", () => {
-  assert.deepEqual(toolSpecs().map((t) => t.name), ["search_threats", "search_everything", "newest_threats", "get_threat",
-    "leak_site_victims", "lookup_entity", "get_vulnerability", "exploited_vulnerabilities", "trending_entities", "api_budget"]);
+  assert.deepEqual(toolSpecs().map((t) => t.name), ["search_threats", "search_everything", "newest_threats", "daily_brief",
+    "early_signals", "get_threat", "lookup_ioc", "recent_iocs", "lookup_entity", "related_entities", "get_vulnerability",
+    "exploited_vulnerabilities", "leak_site_victims", "ransomware_group", "ransomware_trends", "watch_hits", "trending_entities",
+    "my_feed", "my_alerts", "list_customers", "api_budget"]);
 });

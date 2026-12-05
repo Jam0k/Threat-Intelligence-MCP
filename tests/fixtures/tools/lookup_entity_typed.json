@@ -11,157 +11,196 @@
   "text": null,
   "structured": {
    "tool": "lookup_entity",
-   "as_of": "2026-09-04T16:05:44Z",
+   "as_of": "2026-12-05T18:20:49Z",
    "cost": 2,
    "budget": {
-    "remaining": 76,
-    "limit": 100,
-    "resets_at": "2026-09-05T00:00:00Z"
+    "remaining": 39634,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
    },
    "found": true,
    "entity": {
     "type": "apt_group",
-    "value": "Apt29",
-    "mentions": 40,
-    "cluster_count": 28,
-    "article_count": 41,
+    "value": "APT29",
+    "mentions": 80,
+    "cluster_count": 50,
+    "article_count": 81,
     "first_seen": "2026-02-15",
-    "last_seen": "2026-09-02",
-    "url": "https://threatcluster.io/entities/apt-group/Apt29"
+    "last_seen": "2026-12-03",
+    "url": "https://threatcluster.io/entities/apt-group/APT29?utm_source=mcp&utm_medium=agent"
    },
-   "aliases": [],
+   "aliases": [
+    "Cozy Bear",
+    "Midnight Blizzard",
+    "NOBELIUM",
+    "The Dukes"
+   ],
    "recent_clusters": [
     {
-     "cluster_id": "068a5006-6436-4f8a-8e09-619f18e8ffaa",
-     "title": "Spearphishing Campaigns Exploit Malicious Links for User Execution",
-     "date": "2026-09-02",
-     "threat_score": 69.5,
-     "url": "https://threatcluster.io/cluster/spearphishing-campaigns-exploit-malicious-links-for-user-exe-18e8ffaa"
+     "cluster_id": "33eb3775-c626-4c32-8806-753d3ae29495",
+     "title": "APT29 Targets Mobile Users with Watering Hole Campaign",
+     "date": "2026-11-04",
+     "threat_score": 78.25,
+     "url": "https://threatcluster.io/cluster/russian-hackers-target-mobile-devices-in-watering-hole-attac-3ae29495?utm_source=mcp&utm_medium=agent"
     },
     {
-     "cluster_id": "5865d788-0176-43f3-8906-0326713a0a04",
-     "title": "Knight Office Phishing Kit Targets Microsoft 365 Accounts via Session Hijacking",
-     "date": "2026-09-02",
-     "threat_score": 68.25,
-     "url": "https://threatcluster.io/cluster/knight-office-phishing-kit-targets-microsoft-365-accounts-vi-713a0a04"
+     "cluster_id": "4a1a8448-96bd-4eb0-bbc2-c42d78d939bd",
+     "title": "Exploitation of WinRAR CVE-2025-8088 Threatens Ukrainian Organizations",
+     "date": "2026-06-08",
+     "threat_score": 78.0,
+     "url": "https://threatcluster.io/cluster/exploitation-of-winrar-cve-2025-8088-threatens-ukrainian-org-78d939bd?utm_source=mcp&utm_medium=agent"
     },
     {
-     "cluster_id": "4e26846a-cde7-48b3-b4a7-8cb2bffd328e",
-     "title": "Spring Ring: Coordinated Vishing Campaign Exploits Microsoft Teams",
-     "date": "2026-08-31",
-     "threat_score": 67.5,
-     "url": "https://threatcluster.io/cluster/spring-ring-voice-phishing-campaigns-target-microsoft-teams--bffd328e"
+     "cluster_id": "6dc0919e-4db3-4c18-a0c2-22f88ab37622",
+     "title": "Russian Cyber Espionage Clusters Exploit OAuth and Phishing Techniques",
+     "date": "2026-08-21",
+     "threat_score": 75.5,
+     "url": "https://threatcluster.io/cluster/russian-cyber-espionage-groups-target-academia-and-governmen-8ab37622?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "28e9774d-fd96-4d05-8644-4714640faeb6",
+     "title": "SUNBURST Backdoor Exploits SolarWinds Supply Chain Vulnerability",
+     "date": "2026-06-16",
+     "threat_score": 75.5,
+     "url": "https://threatcluster.io/cluster/sunburst-additional-technical-details-640faeb6?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "9266f815-2d97-4b0a-8899-6fcefda69b3d",
+     "title": "Exploitation of Remote Services in Cyber Attacks",
+     "date": "2026-06-03",
+     "threat_score": 75.0,
+     "url": "https://threatcluster.io/cluster/exploitation-of-remote-services-in-cyber-attacks-fda69b3d?utm_source=mcp&utm_medium=agent"
     }
    ],
    "recent_articles": [
     {
-     "date": "2026-09-02",
+     "date": "2026-12-03",
+     "source": "Cybersecuritynews",
+     "title": "Russian APT29-Linked Hackers Turn Hotel Wi",
+     "url": "https://cybersecuritynews.com/russian-apt29-linked-hackers/"
+    },
+    {
+     "date": "2026-12-03",
+     "source": "Gbhackers",
+     "title": "Russian APT29-Linked Hackers Abuse Hotel Wi",
+     "url": "https://gbhackers.com/apt29-targets-hotel-wi-fi/"
+    },
+    {
+     "date": "2026-12-02",
+     "source": "Blogs.Cisco",
+     "title": "Sec-ACE: Measuring What Cybersecurity Agents Can Actually Do",
+     "url": "https://blogs.cisco.com/ai/cisco-foundation-ai-sec-ace-measuring-cybersecurity-agents"
+    },
+    {
+     "date": "2026-11-28",
+     "source": "Pasqualepillitteri.It",
+     "title": "iPhones hacked just by visiting a website, Telegram issues alert",
+     "url": "https://pasqualepillitteri.it/en/news/37276/iphones-hacked-visiting-website-telegram-alert"
+    },
+    {
+     "date": "2026-11-25",
      "source": "attack.mitre.org",
-     "title": "005",
-     "url": "https://attack.mitre.org/techniques/T1098/005/"
-    },
-    {
-     "date": "2026-09-02",
-     "source": "attack.mitre.org",
-     "title": "001",
-     "url": "https://attack.mitre.org/techniques/T1204/001/"
-    },
-    {
-     "date": "2026-08-31",
-     "source": "unit42.paloaltonetworks.com",
-     "title": "Communication Channel Identity Risks",
-     "url": "https://unit42.paloaltonetworks.com/communication-channel-identity-risks/"
-    },
-    {
-     "date": "2026-08-31",
-     "source": "Unit42.Paloaltonetworks",
-     "title": "Spring Ring: An Inside Look at Voice Phishing Campaigns in Microsoft Teams",
-     "url": "https://unit42.paloaltonetworks.com/spring-ring-voice-phishing-campaigns/"
+     "title": "T1595.002 Active Scanning: Vulnerability Scanning",
+     "url": "https://attack.mitre.org/techniques/T1595/002/"
     }
    ],
    "related": {
     "apt_group": [
-     "Apt28",
-     "APT41",
+     "APT28",
      "Cozy Bear",
-     "Kimsuky",
-     "Apt32",
-     "Apt33"
+     "Midnight Blizzard",
+     "Sandworm",
+     "Scattered Spider",
+     "APT41"
     ],
     "ransomware_group": [
-     "Qilin"
+     "Qilin",
+     "Storm-0501"
     ],
     "malware": [
      "Cobalt Strike",
      "Emotet",
      "DarkGate",
-     "Agent Tesla",
-     "AppleJeus",
-     "Darkhotel"
+     "DarkSword",
+     "FIN13",
+     "Latrodectus"
     ],
     "tool": [
      "PowerShell",
      "Chrome",
-     "WinRar",
-     "Google Drive",
-     "WinRM",
      "Microsoft Teams"
     ],
     "campaign": [
      "SolarWinds Compromise",
      "Contagious Interview",
-     "Shadow-earth-066",
-     "Ukraine Electric Power Attack",
      "Operation Dust Storm",
-     "Earth Dahu"
+     "Ukraine Electric Power Attack",
+     "Shadow-earth-066",
+     "StellarParticle Campaign"
+    ],
+    "cve": [
+     "CVE-2025-43529",
+     "CVE-2024-27834",
+     "CVE-2026-20700",
+     "CVE-2026-3910",
+     "CVE-2025-27038",
+     "CVE-2025-43520"
     ],
     "company": [
+     "Plerdy",
+     "Azure",
      "Democratic National Committee",
-     "Dnipropetrovsk Regional Administrative Court",
+     "TV5Monde",
+     "America250",
      "Okta"
     ],
     "platform": [
      "Windows",
-     "Opera",
+     "Android",
+     "IOS",
      "MacOS",
-     "Microsoft Edge",
-     "Firefox",
-     "Internet Explorer"
+     "Safari",
+     "Opera"
     ],
     "country": [
-     "Ukraine",
      "Russia",
-     "Poland",
-     "Armenia",
+     "Ukraine",
      "India",
-     "Iran"
+     "United States",
+     "Bulgaria",
+     "Poland"
     ],
     "industry": [
      "Government",
+     "Energy",
      "Manufacturing",
-     "Financial"
+     "Financial",
+     "Chemical",
+     "Transportation"
     ],
     "attack_type": [
-     "Phishing",
      "Malware",
+     "Phishing",
      "Data Breach",
-     "Ransomware"
+     "Ransomware",
+     "Supply Chain Attack",
+     "Zero-day Exploit"
     ],
     "mitre_attack": [
      "T1059.001 - PowerShell",
      "T1071 - Application Layer Protocol",
-     "T1566.001 - Spearphishing Attachment",
-     "T1566.002 - Spearphishing Link",
      "T1566 - Phishing",
+     "T1566.002 - Spearphishing Link",
+     "T1566.001 - Spearphishing Attachment",
      "T1059 - Command and Scripting Interpreter"
     ]
    },
    "totals": {
-    "clusters": 28,
-    "articles": 40
+    "clusters": null,
+    "articles": null
    },
    "other_matches": [],
-   "lookback_days": 7
+   "lookback_days": null
   }
  }
 }

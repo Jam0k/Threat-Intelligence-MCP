@@ -1,0 +1,256 @@
+{
+ "note": "Synthetic account responses for the recording proxy: no real account data. See replay_server.RecordReplayServer.synthetic.",
+ "responses": {
+  "/me": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "0",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "tier": "starter",
+    "rate_limit": "60/minute",
+    "credits": {
+     "used_today": 12,
+     "pack_balance": 0
+    },
+    "key": {
+     "source": "api_key",
+     "key_class": "live",
+     "scopes": [
+      "alerts:read",
+      "darkweb:read",
+      "entities:read",
+      "feeds:read",
+      "iocs:read",
+      "mssp:read",
+      "threats:read",
+      "vulns:read"
+     ]
+    },
+    "request_costs": {
+     "default": 1,
+     "me": 0,
+     "search": 5,
+     "darkweb_keyword_hits": 3,
+     "darkweb_trends": 3,
+     "iocs_feed_export": 3
+    }
+   }
+  },
+  "/feeds": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "feeds": [
+     {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "name": "Example Supplier Watch",
+      "entity_count": 12,
+      "is_owner": true
+     },
+     {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "name": "Example Vendor Stack",
+      "entity_count": 8,
+      "is_owner": true
+     }
+    ],
+    "count": 2
+   }
+  },
+  "/feed": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "items": [
+     {
+      "cluster_id": "00000000-0000-4000-8000-000000000001",
+      "title": "Example Vendor patches actively exploited VPN flaw",
+      "ai_title": "Example Vendor patches actively exploited VPN flaw",
+      "ai_summary": "Synthetic test record 1: Example Vendor patches actively exploited VPN flaw. Not real reporting.",
+      "threat_score": 81.5,
+      "urgency_level": "medium",
+      "article_count": 3,
+      "sources": [
+       "Example Source"
+      ],
+      "date_range_latest": "2026-12-04T10:00:00+00:00",
+      "created_at": "2026-12-03T09:00:00+00:00",
+      "entities": {
+       "company": [
+        "Example Vendor"
+       ],
+       "cve": [
+        "CVE-2026-0001"
+       ]
+      },
+      "slug": "synthetic-test-record-1"
+     },
+     {
+      "cluster_id": "00000000-0000-4000-8000-000000000002",
+      "title": "Example Supplier discloses ransomware incident",
+      "ai_title": "Example Supplier discloses ransomware incident",
+      "ai_summary": "Synthetic test record 2: Example Supplier discloses ransomware incident. Not real reporting.",
+      "threat_score": 67.25,
+      "urgency_level": "medium",
+      "article_count": 3,
+      "sources": [
+       "Example Source"
+      ],
+      "date_range_latest": "2026-12-04T10:00:00+00:00",
+      "created_at": "2026-12-03T09:00:00+00:00",
+      "entities": {
+       "company": [
+        "Example Supplier"
+       ],
+       "ransomware_group": [
+        "examplegroup"
+       ]
+      },
+      "slug": "synthetic-test-record-2"
+     }
+    ],
+    "count": 2,
+    "total": 2,
+    "time_filter": "7d",
+    "sort_by": "latest"
+   }
+  },
+  "/alerts": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "count": 3,
+    "limit": 200,
+    "offset": 0,
+    "alerts": [
+     {
+      "alert_source": "rule",
+      "trigger_id": 1,
+      "mssp_customer_id": null,
+      "rule_name": "My assets: news",
+      "entity_ref": "00000000-0000-4000-8000-000000000001",
+      "rule_source": "stories",
+      "triggered_at": "2026-12-04T22:30:00+00:00",
+      "disposition": null
+     },
+     {
+      "alert_source": "rule",
+      "trigger_id": 2,
+      "mssp_customer_id": 7,
+      "rule_name": "Customer watch",
+      "entity_ref": "00000000-0000-4000-8000-000000000002",
+      "rule_source": "stories",
+      "triggered_at": "2026-12-04T20:00:00+00:00",
+      "disposition": "acknowledged"
+     },
+     {
+      "alert_source": "cve",
+      "trigger_id": 3,
+      "mssp_customer_id": null,
+      "rule_name": "KEV on our stack",
+      "entity_ref": "CVE-2026-0001",
+      "rule_source": "cve",
+      "triggered_at": "2026-12-03T08:00:00+00:00",
+      "disposition": null
+     }
+    ]
+   }
+  },
+  "/threats/00000000-0000-4000-8000-000000000001": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "cluster_id": "00000000-0000-4000-8000-000000000001",
+    "title": "Example Vendor patches actively exploited VPN flaw",
+    "ai_title": "Example Vendor patches actively exploited VPN flaw",
+    "ai_summary": "Synthetic test record 1: Example Vendor patches actively exploited VPN flaw. Not real reporting.",
+    "threat_score": 81.5,
+    "urgency_level": "medium",
+    "article_count": 3,
+    "sources": [
+     "Example Source"
+    ],
+    "date_range_latest": "2026-12-04T10:00:00+00:00",
+    "created_at": "2026-12-03T09:00:00+00:00",
+    "entities": {},
+    "slug": "synthetic-test-record-1"
+   }
+  },
+  "/threats/00000000-0000-4000-8000-000000000002": {
+   "status": 404,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "error": "not_found",
+    "detail": "nothing matches"
+   }
+  },
+  "/mssp/customers": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "customers": [
+     {
+      "id": 7,
+      "uuid": "x",
+      "name": "Example Customer Ltd",
+      "domain": "example.com",
+      "sector": "Manufacturing",
+      "country": "GB",
+      "is_active": true
+     }
+    ],
+    "total": 1,
+    "limit": 25,
+    "offset": 0
+   }
+  }
+ }
+}

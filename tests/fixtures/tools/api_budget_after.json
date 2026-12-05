@@ -1,5 +1,5 @@
 {
- "seq": 21,
+ "seq": 41,
  "id": "api_budget_after",
  "name": "api_budget",
  "args": {},
@@ -8,34 +8,58 @@
   "text": null,
   "structured": {
    "tool": "api_budget",
-   "as_of": "2026-09-04T16:05:47Z",
+   "as_of": "2026-12-05T18:21:05Z",
    "cost": 0,
    "budget": {
-    "remaining": 72,
+    "remaining": 90,
     "limit": 100,
-    "resets_at": "2026-09-05T00:00:00Z"
+    "resets_at": "2026-12-06T00:00:00Z"
    },
    "key_configured": true,
    "key_source": "env",
-   "api_base": "http://127.0.0.1:37723/api/public/v1",
+   "api_base": "http://127.0.0.1:38057/api/public/v1",
+   "account": {
+    "plan": "starter",
+    "rate_limit": "60/minute",
+    "credits_used_today": 12,
+    "credit_pack_balance": 0,
+    "scopes": [
+     "alerts:read",
+     "darkweb:read",
+     "entities:read",
+     "feeds:read",
+     "iocs:read",
+     "mssp:read",
+     "threats:read",
+     "vulns:read"
+    ],
+    "request_costs": {
+     "default": 1,
+     "me": 0,
+     "search": 5,
+     "darkweb_keyword_hits": 3,
+     "darkweb_trends": 3,
+     "iocs_feed_export": 3
+    }
+   },
    "daily_credits": {
     "limit": 100,
-    "remaining": 72,
-    "resets_at": "2026-09-05T00:00:00Z",
+    "remaining": 90,
+    "resets_at": "2026-12-06T00:00:00Z",
     "pack_balance": null
    },
    "session": {
-    "started_at": "2026-09-04T16:05:32Z",
-    "api_calls": 29,
-    "credits_spent": 31,
-    "requests_last_minute": 29
+    "started_at": "2026-12-05T18:20:38Z",
+    "api_calls": 70,
+    "credits_spent": 59,
+    "requests_last_minute": 70
    },
    "last_response": {
-    "at": "2026-09-04T16:05:47Z",
+    "at": "2026-12-05T18:21:05Z",
     "status": 200
    },
    "last_error": null,
-   "advice": "Free keys: 100 credits/day, 30 requests/minute. Cheap reads cost 1, search_everything 5."
+   "advice": "Most reads cost 1 credit; search_everything 5; watch_hits, ransomware_trends and recent_iocs 3. `scopes` shows which tools this key can use: my_alerts needs alerts:read, list_customers needs mssp:read, saved feeds need feeds:read."
   }
  }
 }

@@ -1,0 +1,133 @@
+{
+ "seq": 22,
+ "id": "get_threat_url",
+ "name": "get_threat",
+ "args": {
+  "identifier": "https://threatcluster.io/cluster/electrolux-smart-boiler-in-ukraine-found-connecting-to-russi-cede108e?utm_source=mcp&utm_medium=agent"
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "get_threat",
+   "as_of": "2026-12-05T18:20:52Z",
+   "cost": 1,
+   "budget": {
+    "remaining": 39643,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "cluster_id": "86ae8524-14ca-4bd4-9757-2e04cede108e",
+   "short_id": "cede108e",
+   "title": "Electrolux Smart Boiler in Ukraine Found Connecting to Russian Cloud Server",
+   "date": "2026-11-25",
+   "first_seen": "2026-11-25",
+   "threat_score": 52.881525,
+   "article_count": 1,
+   "summary": "A Ukrainian owner, Alexander Unger, reported that his Electrolux EWH 80 smart boiler looked up and attempted to connect to mqtt.cloud.rusklimat.ru, which resolves to 130.193.49.173, a Yandex.Cloud address in Moscow. Mysterium VPN's research team reproduced the lookup on November 25, 2026. The server is linked to Rusklimat, a Moscow climate-equipment group whose Hommyn app is used to control heaters and related devices, and which sells Electrolux-branded boilers in Russia. The boiler's manual names CladSwiss AG of Switzerland as manufacturer, says it is made in China, and states the Electrolux name is used under license from AB Electrolux; CladSwiss says ClimatOn app data is stored in Frankfurt. Mysterium VPN also reports that a separate ClimatOn server is hosted on Amazon infrastructure in Germany, so the device may connect to different servers depending on the app used. A developer's finding that the device identifies as a Syncleo device, a company with Russian customers including Rusklimat, is cited as further evidence of shared platform ties. Mysterium VPN cites Meduza as reporting that Ukraine struck three of Yandex's six data centers in October 2026 and disrupted Yandex Cloud. The articles describe privacy concerns about household data but do not report a confirmed vulnerability, exploitation, or data exfiltration.\n\nKey Points:\n• A Ukrainian Electrolux EWH 80 smart boiler was observed looking up and connecting to a Rusklimat cloud server hosted on Yandex.Cloud in Moscow.…",
+   "analysis": "**Impact**\nA Ukrainian owner's Electrolux EWH 80 SI BE EEC smart boiler was recorded resolving and attempting to connect to mqtt.cloud.rusklimat.ru (130.193.49.173, Yandex.Cloud LLC, Moscow), a server operated by Russian firm Rusklimat. The same device family is sold in Poland, Lithuania, Serbia and Ukraine, and the articles state buyers may be steered to the Russian Hommyn app, with the Wi-Fi reportedly working properly only through it. The articles do not quantify how many devices are affected, and the scope of data transmitted to the Russian endpoint is not established. Household telemetry and control data from European users may be at risk, depending on which app they use.\n\n**Technical Details**\nThe observed behavior is a DNS lookup and outbound MQTT connection attempt from the device to a Russian cloud endpoint, recorded by the owner's router. The device identifies itself as a Syncleo device on the local network, and the articles indicate the appliance runs the same platform across the CladSwiss ClimatOn app (Frankfurt/AWS Germany) and the Rusklimat Hommyn app. No CVEs or malware are described. IOCs: mqtt.cloud.rusklimat.ru; 130.193.49.173. Kill chain stage is not applicable a…",
+   "keywords": [
+    "smart",
+    "electrolux",
+    "boiler",
+    "boilers",
+    "connect",
+    "russian",
+    "servers"
+   ],
+   "sources": [
+    "Securityaffairs.Co"
+   ],
+   "timeline": [
+    {
+     "date": "2026-10",
+     "event": "Ukraine strikes Yandex data centers",
+     "detail": "Per Meduza as cited by Mysterium VPN, three of Yandex's six data centers were struck in October 2026, disrupting Yandex Cloud.",
+     "source": "Securityaffairs.Co",
+     "source_url": "https://securityaffairs.com/203978/security/electrolux-smart-boilers-in-ukraine-connect-to-russian-servers-raising-privacy-concerns.html"
+    },
+    {
+     "date": "2026-11-23",
+     "event": "Boiler lookup of Rusklimat cloud server recorded",
+     "detail": "Owner Alexander Unger's router recorded the Electrolux EWH 80 looking up mqtt.cloud.rusklimat.ru at 18:00 and attempting a connection.",
+     "source": "Securityaffairs.Co",
+     "source_url": "https://securityaffairs.com/203978/security/electrolux-smart-boilers-in-ukraine-connect-to-russian-servers-raising-privacy-concerns.html"
+    },
+    {
+     "date": "2026-11-25",
+     "event": "Mysterium VPN confirms Moscow server resolution",
+     "detail": "Mysterium VPN repeated the lookup and received 130.193.49.173, a Yandex.Cloud LLC block in Moscow.",
+     "source": "Mysterium VPN",
+     "source_url": "https://www.mysteriumvpn.com/blog/data-and-research/electrolux-smart-boiler-moscow-server"
+    }
+   ],
+   "timeline_truncated": false,
+   "entities": {
+    "company": [
+     "1C",
+     "Abbyy",
+     "AB Electrolux",
+     "Alexander Unger",
+     "Amazon",
+     "Ballu",
+     "Castorama",
+     "CladSwiss AG",
+     "DrWeb",
+     "Electrolux"
+    ],
+    "tool": [
+     "Mysterium VPN",
+     "Hommyn"
+    ],
+    "platform": [
+     "Odnoklassniki",
+     "Android",
+     "ClimatOn",
+     "Google Play",
+     "Wi-Fi",
+     "Yandex Cloud"
+    ],
+    "country": [
+     "Austria",
+     "Brazil",
+     "Canada",
+     "China",
+     "Germany",
+     "Iceland",
+     "Israel",
+     "Japan",
+     "Kenya",
+     "Liechtenstein"
+    ]
+   },
+   "articles": [
+    {
+     "date": "2026-11-25",
+     "source": "Securityaffairs.Co",
+     "title": "Electrolux Smart Boilers in Ukraine Connect to Russian Servers, Raising Privacy Concerns",
+     "url": "https://securityaffairs.com/203978/security/electrolux-smart-boilers-in-ukraine-connect-to-russian-servers-raising-privacy-concerns.html"
+    },
+    {
+     "date": "2026-11-25",
+     "source": "www.mysteriumvpn.com",
+     "title": "Electrolux Smart Boiler Moscow Server",
+     "url": "https://www.mysteriumvpn.com/blog/data-and-research/electrolux-smart-boiler-moscow-server"
+    },
+    {
+     "date": "2026-11-25",
+     "source": "commission.europa.eu",
+     "title": "Adequacy Decisions En",
+     "url": "https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en"
+    },
+    {
+     "date": "2026-11-25",
+     "source": "www.hrw.org",
+     "title": "Ukraine first ordered its internet providers to block Yandex’s services",
+     "url": "https://www.hrw.org/news/2017/05/17/ukraine-revoke-ban-dozens-russian-web-companies"
+    }
+   ],
+   "url": "https://threatcluster.io/cluster/electrolux-smart-boiler-in-ukraine-found-connecting-to-russi-cede108e?utm_source=mcp&utm_medium=agent",
+   "tier": null
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "seq": 33,
+ "id": "related_entities",
+ "name": "related_entities",
+ "args": {
+  "name": "Lazarus Group",
+  "related_types": [
+   "malware",
+   "mitre_attack"
+  ],
+  "limit": 3
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "related_entities",
+   "as_of": "2026-12-05T18:21:02Z",
+   "cost": 2,
+   "budget": {
+    "remaining": 39618,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "found": true,
+   "entity": {
+    "type": "apt_group",
+    "value": "Lazarus Group",
+    "url": "https://threatcluster.io/entities/apt-group/Lazarus%20Group?utm_source=mcp&utm_medium=agent"
+   },
+   "related_types": [
+    "malware",
+    "mitre_attack"
+   ],
+   "related": {
+    "mitre_attack": [
+     {
+      "value": "T1566 - Phishing",
+      "shared_clusters": 43,
+      "url": "https://threatcluster.io/entities/mitre-attack/T1566%20-%20Phishing?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "value": "T1041 - Exfiltration Over C2 Channel",
+      "shared_clusters": 16,
+      "url": "https://threatcluster.io/entities/mitre-attack/T1041%20-%20Exfiltration%20Over%20C2%20Channel?utm_source=mcp&utm_medium=agent"
+     }
+    ],
+    "malware": [
+     {
+      "value": "TraderTraitor",
+      "shared_clusters": 15,
+      "url": "https://threatcluster.io/entities/malware/TraderTraitor?utm_source=mcp&utm_medium=agent"
+     }
+    ]
+   },
+   "pairs": [],
+   "note": "Relations are co-occurrence in the same incident clusters, ranked by how many clusters share both; they are leads to verify with get_threat, not attribution."
+  }
+ }
+}

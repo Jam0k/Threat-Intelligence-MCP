@@ -1,0 +1,34 @@
+{
+ "seq": 26,
+ "id": "lookup_ioc_miss",
+ "name": "lookup_ioc",
+ "args": {
+  "value": "203.0.113.77"
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "lookup_ioc",
+   "as_of": "2026-12-05T18:20:58Z",
+   "cost": 0,
+   "budget": {
+    "remaining": 39628,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "checked": 1,
+   "seen": 0,
+   "results": [
+    {
+     "indicator": "203.0.113.77",
+     "type": "ipv4",
+     "seen": false,
+     "report_count": 0,
+     "categories": []
+    }
+   ],
+   "note": "seen=true means threat reporting ThreatCluster tracks names this indicator (cite the report url). seen=false means no tracked report names it; that is not a verdict that it is safe."
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "seq": 27,
+ "id": "recent_iocs",
+ "name": "recent_iocs",
+ "args": {
+  "hours": 48,
+  "limit": 5
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "recent_iocs",
+   "as_of": "2026-12-05T18:20:58Z",
+   "cost": 0,
+   "budget": {
+    "remaining": 39628,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "hours": 48,
+   "filters": {
+    "confidence": "confirmed"
+   },
+   "total": 130,
+   "by_type": {
+    "domain": 59,
+    "ipv4": 10,
+    "md5": 25,
+    "sha1": 10,
+    "sha256": 26
+   },
+   "count": 5,
+   "indicators": [
+    {
+     "type": "domain",
+     "value": "asfpk.org",
+     "confidence": "high",
+     "categories": [
+      "malware"
+     ],
+     "reason": "Staging domain in the attacker's campaign infrastructure.",
+     "first_seen": "2026-12-04"
+    },
+    {
+     "type": "domain",
+     "value": "asiannetmark.org",
+     "confidence": "high",
+     "categories": [
+      "c2"
+     ],
+     "reason": "C2 server configured in an encrypted BADNEWS payload.",
+     "first_seen": "2026-12-04"
+    },
+    {
+     "type": "domain",
+     "value": "baykartach.com",
+     "confidence": "medium",
+     "categories": [],
+     "reason": "Attacker-registered lookalike domain in the shared C2 cluster, including mail.baykartach.com.",
+     "first_seen": "2026-12-04"
+    },
+    {
+     "type": "domain",
+     "value": "birdlogo.org",
+     "confidence": "high",
+     "categories": [
+      "c2"
+     ],
+     "reason": "Attacker origin server domain following the group's C2 registration pattern.",
+     "first_seen": "2026-12-04"
+    },
+    {
+     "type": "domain",
+     "value": "bitlicustom.com",
+     "confidence": "high",
+     "categories": [],
+     "reason": "Newly registered lookalike redirect domain created right after the researcher's inquiry, routing Urban Legend campaign links with identical format to mycreator.studio",
+     "first_seen": "2026-12-05"
+    }
+   ],
+   "note": "Use lookup_ioc on any value to get the reports that name it."
+  }
+ }
+}

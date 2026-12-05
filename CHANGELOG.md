@@ -5,6 +5,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
+### Added
+- 11 tools (21 in all):
+  - Indicators: `lookup_ioc` (up to 25 IPs, domains, URLs or hashes, defanged accepted) and `recent_iocs`.
+  - Reporting: `daily_brief` (a morning or weekly brief in one call) and `early_signals` (early warnings and breaking stories).
+  - Entities: `related_entities` (co-occurring malware, ATT&CK techniques, CVEs, actors).
+  - Ransomware: `ransomware_group`, `ransomware_trends` and `watch_hits` (names checked against leak sites).
+  - The account: `my_feed` (watched topics or a saved feed), `my_alerts` and `list_customers` (MSSP scoping via `customer_id`).
+- `get_vulnerability` takes `cve_ids` (up to 20) and reports affected products and versions from CPE data.
+- `api_budget` asks `GET /me` (0 credits): plan, credits used today, key scopes.
+- Five workflow prompts: `daily_brief`, `investigate_indicator`, `exposure_check`, `actor_brief`, `cve_triage`.
+- Argument aliases in the spec (`arg_aliases`), so guessed names such as `cluster_id` or `query` work. A list
+  argument accepts a comma-separated string.
+
+### Changed
+- Out-of-range integers are clamped instead of refused.
+- Default row counts are 10 for `newest_threats`, `leak_site_victims` and `exploited_vulnerabilities`.
+- Links carry `utm_source=mcp`.
+- Email-type entities and indicators are withheld from results.
+- Cluster rows no longer carry `urgency`.
+- `search_everything` keeps widening until it has at least 8 hits across at least 2 buckets.
+- These were previously fixes on the hosted endpoint only; the packages and `https://threatcluster.io/mcp` now run
+  identical code.
+
 ## [0.2.8] - 2026-11-22
 
 ### Added

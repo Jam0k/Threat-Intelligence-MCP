@@ -4,7 +4,7 @@ A free threat intelligence API (100 credits a day, no card) and an MCP server ov
 
 An [MCP](https://modelcontextprotocol.io) server that gives Claude, Cursor, VS Code, Windsurf, Zed and any other MCP client live threat intelligence from [ThreatCluster](https://threatcluster.io) ([setup guide](https://threatcluster.io/integrations/mcp)): incident clusters (one deduplicated story per incident, with a threat score, timeline and extracted entities), entity profiles (actors, malware, tools, vendors, CVEs), CVE records with KEV / EPSS / exploit status, and ransomware leak-site victims.
 
-It is a thin, auditable wrapper over the public REST API. Every tool call is one or two `GET`s to `https://threatcluster.io/api/public/v1` with **your** API key; nothing else leaves your machine, and there is no telemetry.
+It is a thin, auditable wrapper over the public REST API. Every tool call is one or more `GET`s to `https://threatcluster.io/api/public/v1` with **your** API key; nothing else leaves your machine, and there is no telemetry.
 
 ## Why this and not a feed aggregator
 
@@ -76,20 +76,62 @@ Check a configuration without starting a client: `THREATCLUSTER_API_KEY=... npx 
 
 Costs are ThreatCluster API credits (free keys: 100 a day). Every result carries `cost` (credits this call spent), `budget` (remaining today, from the response headers), `as_of`, and `url` fields on every cluster, entity, victim and CVE for citation.
 
+21 read-only tools in six groups.
+
+**Finding reporting**
+
 | Tool | What it answers | API endpoint(s) | Credits |
 |---|---|---|---|
 | `search_threats` | Keyword search over incident clusters; phrase, then all words, then any word; `matched_stage` says which | `GET /threats?keyword=` per term | 1 per term (max 8 calls) |
-| `search_everything` | Clusters, entity profiles and dark-web hits in one call | `GET /search` | 5 |
+| `search_everything` | Clusters, entity profiles and leak-site hits in one call | `GET /search` | 5 |
 | `newest_threats` | What is new in 1h / 24h / 7d / 30d, by first report or by momentum | `GET /threats` | 1 |
+| `daily_brief` | A whole morning or weekly brief in one call: top stories, early warnings, KEV adds, ransomware activity (optionally one country or sector), your watch feed | six reads | about 6 |
+| `early_signals` | Single-source early warnings before wider coverage, or stories that broke across several sources within hours | `GET /early-warning`, `GET /breaking` | 1 |
 | `get_threat` | Full record for one cluster: summary, timeline, articles, entities; `include_iocs` adds validated indicators | `GET /threats/{id}` (+ `/iocs`) | 1 (+1) |
-| `leak_site_victims` | Ransomware leak-site listings by sector / group / country / victim, plus a tally of the whole window | `GET /darkweb/ransomware/victims` + `/facets` | 2 |
-| `lookup_entity` | Profile of an actor, malware, tool, vendor, product, country, industry or CVE | `GET /entities/search` + `GET /entities/{type}/{value}` | 2 |
-| `get_vulnerability` | One CVE: CVSS, EPSS, KEV with due date, exploits, vendors, products | `GET /vulnerabilities/{cve_id}` | 1 |
-| `exploited_vulnerabilities` | CVEs in a window filtered to KEV / public exploit / severity / vendor / product | `GET /vulnerabilities` | 1 |
-| `trending_entities` | Actors, malware, tools, vendors, CVEs, countries rising over a window | `GET /entities/trending` | 1 |
-| `api_budget` | Remaining credits and rate state from the last responses — no API call | — | 0 |
 
-One prompt, `threatcluster_analyst`, carries the analyst rules (tools first, cite every fact with the returned `url`, say what period you searched, leak-site listings are claims).
+**Indicators**
+
+| Tool | What it answers | API endpoint(s) | Credits |
+|---|---|---|---|
+| `lookup_ioc` | Up to 25 IPs, domains, URLs or hashes (defanged is fine): which reports name each one, categories, extraction confidence | `GET /iocs/lookup` per indicator | 1 each |
+| `recent_iocs` | Newly reported validated indicators with the reason each was judged malicious; filter by type or category (c2, phishing...) | `GET /iocs/feed` | up to 3 |
+
+**Entities**
+
+| Tool | What it answers | API endpoint(s) | Credits |
+|---|---|---|---|
+| `lookup_entity` | Profile of an actor, malware, tool, vendor, product, country, industry or CVE | `GET /entities/search` + `GET /entities/{type}/{value}` | 2 |
+| `related_entities` | Pivot: the malware, ATT&CK techniques, CVEs, actors or products that co-occur with an entity | `GET /entities/search` + `/related` | 2 |
+| `trending_entities` | Actors, malware, tools, vendors, CVEs, countries rising over a window | `GET /entities/trending` | 1 |
+
+**Vulnerabilities**
+
+| Tool | What it answers | API endpoint(s) | Credits |
+|---|---|---|---|
+| `get_vulnerability` | One CVE (or up to 20 with `cve_ids`): CVSS, EPSS, KEV with due date, exploits, affected products and versions | `GET /vulnerabilities/{cve_id}` | 1 each |
+| `exploited_vulnerabilities` | CVEs in a window filtered to KEV / public exploit / severity / vendor / product | `GET /vulnerabilities` | 1 |
+
+**Ransomware**
+
+| Tool | What it answers | API endpoint(s) | Credits |
+|---|---|---|---|
+| `leak_site_victims` | Leak-site listings by sector / group / country / victim, plus a tally of the whole window | `GET /darkweb/ransomware/victims` + `/facets` | 2 |
+| `ransomware_group` | One group: activity, victim count, tools, leak-site status, recent victims and their sectors and countries | `GET /darkweb/ransomware/group/{name}` | 1 |
+| `ransomware_trends` | Victims per week, most-hit industries, most active groups week by week | `GET /darkweb/trends` | 3 |
+| `watch_hits` | Are these company names, brands or domains on a leak site? | `GET /darkweb/keyword-hits` | 3 |
+
+**Your account**
+
+| Tool | What it answers | API endpoint(s) | Credits |
+|---|---|---|---|
+| `my_feed` | Incidents matching the topics your account watches, or one saved feed by name | `GET /feeds` + `GET /feed` | 1-2 |
+| `my_alerts` | Alerts your rules fired, their state, and the incident or CVE each points to | `GET /alerts` (+ `/threats/{id}`) | 1 + resolved |
+| `list_customers` | Managed customers on an MSSP or partner account; their id scopes `my_feed` and `my_alerts` | `GET /mssp/customers` | 1 |
+| `api_budget` | Plan, credits used today, the key's scopes, and rate state | `GET /me` | 0 |
+
+Arguments agents commonly guess (`cluster_id` for `identifier`, `query` for `name`, a comma-separated string for a list) are accepted, and out-of-range numbers are clamped rather than refused.
+
+**Prompts:** `threatcluster_analyst` (the analyst rules: tools first, cite every fact with the returned `url`, say what period you searched, leak-site listings are claims), plus five workflows: `daily_brief`, `investigate_indicator`, `exposure_check`, `actor_brief` and `cve_triage`.
 
 Errors come back as MCP tool errors with the API's own message: `401` tells the agent to set `THREATCLUSTER_API_KEY` and where a free key comes from, `429` carries the `Retry-After`, `403` names the missing scope or the lookback window and the plan that lifts it.
 

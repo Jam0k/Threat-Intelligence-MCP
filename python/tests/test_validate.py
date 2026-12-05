@@ -9,7 +9,7 @@ def schema(name):
 
 def test_defaults_filled():
     assert validate_args(schema("search_threats"), {"query": "lockbit"}) == {"query": "lockbit", "limit": 8}
-    assert validate_args(schema("newest_threats"), {}) == {"time_filter": "24h", "limit": 12, "sort_by": "new"}
+    assert validate_args(schema("newest_threats"), {}) == {"time_filter": "24h", "limit": 10, "sort_by": "new"}
     assert validate_args(schema("api_budget"), None) == {}
 
 
@@ -17,14 +17,12 @@ def test_defaults_filled():
     ({}, "missing required argument 'query'"),
     ({"query": None}, "missing required argument 'query'"),
     ({"query": "x", "zzz": 1}, "unknown argument 'zzz'"),
-    ({"query": "x", "days": 0}, "argument 'days' must be an integer between 1 and 90"),
-    ({"query": "x", "days": 91}, "argument 'days' must be an integer between 1 and 90"),
     ({"query": "x", "limit": 2.5}, "argument 'limit' must be an integer"),
     ({"query": "x", "limit": True}, "argument 'limit' must be an integer"),
     ({"query": "x", "limit": "3"}, "argument 'limit' must be an integer"),
     ({"query": 5}, "argument 'query' must be a string"),
     ({"query": ""}, "argument 'query' must be between 1 and 200 characters"),
-    ({"query": "x", "alternatives": "y"}, "argument 'alternatives' must be a list"),
+    ({"query": "x", "alternatives": 5}, "argument 'alternatives' must be a list"),
     ({"query": "x", "alternatives": ["a"] * 6}, "argument 'alternatives' must be a list of at most 5 items"),
     ({"query": "x", "alternatives": ["a", 2]}, "argument 'alternatives[1]' must be a string"),
 ])
@@ -32,6 +30,25 @@ def test_search_threats_errors(args, msg):
     with pytest.raises(ToolInputError) as e:
         validate_args(schema("search_threats"), args)
     assert str(e.value) == msg
+
+
+def test_out_of_range_integers_are_clamped():
+    assert validate_args(schema("search_threats"), {"query": "x", "days": 0})["days"] == 1
+    assert validate_args(schema("search_threats"), {"query": "x", "days": 91})["days"] == 90
+    assert validate_args(schema("newest_threats"), {"limit": 50})["limit"] == 15
+
+
+def test_aliases_and_string_lists():
+    t = tool_spec("get_threat")
+    assert validate_args(t["inputSchema"], {"cluster_id": "4cb63a79"}, t["arg_aliases"]) == {"identifier": "4cb63a79", "include_iocs": False}
+    assert validate_args(t["inputSchema"], {"identifier": "abcd", "cluster_id": "zzzz"}, t["arg_aliases"])["identifier"] == "abcd"
+    t = tool_spec("search_everything")
+    assert "alternatives" not in validate_args(t["inputSchema"], {"query": "x", "alternatives": ["y"]}, t["arg_aliases"])
+    t = tool_spec("lookup_ioc")
+    assert validate_args(t["inputSchema"], {"value": "1.2.3.4, evil[.]com"}, t["arg_aliases"])["indicators"] == ["1.2.3.4", "evil[.]com"]
+    with pytest.raises(ToolInputError) as e:
+        validate_args(t["inputSchema"], {"indicators": []}, t["arg_aliases"])
+    assert str(e.value) == "argument 'indicators' must be a list of at least 1 items"
 
 
 def test_enum_and_pattern():

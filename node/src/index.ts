@@ -46,7 +46,7 @@ export function buildServer(client: ThreatClusterClient): Server {
     if (!t) return errorResult(`unknown tool '${name}'`);
     let args: Record<string, unknown>;
     try {
-      args = validateArgs(t.inputSchema, req.params.arguments);
+      args = validateArgs(t.inputSchema, req.params.arguments, t.arg_aliases);
     } catch (e: any) {
       return errorResult(`invalid arguments for ${name}: ${client.redact(scrubKeyShapes(String(e?.message || e)))}`);
     }

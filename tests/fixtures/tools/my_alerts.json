@@ -1,0 +1,80 @@
+{
+ "seq": 39,
+ "id": "my_alerts",
+ "name": "my_alerts",
+ "args": {
+  "days": 7
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "my_alerts",
+   "as_of": "2026-12-05T18:21:05Z",
+   "cost": 3,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "days": 7,
+   "state": "any",
+   "customer_id": null,
+   "total": 3,
+   "total_capped": false,
+   "open": 2,
+   "by_rule": [
+    {
+     "rule": "My assets: news",
+     "count": 1
+    },
+    {
+     "rule": "Customer watch",
+     "count": 1
+    },
+    {
+     "rule": "KEV on our stack",
+     "count": 1
+    }
+   ],
+   "count": 3,
+   "alerts": [
+    {
+     "rule": "My assets: news",
+     "fired_at": "2026-12-04T22:30:00+00:00",
+     "state": "open",
+     "customer_id": null,
+     "target": {
+      "type": "cluster",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Example Vendor patches actively exploited VPN flaw",
+      "threat_score": 81.5,
+      "url": "https://threatcluster.io/cluster/synthetic-test-record-1?utm_source=mcp&utm_medium=agent"
+     }
+    },
+    {
+     "rule": "Customer watch",
+     "fired_at": "2026-12-04T20:00:00+00:00",
+     "state": "acknowledged",
+     "customer_id": 7,
+     "target": {
+      "type": "cluster",
+      "id": "00000000-0000-4000-8000-000000000002",
+      "url": "https://threatcluster.io/cluster/00000002?utm_source=mcp&utm_medium=agent"
+     }
+    },
+    {
+     "rule": "KEV on our stack",
+     "fired_at": "2026-12-03T08:00:00+00:00",
+     "state": "open",
+     "customer_id": null,
+     "target": {
+      "type": "cve",
+      "id": "CVE-2026-0001",
+      "url": "https://threatcluster.io/entities/cve/CVE-2026-0001?utm_source=mcp&utm_medium=agent"
+     }
+    }
+   ]
+  }
+ }
+}

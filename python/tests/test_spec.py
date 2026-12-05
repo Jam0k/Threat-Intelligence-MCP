@@ -7,9 +7,12 @@ PUBLIC_ENDPOINTS = {  # GET endpoints of the public API this server may use
     "/threats", "/threats/{identifier}", "/threats/{identifier}/iocs", "/search", "/darkweb/ransomware/victims",
     "/darkweb/ransomware/victims/facets", "/entities/search", "/entities/{type}/{value}", "/entities/trending",
     "/vulnerabilities", "/vulnerabilities/{cve_id}",
+    # Dec 2026 (v0.3.0)
+    "/iocs/lookup", "/iocs/feed", "/early-warning", "/breaking", "/darkweb/ransomware/group/{group_name}",
+    "/darkweb/trends", "/entities/{type}/{value}/related", "/feeds", "/feed", "/alerts", "/darkweb/keyword-hits",
+    "/mssp/customers", "/me",
 }
-EXPECTED_TOOLS = ["search_threats", "search_everything", "newest_threats", "get_threat", "leak_site_victims", "lookup_entity",
-                  "get_vulnerability", "exploited_vulnerabilities", "trending_entities", "api_budget"]
+EXPECTED_TOOLS = ["search_threats", "search_everything", "newest_threats", "daily_brief", "early_signals", "get_threat", "lookup_ioc", "recent_iocs", "lookup_entity", "related_entities", "get_vulnerability", "exploited_vulnerabilities", "leak_site_victims", "ransomware_group", "ransomware_trends", "watch_hits", "trending_entities", "my_feed", "my_alerts", "list_customers", "api_budget"]
 
 
 def test_copies_are_identical(root):

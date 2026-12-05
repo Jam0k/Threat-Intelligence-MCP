@@ -1,51 +1,51 @@
 {
- "recorded_at": "2026-09-04T16:05:32Z",
- "upstream": "http://127.0.0.1:8765/api/public/v1",
+ "recorded_at": "2026-12-05T18:20:38Z",
+ "upstream": "https://threatcluster.io/api/public/v1",
  "python": {
   "api_budget_before": {
    "ok": true,
    "cost": 0,
-   "chars": 527
+   "chars": 1085
   },
   "search_threats": {
    "ok": true,
-   "cost": 3,
-   "chars": 2210
+   "cost": 2,
+   "chars": 3167
   },
   "search_threats_alternatives": {
    "ok": true,
    "cost": 2,
-   "chars": 5623
+   "chars": 4820
   },
   "search_threats_miss": {
    "ok": true,
-   "cost": 1,
-   "chars": 350
+   "cost": 0,
+   "chars": 404
   },
   "search_everything": {
    "ok": true,
    "cost": 5,
-   "chars": 1252
+   "chars": 2251
   },
   "newest_threats": {
    "ok": true,
    "cost": 1,
-   "chars": 3376
+   "chars": 2378
   },
   "newest_threats_trending": {
    "ok": true,
    "cost": 1,
-   "chars": 3414
+   "chars": 2274
   },
   "get_threat": {
    "ok": true,
-   "cost": 2,
-   "chars": 3892
+   "cost": 1,
+   "chars": 5894
   },
   "get_threat_short_id": {
    "ok": true,
    "cost": 1,
-   "chars": 3857
+   "chars": 5859
   },
   "get_threat_404": {
    "ok": true,
@@ -55,42 +55,42 @@
   "leak_site_victims": {
    "ok": true,
    "cost": 2,
-   "chars": 3131
+   "chars": 3681
   },
   "leak_site_victims_sector": {
    "ok": true,
    "cost": 2,
-   "chars": 2745
+   "chars": 3258
   },
   "leak_site_victims_victim": {
    "ok": true,
    "cost": 2,
-   "chars": 2759
+   "chars": 3207
   },
   "lookup_entity": {
    "ok": true,
    "cost": 2,
-   "chars": 3126
+   "chars": 4551
   },
   "lookup_entity_typed": {
    "ok": true,
    "cost": 2,
-   "chars": 3002
+   "chars": 4214
   },
   "lookup_entity_miss": {
    "ok": true,
-   "cost": 1,
-   "chars": 257
+   "cost": 0,
+   "chars": 262
   },
   "exploited_vulnerabilities": {
    "ok": true,
    "cost": 1,
-   "chars": 2193
+   "chars": 2222
   },
   "get_vulnerability": {
    "ok": true,
    "cost": 1,
-   "chars": 1235
+   "chars": 1082
   },
   "get_vulnerability_404": {
    "ok": true,
@@ -100,55 +100,155 @@
   "trending_entities": {
    "ok": true,
    "cost": 1,
-   "chars": 6248
+   "chars": 7601
   },
   "trending_entities_typed": {
    "ok": true,
    "cost": 1,
-   "chars": 984
+   "chars": 1190
+  },
+  "get_threat_alias": {
+   "ok": true,
+   "cost": 1,
+   "chars": 5859
+  },
+  "get_threat_url": {
+   "ok": true,
+   "cost": 1,
+   "chars": 5859
+  },
+  "lookup_entity_alias": {
+   "ok": true,
+   "cost": 2,
+   "chars": 4551
+  },
+  "get_vulnerability_batch": {
+   "ok": true,
+   "cost": 2,
+   "chars": 1590
+  },
+  "lookup_ioc": {
+   "ok": true,
+   "cost": 1,
+   "chars": 830
+  },
+  "lookup_ioc_miss": {
+   "ok": true,
+   "cost": 0,
+   "chars": 452
+  },
+  "recent_iocs": {
+   "ok": true,
+   "cost": 0,
+   "chars": 1405
+  },
+  "early_signals": {
+   "ok": true,
+   "cost": 1,
+   "chars": 3016
+  },
+  "early_signals_breaking": {
+   "ok": true,
+   "cost": 1,
+   "chars": 3775
+  },
+  "ransomware_group": {
+   "ok": true,
+   "cost": 1,
+   "chars": 3421
+  },
+  "ransomware_group_miss": {
+   "ok": true,
+   "cost": 0,
+   "chars": 411
+  },
+  "ransomware_trends": {
+   "ok": true,
+   "cost": 3,
+   "chars": 1948
+  },
+  "related_entities": {
+   "ok": true,
+   "cost": 2,
+   "chars": 1079
+  },
+  "watch_hits": {
+   "ok": true,
+   "cost": 3,
+   "chars": 1077
+  },
+  "daily_brief": {
+   "ok": true,
+   "cost": 5,
+   "chars": 12287
+  },
+  "my_feed": {
+   "ok": true,
+   "cost": 2,
+   "chars": 1484
+  },
+  "my_feed_named": {
+   "ok": true,
+   "cost": 2,
+   "chars": 1465
+  },
+  "my_feed_unknown": {
+   "ok": true,
+   "error": "invalid arguments for my_feed: no saved feed matches 'nope'. Saved feeds: Example Supplier Watch, Example Vendor Stack",
+   "cost": 0
+  },
+  "my_alerts": {
+   "ok": true,
+   "cost": 3,
+   "chars": 1205
+  },
+  "list_customers": {
+   "ok": true,
+   "cost": 1,
+   "chars": 374
   },
   "api_budget_after": {
    "ok": true,
    "cost": 0,
-   "chars": 610
+   "chars": 1088
   }
  },
  "node": {
   "api_budget_before": {
    "ok": true,
-   "chars": 527
+   "chars": 1085
   },
   "search_threats": {
    "ok": true,
-   "chars": 2210
+   "chars": 3167
   },
   "search_threats_alternatives": {
    "ok": true,
-   "chars": 5621
+   "chars": 4820
   },
   "search_threats_miss": {
    "ok": true,
-   "chars": 350
+   "chars": 404
   },
   "search_everything": {
    "ok": true,
-   "chars": 1252
+   "chars": 2251
   },
   "newest_threats": {
    "ok": true,
-   "chars": 3374
+   "chars": 2378
   },
   "newest_threats_trending": {
    "ok": true,
-   "chars": 3414
+   "chars": 2274
   },
   "get_threat": {
    "ok": true,
-   "chars": 3892
+   "chars": 5894
   },
   "get_threat_short_id": {
    "ok": true,
-   "chars": 3857
+   "chars": 5859
   },
   "get_threat_404": {
    "ok": true,
@@ -156,35 +256,35 @@
   },
   "leak_site_victims": {
    "ok": true,
-   "chars": 3131
+   "chars": 3681
   },
   "leak_site_victims_sector": {
    "ok": true,
-   "chars": 2745
+   "chars": 3258
   },
   "leak_site_victims_victim": {
    "ok": true,
-   "chars": 2759
+   "chars": 3207
   },
   "lookup_entity": {
    "ok": true,
-   "chars": 3126
+   "chars": 4547
   },
   "lookup_entity_typed": {
    "ok": true,
-   "chars": 3002
+   "chars": 4210
   },
   "lookup_entity_miss": {
    "ok": true,
-   "chars": 257
+   "chars": 262
   },
   "exploited_vulnerabilities": {
    "ok": true,
-   "chars": 2191
+   "chars": 2222
   },
   "get_vulnerability": {
    "ok": true,
-   "chars": 1235
+   "chars": 1082
   },
   "get_vulnerability_404": {
    "ok": true,
@@ -192,15 +292,95 @@
   },
   "trending_entities": {
    "ok": true,
-   "chars": 6208
+   "chars": 7573
   },
   "trending_entities_typed": {
    "ok": true,
-   "chars": 974
+   "chars": 1184
+  },
+  "get_threat_alias": {
+   "ok": true,
+   "chars": 5859
+  },
+  "get_threat_url": {
+   "ok": true,
+   "chars": 5859
+  },
+  "lookup_entity_alias": {
+   "ok": true,
+   "chars": 4547
+  },
+  "get_vulnerability_batch": {
+   "ok": true,
+   "chars": 1584
+  },
+  "lookup_ioc": {
+   "ok": true,
+   "chars": 830
+  },
+  "lookup_ioc_miss": {
+   "ok": true,
+   "chars": 452
+  },
+  "recent_iocs": {
+   "ok": true,
+   "chars": 1405
+  },
+  "early_signals": {
+   "ok": true,
+   "chars": 3010
+  },
+  "early_signals_breaking": {
+   "ok": true,
+   "chars": 3775
+  },
+  "ransomware_group": {
+   "ok": true,
+   "chars": 3421
+  },
+  "ransomware_group_miss": {
+   "ok": true,
+   "chars": 411
+  },
+  "ransomware_trends": {
+   "ok": true,
+   "chars": 1948
+  },
+  "related_entities": {
+   "ok": true,
+   "chars": 1079
+  },
+  "watch_hits": {
+   "ok": true,
+   "chars": 1077
+  },
+  "daily_brief": {
+   "ok": true,
+   "chars": 12287
+  },
+  "my_feed": {
+   "ok": true,
+   "chars": 1484
+  },
+  "my_feed_named": {
+   "ok": true,
+   "chars": 1465
+  },
+  "my_feed_unknown": {
+   "ok": true,
+   "chars": 118
+  },
+  "my_alerts": {
+   "ok": true,
+   "chars": 1205
+  },
+  "list_customers": {
+   "ok": true,
+   "chars": 374
   },
   "api_budget_after": {
    "ok": true,
-   "chars": 610
+   "chars": 1088
   }
  }
 }

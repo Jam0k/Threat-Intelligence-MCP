@@ -26,9 +26,13 @@ KEEP_HEADERS = ("content-type", "x-request-cost", "x-ratelimit-limit", "x-rateli
                 "x-credits-balance", "retry-after")
 
 
+VOLATILE_PARAMS = {"since"}
+
+
 def canonical_key(path: str, query: str) -> str:
     rel = path[len(API_PREFIX):] if path.startswith(API_PREFIX) else path
-    pairs = sorted(parse_qsl(query, keep_blank_values=True))
+    # `since` is derived from the clock (my_alerts), so it never matches a recording.
+    pairs = sorted((k, v) for k, v in parse_qsl(query, keep_blank_values=True) if k not in VOLATILE_PARAMS)
     return f"GET {rel}" + ("?" + "&".join(f"{k}={v}" for k, v in pairs) if pairs else "")
 
 
@@ -42,6 +46,12 @@ class RecordReplayServer:
         self.misses: list[str] = []
         self.hits: list[str] = []
         self.recorded: list[str] = []
+        # path (relative to the API base) -> canned entry, served instead of
+        # forwarding while recording. Account endpoints (/me, /feeds, /feed,
+        # /alerts, /mssp/customers) are answered from tests/fixtures/
+        # synthetic_account.json so a recording never captures a real
+        # account's feeds, alerts or customers.
+        self.synthetic: dict[str, dict] = {}
         self.lock = threading.Lock()
         if fixture_path.exists():
             data = json.loads(fixture_path.read_text(encoding="utf-8"))
@@ -81,6 +91,12 @@ class RecordReplayServer:
         key = canonical_key(parts.path, parts.query)
         with self.lock:
             entry = self.cache.get(key)
+        rel = parts.path[len(API_PREFIX):] if parts.path.startswith(API_PREFIX) else parts.path
+        if entry is None and self.mode == "record" and rel in self.synthetic:
+            entry = self.synthetic[rel]
+            with self.lock:
+                self.cache[key] = entry
+                self.recorded.append(key)
         if entry is None and self.mode == "record" and self.upstream:
             entry = self._forward(h, parts.path, parts.query)
             with self.lock:
@@ -127,7 +143,7 @@ class RecordReplayServer:
     # -- persistence ----------------------------------------------------------
     def save(self, recorded_at: str) -> None:
         self.fixture_path.parent.mkdir(parents=True, exist_ok=True)
-        data = {"recorded_at": recorded_at, "note": "Recorded ThreatCluster API responses (free tier). Regenerate with "
+        data = {"recorded_at": recorded_at, "note": "Recorded ThreatCluster API responses; account endpoints are synthetic (synthetic_account.json). Regenerate with "
                 "THREATCLUSTER_LIVE=1 pytest python/tests/test_live.py. No credentials are stored here.",
                 "responses": dict(sorted(self.cache.items()))}
         self.fixture_path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

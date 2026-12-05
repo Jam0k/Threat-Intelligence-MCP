@@ -1,0 +1,105 @@
+{
+ "seq": 28,
+ "id": "early_signals",
+ "name": "early_signals",
+ "args": {
+  "limit": 3
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "early_signals",
+   "as_of": "2026-12-05T18:20:59Z",
+   "cost": 1,
+   "budget": {
+    "remaining": 39625,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "kind": "early_warning",
+   "time_filter": "7d",
+   "count": 3,
+   "clusters": [
+    {
+     "cluster_id": "6cc27c3d-bda9-44f6-9b27-4019129fb342",
+     "short_id": "129fb342",
+     "title": "CVE-2026-136535: LiteLLM MCP Command Injection Allows Authenticated Remote Code Execution",
+     "date": "2026-12-04",
+     "threat_score": 55.0,
+     "article_count": 1,
+     "summary": "Broadcom published a protection bulletin for CVE-2026-136535, a command injection flaw in the LiteLLM MCP component rated CVSS 7.2 (high). The flaw stems from missing validation of a user-supplied string used in a system call when handling Model Context Protocol (MCP) stdio configurations. Broadcom…",
+     "sources": [
+      "Broadcom"
+     ],
+     "entities": {
+      "cve": [
+       "CVE-2026-136535"
+      ],
+      "platform": [
+       "Linux",
+       "LiteLLM",
+       "Windows"
+      ],
+      "attack_type": [
+       "Command Injection",
+       "Remote Code Execution"
+      ],
+      "mitre_attack": [
+       "T1059 - Command And Scripting Interpreter"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/cve-2026-136535-litellm-mcp-command-injection-allows-authent-129fb342?utm_source=mcp&utm_medium=agent",
+     "sources_count": 1
+    },
+    {
+     "cluster_id": "295bb202-ce01-469d-8c60-db817a240aea",
+     "short_id": "7a240aea",
+     "title": "InvoiceShelf up to 2.4.8 update flaw allows malicious update install via disabled TLS verification",
+     "date": "2026-12-02",
+     "threat_score": 55.0,
+     "article_count": 1,
+     "summary": "Rapid7 reports that InvoiceShelf through version 2.4.8 contains a remote code execution vulnerability. The SiteApi::getRemote() function disables TLS certificate verification, so a network-positioned attacker can intercept update traffic, present any certificate, and serve a crafted release zip. Upd…",
+     "sources": [
+      "Rapid7"
+     ],
+     "entities": {
+      "platform": [
+       "InvoiceShelf"
+      ],
+      "attack_type": [
+       "Man-in-the-Middle",
+       "Remote Code Execution",
+       "Supply Chain Attack"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/invoiceshelf-up-to-248-update-flaw-allows-malicious-update-i-7a240aea?utm_source=mcp&utm_medium=agent",
+     "sources_count": 1
+    },
+    {
+     "cluster_id": "2454070a-acac-40f2-baa4-800af99573f3",
+     "short_id": "f99573f3",
+     "title": "HoloViz Lumen RCE via unsafe YAML parsing in versions through 1.4.0",
+     "date": "2026-12-01",
+     "threat_score": 55.0,
+     "article_count": 1,
+     "summary": "Rapid7 reports that HoloViz Lumen through version 1.4.0 contains a remote code execution vulnerability tracked as CVE-2026-141342. The flaw arises from lumen.config.load_yaml parsing YAML with yaml.Loader, which allows python/object/apply tags to execute Python code. Per Rapid7, dashboard viewers or…",
+     "sources": [
+      "Rapid7"
+     ],
+     "entities": {
+      "platform": [
+       "HoloViz Lumen"
+      ],
+      "attack_type": [
+       "Remote Code Execution"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/holoviz-lumen-rce-via-unsafe-yaml-parsing-in-versions-throug-f99573f3?utm_source=mcp&utm_medium=agent",
+     "sources_count": 1
+    }
+   ],
+   "note": "early_warning: disclosures seen in a single first-hand source (vendor advisory, researcher, leak site) before wider coverage; treat as unconfirmed. breaking: stories several independent sources covered within hours."
+  }
+ }
+}

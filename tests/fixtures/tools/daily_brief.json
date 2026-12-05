@@ -1,0 +1,532 @@
+{
+ "seq": 35,
+ "id": "daily_brief",
+ "name": "daily_brief",
+ "args": {
+  "country": "US"
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "daily_brief",
+   "as_of": "2026-12-05T18:21:05Z",
+   "cost": 5,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "period": "24h",
+   "top_stories": [
+    {
+     "cluster_id": "600876ba-3b79-4ef5-aab2-86eeba223b81",
+     "short_id": "ba223b81",
+     "title": "Four CVSS 9.8 Unauthenticated Flaws in Remote Access and PLC Runtimes; Ionos Cloud VPN Outage",
+     "date": "2026-12-04",
+     "threat_score": 81.39863,
+     "article_count": 1,
+     "summary": "CERT@VDE published four advisories rated CVSS 9.8 that can be exploited without login: CODESYS Control (VDE-2026-169), Phoenix TC ROUTER and other devices (VDE-2026-151), MB connect line mbNET (VDE-2026-080), and the Wei…",
+     "sources": [
+      "Dev.To"
+     ],
+     "entities": {
+      "apt_group": [
+       "CyberAv3ngers"
+      ],
+      "tool": [
+       "Artex",
+       "Cairn",
+       "CyberStrikeAI",
+       "Hexstrike",
+       "PentAGI"
+      ],
+      "company": [
+       "Ionos",
+       "MB Connect Line GmbH",
+       "Phoenix",
+       "Weidmüller"
+      ],
+      "platform": [
+       "Codesys",
+       "Codesys Control",
+       "Linux",
+       "MB Connect Line mbNET",
+       "mbNET",
+       "PFC200"
+      ],
+      "country": [
+       "Austria",
+       "Germany",
+       "Switzerland"
+      ],
+      "industry": [
+       "Energy"
+      ],
+      "attack_type": [
+       "Data Breach"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/four-cvss-98-unauthenticated-flaws-in-remote-access-and-plc--ba223b81?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "ef504acf-8661-4523-b61e-6baba83a2590",
+     "short_id": "a83a2590",
+     "title": "CISA adds Ping Identity PingIDM and Azure API Management flaws to KEV, Veeam console flaws reported exploited",
+     "date": "2026-12-04",
+     "threat_score": 79.54965000000001,
+     "article_count": 6,
+     "summary": "On 4 December 2026, CISA added Ping Identity PingIDM flaws CVE-2026-80325 and CVE-2026-80326 and Microsoft Azure API Management flaw CVE-2026-139934 to its Known Exploited Vulnerabilities catalog, with federal remediatio…",
+     "sources": [
+      "Mlq.Ai",
+      "Cisa"
+     ],
+     "entities": {
+      "cve": [
+       "CVE-2025-41450",
+       "CVE-2026-133311",
+       "CVE-2026-136858",
+       "CVE-2026-139934",
+       "CVE-2026-58072",
+       "CVE-2026-58073"
+      ],
+      "company": [
+       "Microsoft",
+       "Ping Identity"
+      ],
+      "platform": [
+       "Azure API Management",
+       "JetBrains TeamCity On-Premises",
+       "Microsoft Azure API Management",
+       "Ping Identity PingIDM",
+       "PingIDM",
+       "Veeam Service Provider Console"
+      ],
+      "country": [
+       "Norway"
+      ],
+      "industry": [
+       "Energy"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/cisa-orders-three-day-federal-patch-for-two-ping-identity-pi-a83a2590?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "bbf4b964-0ece-485d-ae55-d78d9391712c",
+     "short_id": "9391712c",
+     "title": "Bordeaux University Hospital data breach exposes records of about 4 million patients",
+     "date": "2026-12-04",
+     "threat_score": 74.68614,
+     "article_count": 0,
+     "summary": "Le Monde reports a cyberattack on the Bordeaux University Hospital (CHU de Bordeaux), detected on 23 November, led to personal and health data of nearly 4 million patients being published on the dark web. The hospital in…",
+     "sources": [
+      "www.sudouest.fr",
+      "www.lemonde.fr",
+      "www.ledauphine.com"
+     ],
+     "entities": {
+      "company": [
+       "CHU Bordeaux",
+       "CHU De Bordeaux",
+       "CHU De La Guadeloupe"
+      ],
+      "country": [
+       "France"
+      ],
+      "attack_type": [
+       "Data Breach",
+       "Phishing"
+      ],
+      "mitre_attack": [
+       "T1566.002 - Spearphishing Link"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/bordeaux-university-hospital-data-breach-exposes-records-of--9391712c?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "5e5d6212-c38b-479b-ac28-f4b48adc3a5e",
+     "short_id": "8adc3a5e",
+     "title": "ShinyHunters Claims Theft of FBI Workforce Data; Threatens Leak Within Four Days",
+     "date": "2026-12-04",
+     "threat_score": 72.54395,
+     "article_count": 1,
+     "summary": "The cybercrime group ShinyHunters has claimed responsibility for a breach of the FBI, alleging theft of sensitive data including personal information, criminal records and recruiting data, according to Ffnews. The BBC re…",
+     "sources": [
+      "Ffnews"
+     ],
+     "entities": {
+      "company": [
+       "FBI",
+       "Federal Bureau Of Investigation"
+      ],
+      "country": [
+       "United States"
+      ],
+      "industry": [
+       "Government"
+      ],
+      "attack_type": [
+       "Data Breach"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/shinyhunters-claims-theft-of-fbi-workforce-data-threatens-le-8adc3a5e?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "048524af-a84b-40f7-b761-be839933804c",
+     "short_id": "9933804c",
+     "title": "Evo Dependency Firewall Opens Preview After 2026 keyv npm Worm Attack",
+     "date": "2026-12-05",
+     "threat_score": 68.10124499999999,
+     "article_count": 1,
+     "summary": "Snyk reports that in August 2026 attackers compromised keyv and a number of related npm packages, distributing malicious code through seemingly legitimate releases. Snyk states the attack subsequently evolved into a self…",
+     "sources": [
+      "Snyk"
+     ],
+     "entities": {
+      "malware": [
+       "Mini Shai-Hulud"
+      ],
+      "tool": [
+       "Claude",
+       "Snyk"
+      ],
+      "campaign": [
+       "Mini Shai Hulud"
+      ],
+      "company": [
+       "JFrog",
+       "Mistral AI",
+       "Sonatype",
+       "SubQuery",
+       "TanStack",
+       "UiPath"
+      ],
+      "platform": [
+       "GitHub Actions",
+       "Go",
+       "Linux",
+       "MacOS",
+       "Npm",
+       "NuGet"
+      ],
+      "attack_type": [
+       "Credential Stuffing",
+       "Data Breach",
+       "Malware",
+       "Supply Chain Attack",
+       "Worm"
+      ],
+      "mitre_attack": [
+       "T1027 - Obfuscated Files Or Information",
+       "T1041 - Exfiltration Over C2 Channel",
+       "T1059 - Command And Scripting Interpreter",
+       "T1195 - Supply Chain Compromise",
+       "T1555 - Credentials From Password Stores"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/evo-dependency-firewall-opens-preview-after-2026-keyv-npm-wo-9933804c?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "80ccdfb9-4402-4dc9-9668-12a12b7e8111",
+     "short_id": "2b7e8111",
+     "title": "Zimperium Argues MDM Gives Compliance, Not Control, Citing iOS Exploit Chains",
+     "date": "2026-12-05",
+     "threat_score": 67.61206,
+     "article_count": 2,
+     "summary": "Traviss Green, vice president for public sector at Zimperium, argued in a 25 November post that agencies enrolling government phones in mobile device management and routing traffic through a secure web gateway gain compl…",
+     "sources": [
+      "Executivebiz",
+      "Zimperium"
+     ],
+     "entities": {
+      "malware": [
+       "Coruna",
+       "DarkSword"
+      ],
+      "campaign": [
+       "Optimizely Attack"
+      ],
+      "company": [
+       "Apple",
+       "BBC",
+       "CNN",
+       "Optimizely",
+       "Zimperium",
+       "Zoom"
+      ],
+      "platform": [
+       "IOS"
+      ],
+      "industry": [
+       "Government"
+      ],
+      "attack_type": [
+       "Malware",
+       "Supply Chain Attack"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/zimperium-argues-mdm-gives-compliance-not-control-citing-ios-2b7e8111?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "e187ed02-9d93-4fa4-a26c-57a1f9163f34",
+     "short_id": "f9163f34",
+     "title": "Chinese State Hackers Reportedly Used AI to Breach Several U.S. Agencies",
+     "date": "2026-12-05",
+     "threat_score": 66.49587,
+     "article_count": 2,
+     "summary": "Reporting attributed to The New York Times, relayed by LSBR, states that Chinese state-linked actors, potentially aided by artificial intelligence tools, infiltrated several United States government agencies. LSBR's arti…",
+     "sources": [
+      "Lsbr.Uk",
+      "Blog.Knowbe4"
+     ],
+     "entities": {
+      "company": [
+       "KnowBe4"
+      ],
+      "country": [
+       "China",
+       "United States"
+      ],
+      "industry": [
+       "Government"
+      ],
+      "attack_type": [
+       "Data Breach",
+       "Phishing",
+       "Social Engineering"
+      ],
+      "mitre_attack": [
+       "T1566 - Phishing"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/chinese-state-hackers-reportedly-used-ai-to-breach-several-u-f9163f34?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "4717bc75-8d2f-4527-b5ed-255d0bb60973",
+     "short_id": "0bb60973",
+     "title": "ARTEX AI Pentesting Framework Used in Multi-Target Latin America Intrusion Campaign",
+     "date": "2026-12-05",
+     "threat_score": 65.942855,
+     "article_count": 2,
+     "summary": "Atos Threat Research (TRC) reports an intrusion cluster built on ARTEX, an open-source, model-agnostic agentic-AI penetration-testing framework, operating from infrastructure on AS154177 (LIGHT NODE LIMITED). The activit…",
+     "sources": [
+      "Esecurityplanet",
+      "Atos.Ai"
+     ],
+     "entities": {
+      "tool": [
+       "Artex",
+       "Cairn",
+       "CyberStrikeAI",
+       "PentAGI",
+       "RedAmon"
+      ],
+      "company": [
+       "Arctic Wolf",
+       "Cloud Security Alliance"
+      ],
+      "platform": [
+       "PHP"
+      ],
+      "country": [
+       "Argentina",
+       "Brazil",
+       "Paraguay"
+      ],
+      "industry": [
+       "Government",
+       "Technology"
+      ],
+      "attack_type": [
+       "Credential Stuffing",
+       "Sql Injection"
+      ],
+      "mitre_attack": [
+       "T1134 - Access Token Manipulation",
+       "T1505.003 - Web Shell",
+       "T1557.001 - Llmnr/nbt-ns Poisoning And SMB Relay"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/artex-ai-pentesting-framework-used-in-multi-target-latin-ame-0bb60973?utm_source=mcp&utm_medium=agent"
+    }
+   ],
+   "early_warning": [],
+   "kev_added": [
+    {
+     "cve_id": "CVE-2026-139934",
+     "description": "Incorrect authorization in Azure API Management allows an unauthorized attacker to elevate privileges over a network.",
+     "cvss": {
+      "score": 9.8,
+      "severity": "CRITICAL"
+     },
+     "epss": {
+      "score": 0.015,
+      "percentile": 0.7515
+     },
+     "in_kev": true,
+     "kev_added_date": "2026-12-04",
+     "kev_due_date": "2026-12-07",
+     "ransomware_use": "Unknown",
+     "has_exploit": false,
+     "exploit_count": 0,
+     "vendors": [
+      "microsoft"
+     ],
+     "products": [
+      "azure_api_management"
+     ],
+     "published": "2026-12-04",
+     "last_modified": "2026-12-05",
+     "url": "https://threatcluster.io/entities/cve/CVE-2026-139934?utm_source=mcp&utm_medium=agent"
+    }
+   ],
+   "ransomware": {
+    "listings_in_period": 138,
+    "most_active_groups": [
+     {
+      "group": "n0n",
+      "victims": 44,
+      "url": "https://threatcluster.io/dark-web/group/n0n?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "group": "thegentlemen",
+      "victims": 44,
+      "url": "https://threatcluster.io/dark-web/group/thegentlemen?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "group": "alduin",
+      "victims": 16,
+      "url": "https://threatcluster.io/dark-web/group/alduin?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "group": "h4x0r laab",
+      "victims": 11,
+      "url": "https://threatcluster.io/dark-web/group/h4x0r%20laab?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "group": "qilin",
+      "victims": 3,
+      "url": "https://threatcluster.io/dark-web/group/qilin?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "group": "kotik",
+      "victims": 2,
+      "url": "https://threatcluster.io/dark-web/group/kotik?utm_source=mcp&utm_medium=agent"
+     }
+    ],
+    "filters": {
+     "country": "US"
+    },
+    "newest_listings": [
+     {
+      "date": "2026-12-05",
+      "group": "vexy ransomware",
+      "victim": "UNKNOWN - United States",
+      "sector": "Not Found",
+      "country": "US",
+      "website": "None",
+      "url": "https://threatcluster.io/dark-web/victim/747b54bdb033d496?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "date": "2026-12-05",
+      "group": "interlock",
+      "victim": "Cleveland Independent School District",
+      "sector": "Education",
+      "country": "US",
+      "website": "clevelandisd.org",
+      "url": "https://threatcluster.io/dark-web/victim/5d9f0eec81234f09?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "date": "2026-12-05",
+      "group": "wallstreet",
+      "victim": "iDocket",
+      "sector": "Professional Services",
+      "country": "US",
+      "website": null,
+      "url": "https://threatcluster.io/dark-web/victim/f7d93fc0b5bd0aeb?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "date": "2026-12-05",
+      "group": "qilin",
+      "victim": "Enteracloud",
+      "sector": "Technology",
+      "country": "US",
+      "website": "www.enteracloud.com",
+      "url": "https://threatcluster.io/dark-web/victim/5d8fb19a00b7960b?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "date": "2026-12-05",
+      "group": "akira",
+      "victim": "Leware Construction Company of Florida",
+      "sector": "Manufacturing",
+      "country": "US",
+      "website": null,
+      "url": "https://threatcluster.io/dark-web/victim/7af5469691b9e10a?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "date": "2026-12-05",
+      "group": "kotik",
+      "victim": "bloomapp.com",
+      "sector": "Technology",
+      "country": "US",
+      "website": "bloomapp.com",
+      "url": "https://threatcluster.io/dark-web/victim/c171cdd2e673a0d8?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "date": "2026-12-05",
+      "group": "h4x0r laab",
+      "victim": "SUPERYACHTSCREW (MarineMax / Northrop and Johnson)",
+      "sector": "Transportation",
+      "country": "US",
+      "website": "superyachtcrew.io",
+      "url": "https://threatcluster.io/dark-web/victim/00b07326ef049280?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "date": "2026-12-05",
+      "group": "pear",
+      "victim": "Torres Martinez Desert Cahuilla Indians",
+      "sector": "Other",
+      "country": "US",
+      "website": "torresmartinez.org",
+      "url": "https://threatcluster.io/dark-web/victim/962d55d5272a2091?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "date": "2026-12-05",
+      "group": "redwire",
+      "victim": "Ochsner Health",
+      "sector": "Healthcare",
+      "country": "US",
+      "website": "ochsner.org",
+      "url": "https://threatcluster.io/dark-web/victim/a839d7aaccaa720d?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "date": "2026-12-05",
+      "group": "takahashi",
+      "victim": "Graphic Packaging International",
+      "sector": "Manufacturing",
+      "country": "US",
+      "website": "graphicpkg.com",
+      "url": "https://threatcluster.io/dark-web/victim/279420651bdc26bb?utm_source=mcp&utm_medium=agent"
+     }
+    ]
+   },
+   "watch_feed": [
+    {
+     "cluster_id": "00000000-0000-4000-8000-000000000001",
+     "title": "Example Vendor patches actively exploited VPN flaw",
+     "date": "2026-12-04",
+     "threat_score": 81.5,
+     "url": "https://threatcluster.io/cluster/synthetic-test-record-1?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "00000000-0000-4000-8000-000000000002",
+     "title": "Example Supplier discloses ransomware incident",
+     "date": "2026-12-04",
+     "threat_score": 67.25,
+     "url": "https://threatcluster.io/cluster/synthetic-test-record-2?utm_source=mcp&utm_medium=agent"
+    }
+   ],
+   "note": "Leak-site listings are claims. Use get_threat on the stories that matter before summarising them."
+  }
+ }
+}

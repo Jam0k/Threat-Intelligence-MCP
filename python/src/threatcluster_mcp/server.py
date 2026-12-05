@@ -48,7 +48,7 @@ def build_server(client: ThreatClusterClient) -> Server:
         if t is None:
             return _error_result(f"unknown tool '{name}'")
         try:
-            args = validate_args(t["inputSchema"], arguments)
+            args = validate_args(t["inputSchema"], arguments, t.get("arg_aliases"))
         except ToolInputError as e:
             return _error_result(f"invalid arguments for {name}: {client.redact(scrub_key_shapes(str(e)))}")
         if name != "api_budget" and not client.has_key:

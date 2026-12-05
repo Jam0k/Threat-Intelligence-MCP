@@ -1,80 +1,98 @@
 {
-  "seq": 4,
-  "id": "search_everything",
-  "name": "search_everything",
-  "args": {
-    "query": "lockbit",
-    "limit": 3
-  },
-  "expected": {
-    "is_error": false,
-    "text": null,
-    "structured": {
-      "tool": "search_everything",
-      "as_of": "2026-09-04T16:05:37Z",
-      "cost": 5,
-      "budget": {
-        "remaining": 89,
-        "limit": 100,
-        "resets_at": "2026-09-05T00:00:00Z"
-      },
-      "query": "lockbit",
-      "matched_stage": "phrase",
-      "days": 7,
-      "total": 6,
-      "clusters": [],
-      "entities": [
-        {
-          "type": "ransomware_group",
-          "value": "Lockbit",
-          "cluster_count": 90,
-          "article_count": 141,
-          "url": "https://threatcluster.io/entities/ransomware-group/Lockbit"
-        },
-        {
-          "type": "ransomware_group",
-          "value": "Lockbit 3.0",
-          "cluster_count": 7,
-          "article_count": 5,
-          "url": "https://threatcluster.io/entities/ransomware-group/Lockbit%203.0"
-        },
-        {
-          "type": "ransomware_group",
-          "value": "LockBit3.0",
-          "cluster_count": 2,
-          "article_count": 1,
-          "url": "https://threatcluster.io/entities/ransomware-group/LockBit3.0"
-        }
-      ],
-      "darkweb": [
-        {
-          "type": "victim",
-          "name": "svfcu.org",
-          "date": "2026-08-31",
-          "group": "lockbit5",
-          "country": "US",
-          "sector": "Financial Services",
-          "url": "https://threatcluster.io/dark-web/victim/5e9204528e5ca8a6"
-        },
-        {
-          "type": "victim",
-          "name": "hoaattorneys.com",
-          "date": "2026-08-31",
-          "group": "lockbit5",
-          "country": "US",
-          "sector": "Professional Services",
-          "url": "https://threatcluster.io/dark-web/victim/20374774ed86a8db"
-        },
-        {
-          "type": "victim",
-          "name": "bartelsbv.nl",
-          "date": "2026-08-31",
-          "group": "lockbit5",
-          "country": "NL",
-          "sector": "Manufacturing",
-          "url": "https://threatcluster.io/dark-web/victim/7f83322c26e89854"
-        }
-      ]
+ "seq": 4,
+ "id": "search_everything",
+ "name": "search_everything",
+ "args": {
+  "query": "lockbit",
+  "limit": 3
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "search_everything",
+   "as_of": "2026-12-05T18:20:45Z",
+   "cost": 5,
+   "budget": {
+    "remaining": 39646,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "query": "lockbit",
+   "matched_stage": "phrase",
+   "terms_searched": [
+    "lockbit",
+    "LockBit 3.0",
+    "LockBit3"
+   ],
+   "days": 3650,
+   "total": 7,
+   "clusters": [
+    {
+     "cluster_id": "2a6f43ac-7a22-47ce-b00a-e47f9326877a",
+     "short_id": "9326877a",
+     "title": "HYFLOCK and Climax Inc ransomware leak-site postings name Tozin, Baya and Twyford victims",
+     "date": "2026-11-30",
+     "threat_score": 43.8708,
+     "article_count": 7,
+     "summary": "Between 25 November and 1 December 2026, ransomware groups HYFLOCK and Climax Inc published victim listings on their leak sites, as reported by RedPacket Security and Ransomware.live. HYFLOCK listed Tozin International Co., Ltd. (metal and engineering-plastics trader and processor in Thailand/Southeast Asia, post dated 30 November) and Baya (France…",
+     "sources": [],
+     "entities": {},
+     "url": "https://threatcluster.io/cluster/hyflock-ransomware-gang-claims-tozin-international-data-brea-9326877a?utm_source=mcp&utm_medium=agent"
     }
+   ],
+   "entities": [
+    {
+     "type": "ransomware_group",
+     "value": "Lockbit",
+     "cluster_count": 137,
+     "article_count": 219,
+     "url": "https://threatcluster.io/entities/ransomware-group/Lockbit?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "type": "ransomware_group",
+     "value": "Lockbit 3.0",
+     "cluster_count": 9,
+     "article_count": 7,
+     "url": "https://threatcluster.io/entities/ransomware-group/Lockbit%203.0?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "type": "ransomware_group",
+     "value": "LockBit5",
+     "cluster_count": 6,
+     "article_count": 12,
+     "url": "https://threatcluster.io/entities/ransomware-group/LockBit5?utm_source=mcp&utm_medium=agent"
+    }
+   ],
+   "darkweb": [
+    {
+     "type": "victim",
+     "name": "grupodapsa.com",
+     "date": "2026-11-30",
+     "group": "lockbit5",
+     "country": "ES",
+     "sector": "Manufacturing",
+     "url": "https://threatcluster.io/dark-web/victim/ed07d3d48e02639b?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "type": "victim",
+     "name": "directenergy.com",
+     "date": "2026-11-30",
+     "group": "lockbit5",
+     "country": "US",
+     "sector": "Energy & Utilities",
+     "url": "https://threatcluster.io/dark-web/victim/5cc9f7899388eb45?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "type": "group",
+     "name": "apt73",
+     "date": null,
+     "group": null,
+     "country": null,
+     "sector": null,
+     "url": "https://threatcluster.io/dark-web/group/apt73?utm_source=mcp&utm_medium=agent"
+    }
+   ]
   }
+ }
 }

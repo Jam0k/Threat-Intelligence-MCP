@@ -8,30 +8,58 @@
   "text": null,
   "structured": {
    "tool": "api_budget",
-   "as_of": "2026-09-04T16:05:32Z",
+   "as_of": "2026-12-05T18:20:38Z",
    "cost": 0,
-   "budget": null,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
    "key_configured": true,
    "key_source": "env",
-   "api_base": "http://127.0.0.1:37723/api/public/v1",
+   "api_base": "http://127.0.0.1:38057/api/public/v1",
+   "account": {
+    "plan": "starter",
+    "rate_limit": "60/minute",
+    "credits_used_today": 12,
+    "credit_pack_balance": 0,
+    "scopes": [
+     "alerts:read",
+     "darkweb:read",
+     "entities:read",
+     "feeds:read",
+     "iocs:read",
+     "mssp:read",
+     "threats:read",
+     "vulns:read"
+    ],
+    "request_costs": {
+     "default": 1,
+     "me": 0,
+     "search": 5,
+     "darkweb_keyword_hits": 3,
+     "darkweb_trends": 3,
+     "iocs_feed_export": 3
+    }
+   },
    "daily_credits": {
-    "limit": null,
-    "remaining": null,
-    "resets_at": null,
+    "limit": 100,
+    "remaining": 90,
+    "resets_at": "2026-12-06T00:00:00Z",
     "pack_balance": null
    },
    "session": {
-    "started_at": "2026-09-04T16:05:32Z",
-    "api_calls": 0,
+    "started_at": "2026-12-05T18:20:38Z",
+    "api_calls": 1,
     "credits_spent": 0,
-    "requests_last_minute": 0
+    "requests_last_minute": 1
    },
    "last_response": {
-    "at": null,
-    "status": null
+    "at": "2026-12-05T18:20:38Z",
+    "status": 200
    },
    "last_error": null,
-   "advice": "No API call has been made yet in this session; the first tool call will populate the daily figures."
+   "advice": "Most reads cost 1 credit; search_everything 5; watch_hits, ransomware_trends and recent_iocs 3. `scopes` shows which tools this key can use: my_alerts needs alerts:read, list_customers needs mssp:read, saved feeds need feeds:read."
   }
  }
 }

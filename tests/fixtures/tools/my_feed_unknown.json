@@ -1,0 +1,13 @@
+{
+ "seq": 38,
+ "id": "my_feed_unknown",
+ "name": "my_feed",
+ "args": {
+  "feed": "nope"
+ },
+ "expected": {
+  "is_error": true,
+  "text": "invalid arguments for my_feed: no saved feed matches 'nope'. Saved feeds: Example Supplier Watch, Example Vendor Stack",
+  "structured": null
+ }
+}

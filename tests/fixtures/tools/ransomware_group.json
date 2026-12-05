@@ -1,0 +1,176 @@
+{
+ "seq": 30,
+ "id": "ransomware_group",
+ "name": "ransomware_group",
+ "args": {
+  "name": "qilin",
+  "victims": 3
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "ransomware_group",
+   "as_of": "2026-12-05T18:21:01Z",
+   "cost": 1,
+   "budget": {
+    "remaining": 39623,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "found": true,
+   "group": "qilin",
+   "active": true,
+   "first_seen": "2022-10-08",
+   "last_post": "2026-12-05",
+   "victim_count": 2404,
+   "description": "Qilin is a ransomware group that publishes victim listings on its leak site, and its reporting has appeared in more than 200 stories since November 2025. The sources do not describe its intrusion methods in detail; they establish the leak-site listing as its main public output and note that listings typically lack detail on whether systems were encrypted or data was taken. Qilin has claimed more than 2,300 victims, most often in manufacturing, technology, healthcare, business services, and financial services, and most often in the United States, the United Kingdom, Canada, France, and Germany. Recent listings follow the same pattern: a bare company name posted without a description of the alleged incident, as with the Canadian furniture retailer Decor-rest and the US college Bethany Lutheran College, and reporters have flagged that such claims are unverified and may be fabricated.",
+   "tools": [
+    "Mimikatz",
+    "EDRSandBlast",
+    "PCHunter",
+    "PowerTool",
+    "Toshiba power management driver (BYOVD)",
+    "Updater for Carbon Black’s Cloud Sensor AV (upd.exe)",
+    "YDArk",
+    "Zemana Anti-Rootkit driver",
+    "Nmap",
+    "Nping",
+    "EasyUpload.io",
+    "MEGA",
+    "PowerShell",
+    "PsExec",
+    "WinRM",
+    "fsutil",
+    "Proxychains",
+    "Cobalt Strike",
+    "Evilginx",
+    "Kali Linux",
+    "NetExec",
+    "SystemBC",
+    "Tofsee",
+    "NetSupport",
+    "ScreenConnect"
+   ],
+   "leak_site": {
+    "mirrors": 4,
+    "mirrors_up": 1,
+    "last_checked": "2026-12-05"
+   },
+   "recent_sectors": [
+    {
+     "sector": "Business Services",
+     "count": 6
+    },
+    {
+     "sector": "Manufacturing",
+     "count": 2
+    },
+    {
+     "sector": "Real Estate",
+     "count": 2
+    },
+    {
+     "sector": "Technology",
+     "count": 1
+    },
+    {
+     "sector": "Professional Services",
+     "count": 1
+    },
+    {
+     "sector": "Industrial Machinery & Equipment",
+     "count": 1
+    },
+    {
+     "sector": "Finance",
+     "count": 1
+    },
+    {
+     "sector": "Healthcare Services",
+     "count": 1
+    }
+   ],
+   "recent_countries": [
+    {
+     "country": "US",
+     "count": 7
+    },
+    {
+     "country": "GB",
+     "count": 2
+    },
+    {
+     "country": "AU",
+     "count": 1
+    },
+    {
+     "country": "CO",
+     "count": 1
+    },
+    {
+     "country": "AR",
+     "count": 1
+    },
+    {
+     "country": "DE",
+     "count": 1
+    },
+    {
+     "country": "ES",
+     "count": 1
+    },
+    {
+     "country": "IN",
+     "count": 1
+    }
+   ],
+   "industries_named": [
+    "Architecture, Engineering & Design",
+    "Business Services",
+    "Construction",
+    "Education",
+    "Energy, Utilities & Waste",
+    "Finance",
+    "Freight & Logistics Services",
+    "Government",
+    "Hospitality",
+    "Law Firms & Legal Services",
+    "Manufacturing",
+    "Real Estate"
+   ],
+   "recent_victims": [
+    {
+     "date": "2026-12-05",
+     "group": "qilin",
+     "victim": "Enteracloud",
+     "sector": "Technology",
+     "country": "US",
+     "website": null,
+     "url": "https://threatcluster.io/dark-web/victim/5d8fb19a00b7960b?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "date": "2026-12-05",
+     "group": "qilin",
+     "victim": "ZYCA (Zamsky Yao Chartered Accountants)",
+     "sector": "Professional Services",
+     "country": "AU",
+     "website": null,
+     "url": "https://threatcluster.io/dark-web/victim/beeee45a04000ccd?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "date": "2026-12-05",
+     "group": "qilin",
+     "victim": "NCM Engineering",
+     "sector": "Manufacturing",
+     "country": "GB",
+     "website": null,
+     "url": "https://threatcluster.io/dark-web/victim/130db85e1952bf33?utm_source=mcp&utm_medium=agent"
+    }
+   ],
+   "url": "https://threatcluster.io/dark-web/group/qilin?utm_source=mcp&utm_medium=agent",
+   "profile_url": "https://threatcluster.io/entities/ransomware-group/qilin?utm_source=mcp&utm_medium=agent",
+   "note": "Victims are claims posted by the group, not confirmed breaches."
+  }
+ }
+}

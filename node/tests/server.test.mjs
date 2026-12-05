@@ -16,7 +16,10 @@ test("list_tools matches tools.json exactly; server info + prompt", async () => 
     assert.equal(v.name, "threatcluster"); assert.equal(v.version.split(".").length, 3);
     assert.equal(client.getInstructions(), SPEC.server.instructions);
     const { prompts } = await client.listPrompts();
-    assert.deepEqual(prompts.map((p) => p.name), ["threatcluster_analyst"]);
+    assert.deepEqual(prompts.map((p) => p.name), SPEC.prompts.map((p) => p.name));
+    assert.equal(prompts.length, 6);
+    const brief = (await client.getPrompt({ name: "daily_brief", arguments: { focus: " DE healthcare " } })).messages[0].content.text;
+    assert.ok(brief.includes("DE healthcare") && brief.includes("24h") && !/\{(focus|period|today)\}/.test(brief));
     const got = await client.getPrompt({ name: "threatcluster_analyst", arguments: { question: "what is new today?" } });
     const text = got.messages[0].content.text;
     assert.ok(text.includes("(UTC)") && text.endsWith("Question: what is new today?") && !text.includes("{today}"));

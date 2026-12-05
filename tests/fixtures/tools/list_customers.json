@@ -1,0 +1,32 @@
+{
+ "seq": 40,
+ "id": "list_customers",
+ "name": "list_customers",
+ "args": {},
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "list_customers",
+   "as_of": "2026-12-05T18:21:05Z",
+   "cost": 1,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "total": 1,
+   "customers": [
+    {
+     "customer_id": 7,
+     "name": "Example Customer Ltd",
+     "domain": "example.com",
+     "sector": "Manufacturing",
+     "country": "GB",
+     "active": true
+    }
+   ],
+   "note": "Pass customer_id to my_feed or my_alerts to work inside one customer's scope."
+  }
+ }
+}

@@ -1,0 +1,221 @@
+{
+ "seq": 23,
+ "id": "lookup_entity_alias",
+ "name": "lookup_entity",
+ "args": {
+  "query": "lockbit"
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "lookup_entity",
+   "as_of": "2026-12-05T18:20:52Z",
+   "cost": 2,
+   "budget": {
+    "remaining": 39636,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "found": true,
+   "entity": {
+    "type": "ransomware_group",
+    "value": "Lockbit",
+    "mentions": 219,
+    "cluster_count": 137,
+    "article_count": 235,
+    "first_seen": "2025-10-23",
+    "last_seen": "2026-12-03",
+    "url": "https://threatcluster.io/entities/ransomware-group/Lockbit?utm_source=mcp&utm_medium=agent"
+   },
+   "aliases": [
+    "LockBit 3.0",
+    "LockBit3",
+    "LockBit 3",
+    "LockBit Black",
+    "LockBit 2.0",
+    "lockbit3",
+    "lockbit2"
+   ],
+   "recent_clusters": [
+    {
+     "cluster_id": "27600d17-4990-4dc7-b665-c6d63ed23818",
+     "title": "Massive Data Breach at Change Healthcare Affects 190 Million Americans",
+     "date": "2026-06-18",
+     "threat_score": 78.15,
+     "url": "https://threatcluster.io/cluster/massive-data-breach-at-change-healthcare-affects-190-million-3ed23818?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "408e93b6-cc90-45ae-a164-94496e04b360",
+     "title": "Operation Endgame Disrupts Evil Corp's SocGholish Malware Network",
+     "date": "2026-06-18",
+     "threat_score": 78.0,
+     "url": "https://threatcluster.io/cluster/are-the-notorious-cyber-criminals-evil-corp-actually-russian-6e04b360?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "c023dee8-cbe9-43c1-829f-8d648381411d",
+     "title": "US Indicts Russian Nationals for $62M Cybercrime Scheme Targeting Critical Infrastructure",
+     "date": "2026-07-14",
+     "threat_score": 77.0,
+     "url": "https://threatcluster.io/cluster/us-unseals-charges-offers-10-million-reward-for-info-on-russ-8381411d?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "540b219c-bceb-4d15-8305-ce56626e2117",
+     "title": "SAP Exploits Surge: Days to Zero Report Highlights Critical Vulnerabilities",
+     "date": "2026-10-30",
+     "threat_score": 74.6,
+     "url": "https://threatcluster.io/cluster/sap-exploits-surge-days-to-zero-report-highlights-critical-v-626e2117?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "4a43e3db-cfc8-456b-9656-6de7a136d5c9",
+     "title": "Russian Drone Attack on Chernobyl's New Safe Confinement Raises Nuclear Safety Concerns",
+     "date": "2026-04-14",
+     "threat_score": 73.25,
+     "url": "https://threatcluster.io/cluster/russian-drone-attack-on-chernobyls-new-safe-confinement-rais-a136d5c9?utm_source=mcp&utm_medium=agent"
+    }
+   ],
+   "recent_articles": [
+    {
+     "date": "2026-12-03",
+     "source": "Linkedin",
+     "title": "UK To Ban Ransomware Payments Made By Public Sector and Critical Infrastructure",
+     "url": "https://www.linkedin.com/pulse/uk-ban-ransomware-payments-made-public-sector-critical-mdqoe"
+    },
+    {
+     "date": "2026-12-02",
+     "source": "Mlq.Ai",
+     "title": "Foxconn and Accenture confirm breaches after ransomware gangs post claims",
+     "url": "https://mlq.ai/news/foxconn-and-accenture-confirm-breaches-after-ransomware-gangs-post-claims/"
+    },
+    {
+     "date": "2026-12-02",
+     "source": "Therecord.Media",
+     "title": "Accenture, Foxconn confirm breaches after ransomware groups claim attacks",
+     "url": "https://therecord.media/accenture-foxconn-ransomware-cyber"
+    },
+    {
+     "date": "2026-11-30",
+     "source": "Finance.Biggo",
+     "title": "Foxconn Faces $15M Bitcoin Ransom Claim From New Extortion Group WhiteArmor",
+     "url": "https://finance.biggo.com/news/f2122163-9efd-4b1b-9216-c3fadee4d53a"
+    },
+    {
+     "date": "2026-11-30",
+     "source": "Crypto.News",
+     "title": "WhiteArmor claims Foxconn data theft, demands $15M in Bitcoin",
+     "url": "https://crypto.news/foxconn-whitearmor-bitcoin-demand/"
+    }
+   ],
+   "related": {
+    "apt_group": [
+     "Kimsuky",
+     "Yanluowang",
+     "APT28",
+     "FIN7",
+     "FamousSparrow",
+     "Lazarus Group"
+    ],
+    "ransomware_group": [
+     "Qilin",
+     "BlackCat",
+     "Akira",
+     "Ransomhub",
+     "DragonForce",
+     "Conti"
+    ],
+    "malware": [
+     "DoppelPaymer",
+     "Cobalt Strike",
+     "SystemBC",
+     "Trickbot",
+     "Grandoreiro",
+     "LummaC2"
+    ],
+    "tool": [
+     "PowerShell",
+     "PSExec",
+     "AnyDesk",
+     "WinRar",
+     "Metasploit",
+     "TeamViewer"
+    ],
+    "campaign": [
+     "Operation Cronos",
+     "Operation Endgame"
+    ],
+    "cve": [
+     "CVE-2026-1731",
+     "CVE-2021-26855",
+     "CVE-2023-27350"
+    ],
+    "company": [
+     "Foxconn",
+     "Cisco",
+     "Accenture",
+     "Colonial Pipeline",
+     "Change Healthcare",
+     "Azure"
+    ],
+    "platform": [
+     "Windows",
+     "Linux",
+     "VMware ESXi",
+     "ESXi",
+     "Active Directory",
+     "WordPress"
+    ],
+    "country": [
+     "United States",
+     "Russia",
+     "Germany",
+     "United Kingdom",
+     "Australia",
+     "France"
+    ],
+    "industry": [
+     "Manufacturing",
+     "Healthcare",
+     "Government",
+     "Financial",
+     "Education",
+     "Technology"
+    ],
+    "attack_type": [
+     "Ransomware",
+     "Data Breach",
+     "Phishing",
+     "Malware",
+     "DDoS",
+     "Supply Chain Attack"
+    ],
+    "mitre_attack": [
+     "T1486 - Data Encrypted for Impact",
+     "T1041 - Exfiltration Over C2 Channel",
+     "T1566 - Phishing",
+     "T1021 - Remote Services",
+     "T1059.001 - PowerShell",
+     "T1003 - OS Credential Dumping"
+    ]
+   },
+   "totals": {
+    "clusters": null,
+    "articles": null
+   },
+   "other_matches": [
+    {
+     "value": "Lockbit 3.0",
+     "type": "ransomware_group"
+    },
+    {
+     "value": "LockBit5",
+     "type": "ransomware_group"
+    },
+    {
+     "value": "LockBit 5.0",
+     "type": "ransomware_group"
+    }
+   ],
+   "lookback_days": null
+  }
+ }
+}

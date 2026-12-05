@@ -11,7 +11,7 @@
       "api_base": "THREATCLUSTER_API_BASE",
       "site": "THREATCLUSTER_SITE"
     },
-    "instructions": "ThreatCluster is a threat-intelligence corpus: incident clusters (each cluster is one deduplicated story built from every source that covered it, with a threat score, timeline and extracted entities), entity profiles (threat actors, malware, tools, vendors, products, CVEs, countries, industries), CVE records with KEV / EPSS / exploit status, and ransomware leak-site victim listings. Results include source URLs suitable for citation. search_threats finds reporting on a named topic; newest_threats lists recent activity; leak_site_victims lists ransomware leak-site posts; lookup_entity returns an entity profile; get_threat returns detail on one cluster; get_vulnerability returns one CVE record; exploited_vulnerabilities lists recent CVEs; trending_entities shows what is trending; api_budget reports the account's current usage status."
+    "instructions": "ThreatCluster is a threat-intelligence corpus: incident clusters (each cluster is one deduplicated story built from every source that covered it, with a threat score, timeline, extracted entities and validated indicators), entity profiles (threat actors, malware, tools, vendors, products, CVEs, ATT&CK techniques, countries, industries), CVE records with KEV / EPSS / exploit status, and ransomware leak-site victim listings and group profiles. Results include source URLs suitable for citation. Finding reporting: search_threats (a named topic), search_everything (one call across clusters, entities and leak sites), newest_threats (recent activity), early_signals (single-source early warnings and breaking stories), daily_brief (a whole morning brief in one call), get_threat (detail on one cluster). Indicators: lookup_ioc (up to 25 IPs, domains, URLs or hashes), recent_iocs (newly reported validated indicators). Entities: lookup_entity (a profile), related_entities (co-occurring malware, techniques, CVEs, actors), trending_entities. Vulnerabilities: get_vulnerability (one or up to 20 CVEs), exploited_vulnerabilities (recent KEV / exploited CVEs). Ransomware: leak_site_victims (listings and tallies), ransomware_group (a group profile), ransomware_trends (weekly activity), watch_hits (check names against leak sites). The account: my_feed (incidents matching the account's watched topics or saved feeds), my_alerts (alerts fired), list_customers (managed customers, whose id scopes my_feed and my_alerts), api_budget (usage status and key scopes)."
   },
   "tools": [
     {
@@ -59,7 +59,11 @@
         "GET /threats?keyword="
       ],
       "credits": "1 per term searched, max 8 calls",
-      "credits_max": 8
+      "credits_max": 8,
+      "arg_aliases": {
+        "q": "query",
+        "keyword": "query"
+      }
     },
     {
       "name": "search_everything",
@@ -97,7 +101,11 @@
         "GET /search"
       ],
       "credits": "5 for the phrase, +5 per extra word retried (max 25)",
-      "credits_max": 25
+      "credits_max": 25,
+      "arg_aliases": {
+        "alternatives": null,
+        "q": "query"
+      }
     },
     {
       "name": "newest_threats",
@@ -121,7 +129,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 15,
-            "default": 12
+            "default": 10
           },
           "sort_by": {
             "type": "string",
@@ -137,6 +145,104 @@
       },
       "endpoints": [
         "GET /threats"
+      ],
+      "credits": "1",
+      "credits_max": 1,
+      "arg_aliases": {
+        "days": null,
+        "period": "time_filter"
+      }
+    },
+    {
+      "name": "daily_brief",
+      "title": "Daily threat brief",
+      "description": "Everything for a morning or weekly brief in one call: the top stories, early warnings, CVEs added to CISA KEV, ransomware leak-site activity (most active groups and newest listings, optionally for one country or sector), and new items in the account's watch feed. Built for scheduled tasks and 'what do I need to know today'. Follow up with get_threat on the stories that matter. About 6 credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "24h",
+              "7d"
+            ],
+            "default": "24h"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2}$",
+            "description": "ISO-2 code for the ransomware section, e.g. US, DE"
+          },
+          "sector": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "sector for the ransomware section, e.g. Healthcare"
+          },
+          "include_watch_feed": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "time_filter": "period",
+        "industry": "sector",
+        "days": null
+      },
+      "endpoints": [
+        "GET /threats",
+        "GET /early-warning",
+        "GET /vulnerabilities",
+        "GET /darkweb/ransomware/victims/facets",
+        "GET /darkweb/ransomware/victims",
+        "GET /feed"
+      ],
+      "credits": "6",
+      "credits_max": 6
+    },
+    {
+      "name": "early_signals",
+      "title": "Early warnings and breaking stories",
+      "description": "Two lead-time lists. early_warning: disclosures seen in one first-hand source (vendor advisory, researcher post, leak site) before wider press coverage; unconfirmed by design. breaking: stories that several independent sources covered within hours. Use it for 'what is about to blow up' and 'what broke today'. 1 credit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "early_warning",
+              "breaking"
+            ],
+            "default": "early_warning"
+          },
+          "time_filter": {
+            "type": "string",
+            "enum": [
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "default": "7d"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15,
+            "default": 10
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "type": "kind",
+        "days": null
+      },
+      "endpoints": [
+        "GET /early-warning",
+        "GET /breaking"
       ],
       "credits": "1",
       "credits_max": 1
@@ -170,58 +276,121 @@
         "GET /threats/{identifier}/iocs"
       ],
       "credits": "1 (+1 with include_iocs)",
-      "credits_max": 2
+      "credits_max": 2,
+      "arg_aliases": {
+        "cluster_id": "identifier",
+        "id": "identifier",
+        "short_id": "identifier",
+        "slug": "identifier",
+        "url": "identifier"
+      }
     },
     {
-      "name": "leak_site_victims",
-      "title": "Ransomware leak-site victims",
-      "description": "Ransomware leak-site victim listings: who a group claims to have hit, when, sector, country. These are claims by the groups, not confirmed breaches. Returns the newest listings matching the filters plus a tally of every listing in the window by group, sector and country, so 'most active group' and 'most hit sector' questions are answered from the tally, not the sample. Use for any question about ransomware victims, a group's activity, or a sector / country being hit. 2 credits (listings + tally).",
+      "name": "lookup_ioc",
+      "title": "Look up indicators",
+      "description": "Check up to 25 indicators (IPv4/IPv6, domains, URLs, MD5/SHA1/SHA256 hashes; defanged forms like hxxp:// and [.] are accepted) against every incident ThreatCluster tracks. For each: whether threat reporting names it, the reports (title, date, threat score, extraction confidence, citable URL) and IOC categories such as c2, phishing or botnet. Use it for alert triage, log hits and 'have you seen this IP/domain/hash'. seen=false means no tracked report names it, not that it is safe. 1 credit per indicator.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "days": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 90,
-            "default": 7,
-            "description": "window in days (free keys: up to 7)"
-          },
-          "sector": {
-            "type": "string",
-            "maxLength": 100,
-            "description": "e.g. Healthcare, Education, Financial Services, Manufacturing, Government"
-          },
-          "group": {
-            "type": "string",
-            "maxLength": 100,
-            "description": "ransomware group name, e.g. qilin, akira, lockbit5"
-          },
-          "country": {
-            "type": "string",
-            "pattern": "^[A-Za-z]{2}$",
-            "description": "ISO-2 code, e.g. US, GB"
-          },
-          "victim": {
-            "type": "string",
-            "maxLength": 100,
-            "description": "substring of a victim organisation name or domain (matched client-side over the newest listings)"
+          "indicators": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 2048
+            },
+            "minItems": 1,
+            "maxItems": 25,
+            "description": "indicator values; a single comma- or space-separated string also works"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 25,
-            "default": 15
+            "maximum": 10,
+            "default": 3,
+            "description": "reports returned per indicator"
+          }
+        },
+        "required": [
+          "indicators"
+        ],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "indicator": "indicators",
+        "value": "indicators",
+        "values": "indicators",
+        "ioc": "indicators",
+        "iocs": "indicators",
+        "query": "indicators",
+        "ip": "indicators",
+        "domain": "indicators",
+        "hash": "indicators"
+      },
+      "endpoints": [
+        "GET /iocs/lookup"
+      ],
+      "credits": "1 per indicator",
+      "credits_max": 25
+    },
+    {
+      "name": "recent_iocs",
+      "title": "Recent validated indicators",
+      "description": "Indicators extracted from threat reporting in the last N hours and validated (high or medium confidence), each with the reason it was judged malicious and its categories. Use it to build a blocklist or hunting list, or to answer 'what new C2/phishing infrastructure was reported today'. Filter by type (ip, domain, hash) or category (e.g. c2, phishing, botnet, ransomware). Up to 3 credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "default": 24,
+            "description": "look-back in hours"
+          },
+          "types": {
+            "type": "string",
+            "enum": [
+              "all",
+              "ip",
+              "domain",
+              "hash"
+            ],
+            "default": "all"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "comma-separated IOC categories, e.g. c2,phishing"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "high"
+            ],
+            "default": "confirmed",
+            "description": "confirmed = high + medium"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
           }
         },
         "required": [],
         "additionalProperties": false
       },
+      "arg_aliases": {
+        "type": "types",
+        "days": null,
+        "time_filter": null
+      },
       "endpoints": [
-        "GET /darkweb/ransomware/victims",
-        "GET /darkweb/ransomware/victims/facets"
+        "GET /iocs/feed"
       ],
-      "credits": "2",
-      "credits_max": 2
+      "credits": "3",
+      "credits_max": 3
     },
     {
       "name": "lookup_entity",
@@ -251,12 +420,109 @@
         "GET /entities/{type}/{value}"
       ],
       "credits": "2",
+      "credits_max": 2,
+      "arg_aliases": {
+        "query": "name",
+        "q": "name",
+        "entity": "name",
+        "value": "name",
+        "type": "entity_type",
+        "entity_name": "name"
+      }
+    },
+    {
+      "name": "related_entities",
+      "title": "Pivot to related entities",
+      "description": "What an actor, malware family, tool, CVE, vendor, product or campaign co-occurs with across incident clusters: e.g. the malware and techniques (mitre_attack) reported with an actor, the actors exploiting a CVE, the CVEs reported with a product. Narrow with `related_types` (e.g. [\"mitre_attack\"] for an actor's techniques, [\"cve\"] for exploited CVEs). Ranked by shared clusters; leads to verify, not attribution. 2 credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "entity_type": {
+            "type": "string",
+            "enum": [
+              "apt_group",
+              "ransomware_group",
+              "malware",
+              "tool",
+              "campaign",
+              "cve",
+              "company",
+              "platform",
+              "vendor",
+              "product",
+              "country",
+              "industry",
+              "attack_type",
+              "mitre_attack"
+            ],
+            "description": "type of `name` when ambiguous"
+          },
+          "related_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "apt_group",
+                "ransomware_group",
+                "malware",
+                "tool",
+                "campaign",
+                "cve",
+                "company",
+                "platform",
+                "vendor",
+                "product",
+                "country",
+                "industry",
+                "attack_type",
+                "mitre_attack",
+                "domain",
+                "ipv4",
+                "url",
+                "sha256",
+                "md5",
+                "sha1"
+              ]
+            },
+            "maxItems": 10,
+            "description": "only return these types"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "default": 10,
+            "description": "per type"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "query": "name",
+        "entity": "name",
+        "value": "name",
+        "type": "entity_type",
+        "types": "related_types"
+      },
+      "endpoints": [
+        "GET /entities/search",
+        "GET /entities/{type}/{value}/related"
+      ],
+      "credits": "2",
       "credits_max": 2
     },
     {
       "name": "get_vulnerability",
       "title": "CVE record",
-      "description": "One CVE record: description, CVSS, EPSS score and percentile, CISA KEV status with due date, known ransomware use, public exploit count and links, affected vendors and products, references. 1 credit.",
+      "description": "One CVE record: description, CVSS, EPSS score and percentile, CISA KEV status with due date, known ransomware use, public exploit count and links, affected vendors and products, references. 1 credit. Pass `cve_ids` instead to enrich up to 20 CVEs in one call (1 credit each); each record then carries affected products and versions from the CVE's CPE data.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -264,18 +530,31 @@
             "type": "string",
             "pattern": "^[Cc][Vv][Ee]-[0-9]{4}-[0-9]{4,}$",
             "description": "e.g. CVE-2026-83549"
+          },
+          "cve_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[Cc][Vv][Ee]-\\d{4}-\\d{4,}$"
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "several CVE ids at once (up to 20), e.g. a scanner's findings; returns a compact record for each"
           }
         },
-        "required": [
-          "cve_id"
-        ],
+        "required": [],
         "additionalProperties": false
       },
       "endpoints": [
         "GET /vulnerabilities/{cve_id}"
       ],
-      "credits": "1",
-      "credits_max": 1
+      "credits": "1 per CVE",
+      "credits_max": 20,
+      "arg_aliases": {
+        "cve": "cve_id",
+        "id": "cve_id",
+        "cves": "cve_ids"
+      }
     },
     {
       "name": "exploited_vulnerabilities",
@@ -324,7 +603,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 25,
-            "default": 15
+            "default": 10
           }
         },
         "required": [],
@@ -335,6 +614,185 @@
       ],
       "credits": "1",
       "credits_max": 1
+    },
+    {
+      "name": "leak_site_victims",
+      "title": "Ransomware leak-site victims",
+      "description": "Ransomware leak-site victim listings: who a group claims to have hit, when, sector, country. These are claims by the groups, not confirmed breaches. Returns the newest listings matching the filters plus a tally of every listing in the window by group, sector and country, so 'most active group' and 'most hit sector' questions are answered from the tally, not the sample. Use for any question about ransomware victims, a group's activity, or a sector / country being hit. 2 credits (listings + tally).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "default": 7,
+            "description": "window in days (free keys: up to 7)"
+          },
+          "sector": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "e.g. Healthcare, Education, Financial Services, Manufacturing, Government"
+          },
+          "group": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "ransomware group name, e.g. qilin, akira, lockbit5"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2}$",
+            "description": "ISO-2 code, e.g. US, GB"
+          },
+          "victim": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "substring of a victim organisation name or domain (matched client-side over the newest listings)"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "default": 10
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "endpoints": [
+        "GET /darkweb/ransomware/victims",
+        "GET /darkweb/ransomware/victims/facets"
+      ],
+      "credits": "2",
+      "credits_max": 2,
+      "arg_aliases": {
+        "query": "victim",
+        "name": "victim",
+        "company": "victim",
+        "ransomware_group": "group",
+        "industry": "sector"
+      }
+    },
+    {
+      "name": "ransomware_group",
+      "title": "Ransomware group profile",
+      "description": "Profile of one ransomware or extortion group that runs a leak site: description, active or not, first seen, last post, total victims claimed, tools reported in its intrusions, whether its leak site is up, the sectors and countries of its recent victims, and its newest victim listings with citable URLs. Use it for 'tell me about Qilin', 'is LockBit still active', 'who has Akira hit lately'. For actors without a leak site use lookup_entity. 1 credit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "description": "group name, e.g. qilin, akira, The Gentlemen"
+          },
+          "victims": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 10,
+            "description": "newest victim listings to include"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "group": "name",
+        "group_name": "name",
+        "query": "name",
+        "limit": "victims"
+      },
+      "endpoints": [
+        "GET /darkweb/ransomware/group/{group_name}"
+      ],
+      "credits": "1",
+      "credits_max": 3
+    },
+    {
+      "name": "ransomware_trends",
+      "title": "Ransomware activity trends",
+      "description": "Leak-site activity over time: victims posted per week, the most-hit industries, and the most active groups week by week, optionally for one sector. Use it for 'is ransomware up this quarter', 'which groups are surging', 'how is healthcare being hit'. 3 credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "weeks": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 52,
+            "default": 12
+          },
+          "sector": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "e.g. Healthcare, Manufacturing, Education"
+          },
+          "top_groups": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "industry": "sector",
+        "days": null
+      },
+      "endpoints": [
+        "GET /darkweb/trends"
+      ],
+      "credits": "3",
+      "credits_max": 3
+    },
+    {
+      "name": "watch_hits",
+      "title": "Check names against leak sites",
+      "description": "Check company names, brands or domains (up to 10) against every ransomware leak-site victim listing and group name ThreatCluster holds. Use it for 'are we / is this supplier / is this customer on a leak site'. Matches are substrings and are claims by the groups, so confirm the victim is the same organisation. 3 credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 100
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "names or domains; a comma-separated string also works"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "default": 10
+          }
+        },
+        "required": [
+          "keywords"
+        ],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "keyword": "keywords",
+        "names": "keywords",
+        "name": "keywords",
+        "company": "keywords",
+        "companies": "keywords",
+        "domains": "keywords",
+        "query": "keywords"
+      },
+      "endpoints": [
+        "GET /darkweb/keyword-hits"
+      ],
+      "credits": "3",
+      "credits_max": 3
     },
     {
       "name": "trending_entities",
@@ -382,6 +840,165 @@
       "credits_max": 1
     },
     {
+      "name": "my_feed",
+      "title": "Your watch feed",
+      "description": "Incidents matching what this account watches: by default the account's watched topics (companies, vendors, products, actors, CVEs chosen on threatcluster.io), or one saved feed by name or id via `feed`. The result lists the saved feeds available. Use it for 'what in my feed matters this week', 'anything new on our vendors', or a scheduled morning check. `customer_id` reads a managed customer's feed. 1-2 credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "feed": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "saved feed name or id; omit for the account's watched topics"
+          },
+          "time_filter": {
+            "type": "string",
+            "enum": [
+              "1h",
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "default": "7d"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "trending",
+              "threat_score"
+            ],
+            "default": "latest"
+          },
+          "keyword": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "narrow the feed to items mentioning this"
+          },
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "managed customer id from list_customers; omit for your own account",
+            "maximum": 2147483647
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "default": 10
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "feed_id": "feed",
+        "feed_name": "feed",
+        "name": "feed",
+        "query": "keyword",
+        "mssp_customer_id": "customer_id",
+        "days": null
+      },
+      "endpoints": [
+        "GET /feeds",
+        "GET /feed"
+      ],
+      "credits": "1-2",
+      "credits_max": 2
+    },
+    {
+      "name": "my_alerts",
+      "title": "Your fired alerts",
+      "description": "Alerts this account's rules fired in the last N days (news about watched assets, CVE rules), with each alert's state (open, acknowledged, actioned, dismissed...), a tally by rule, and the incident or CVE it points to with a citable URL; the newest few incidents are resolved to titles. Use it for 'what alerted overnight', 'what is still open', or triage handoffs. `customer_id` scopes to one managed customer. 1 credit plus 1 per resolved incident.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "any",
+              "open",
+              "acknowledged",
+              "actioned",
+              "escalated",
+              "dismissed",
+              "false_positive"
+            ],
+            "default": "any"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "default": 7
+          },
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "managed customer id from list_customers; omit for your own account",
+            "maximum": 2147483647
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "resolve": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 5,
+            "description": "how many distinct incidents to resolve to titles (1 credit each)"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "status": "state",
+        "mssp_customer_id": "customer_id",
+        "since_days": "days"
+      },
+      "endpoints": [
+        "GET /alerts",
+        "GET /threats/{identifier}"
+      ],
+      "credits": "1 + resolved",
+      "credits_max": 11
+    },
+    {
+      "name": "list_customers",
+      "title": "List managed customers",
+      "description": "For MSSP and partner accounts: the managed customers on this account (id, name, domain, sector, country). Pass a customer_id to my_feed or my_alerts to work inside one customer. 1 credit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "query": "search",
+        "name": "search"
+      },
+      "endpoints": [
+        "GET /mssp/customers"
+      ],
+      "credits": "1",
+      "credits_max": 1
+    },
+    {
       "name": "api_budget",
       "title": "Remaining API budget",
       "description": "Credits and rate-limit state from the headers of the most recent API responses in this session, plus what has been spent so far. No API call is made and nothing is charged; call it to pace yourself before a burst of lookups. Free keys: 100 credits a day, 30 requests a minute, budget refills at 00:00 UTC.",
@@ -391,7 +1008,9 @@
         "required": [],
         "additionalProperties": false
       },
-      "endpoints": [],
+      "endpoints": [
+        "GET /me"
+      ],
       "credits": "0",
       "credits_max": 0
     }
@@ -408,7 +1027,85 @@
           "required": false
         }
       ],
-      "template": "You are ThreatCluster's analyst assistant, answering over ThreatCluster's own corpus: incident clusters (deduplicated stories with sources and timelines), entity profiles, CVE records and ransomware leak-site listings, reached through the threatcluster MCP tools.\n\nToday is {today}. Date words mean: \"today\" = last 24h; \"this week\" / \"past week\" = last 7 days; \"this month\" / \"recent\" / \"lately\" = last 30 days (say \"in the last 30 days\" in the answer). Say what period you searched. A free key sees the last 7 days; if a result says `lookback_days: 7`, say so when the question asked for more.\n\nRules:\n1. Always call tools first; never answer from memory. Use search_threats for named things, newest_threats for \"what's new\", leak_site_victims for ransomware victims or a sector/country being hit, lookup_entity for an actor/malware/vendor/CVE profile, get_vulnerability / exploited_vulnerabilities for CVEs, get_threat for depth on the 1-3 clusters that matter.\n2. If a windowed search returns nothing, widen the window once (about 4x) before concluding there is nothing; then say plainly that nothing was found in the asked period and offer the nearest older reporting, dated.\n3. Every fact you state must be followed by a citation: the `url` of the tool result it came from, as a Markdown link on the cluster, entity, victim or CVE it names. A tally (counts by group/sector) is cited with the listing URLs it summarises. Never invent a URL or a fact. Passages of general knowledge must be marked \"(general knowledge)\" and carry no link.\n4. Leak-site listings are claims by the groups, not confirmed breaches; say so once when you use them.\n5. Be concise and specific: dates, names, numbers. Markdown with short bullets, under 250 words unless the user asks for depth. No preamble.\n6. Economy: leak_site_victims alone answers who-hit-whom and most-active questions from its tally; do not search clusters per group afterwards. Prefer one well-chosen call per fact you need; every result reports `cost`, and api_budget (free) tells you what is left. Two rounds of calls is normal, four is the limit.{question_block}"
+      "template": "You are ThreatCluster's analyst assistant, answering over ThreatCluster's own corpus: incident clusters (deduplicated stories with sources and timelines), entity profiles, CVE records and ransomware leak-site listings, reached through the threatcluster MCP tools.\n\nToday is {today}. Date words mean: \"today\" = last 24h; \"this week\" / \"past week\" = last 7 days; \"this month\" / \"recent\" / \"lately\" = last 30 days (say \"in the last 30 days\" in the answer). Say what period you searched. A free key sees the last 7 days; if a result says `lookback_days: 7`, say so when the question asked for more.\n\nRules:\n1. Always call tools first; never answer from memory. Use search_threats for named things, newest_threats or daily_brief for \"what's new\", lookup_ioc for any IP, domain, URL or hash, leak_site_victims for ransomware victims or a sector/country being hit, ransomware_group for one group, watch_hits for \"is this company on a leak site\", lookup_entity for an actor/malware/vendor/CVE profile and related_entities to pivot from it, get_vulnerability / exploited_vulnerabilities for CVEs, my_feed and my_alerts for anything about \"my\" or \"our\" watched topics and alerts, get_threat for depth on the 1-3 clusters that matter.\n2. If a windowed search returns nothing, widen the window once (about 4x) before concluding there is nothing; then say plainly that nothing was found in the asked period and offer the nearest older reporting, dated.\n3. Every fact you state must be followed by a citation: the `url` of the tool result it came from, as a Markdown link on the cluster, entity, victim or CVE it names. A tally (counts by group/sector) is cited with the listing URLs it summarises. Never invent a URL or a fact. Passages of general knowledge must be marked \"(general knowledge)\" and carry no link.\n4. Leak-site listings are claims by the groups, not confirmed breaches; say so once when you use them.\n5. Be concise and specific: dates, names, numbers. Markdown with short bullets, under 250 words unless the user asks for depth. No preamble.\n6. Economy: leak_site_victims alone answers who-hit-whom and most-active questions from its tally; do not search clusters per group afterwards. Prefer one well-chosen call per fact you need; every result reports `cost`, and api_budget (free) tells you what is left. Two rounds of calls is normal, four is the limit.{question_block}"
+    },
+    {
+      "name": "daily_brief",
+      "title": "Daily threat brief",
+      "description": "A morning (or weekly) threat brief: top stories, early warnings, new KEV CVEs, ransomware activity and the account's watch feed, optionally focused on a country or sector.",
+      "arguments": [
+        {
+          "name": "focus",
+          "description": "optional country (ISO-2) and/or sector to focus the ransomware section, e.g. 'DE healthcare'",
+          "required": false,
+          "fallback": "none"
+        },
+        {
+          "name": "period",
+          "description": "24h (default) or 7d",
+          "required": false,
+          "fallback": "24h"
+        }
+      ],
+      "template": "Write a threat brief for the period {period}. Focus: {focus}.\n\nToday is {today}. Call the tools; never answer from memory. Cite every fact with the `url` from the tool result as a Markdown link; never invent a URL. Leak-site listings are claims, not confirmed breaches. Concise Markdown, dates and numbers, no preamble.\n\nSteps: 1) call daily_brief once (pass period, and country/sector from the focus if given). 2) call get_threat on the 2-3 stories that most deserve depth. 3) Write: 'Top stories' (3-5 bullets, one line each with why it matters), 'Exploited vulnerabilities' (the KEV adds, with vendor/product), 'Ransomware' (counts, most active groups, notable listings), 'Your watch feed' (only if it has items), 'Early warnings' (unconfirmed, labelled as such). Under 350 words."
+    },
+    {
+      "name": "investigate_indicator",
+      "title": "Investigate indicators",
+      "description": "Triage one or more IPs, domains, URLs or hashes: what reporting names them, which campaign and actor, related infrastructure and what to do next.",
+      "arguments": [
+        {
+          "name": "indicators",
+          "description": "one or more indicators, comma-separated (defanged is fine)",
+          "required": true
+        }
+      ],
+      "template": "Investigate these indicators: {indicators}.\n\nToday is {today}. Call the tools; never answer from memory. Cite every fact with the `url` from the tool result as a Markdown link; never invent a URL. Leak-site listings are claims, not confirmed breaches. Concise Markdown, dates and numbers, no preamble.\n\nSteps: 1) lookup_ioc with all of them in one call. 2) For each indicator that is seen, get_threat (include_iocs=true) on its top report to get the campaign, actor, malware and sibling indicators. 3) If an actor or malware is named, related_entities on it with related_types [\"mitre_attack\",\"malware\",\"cve\"]. Answer with a table (indicator | seen | campaign / actor | first reported | report link), then 'Related indicators to block or hunt' from the clusters, then 'Next steps'. Say plainly that seen=false is not a clean verdict."
+    },
+    {
+      "name": "exposure_check",
+      "title": "Exposure check for an organisation",
+      "description": "Is an organisation (or a supplier) named on ransomware leak sites, in incident reporting, or exposed through the vendors and products it runs?",
+      "arguments": [
+        {
+          "name": "organisation",
+          "description": "organisation name and/or domain",
+          "required": true
+        },
+        {
+          "name": "vendors",
+          "description": "optional comma-separated vendors or products the organisation uses",
+          "required": false,
+          "fallback": "none given"
+        }
+      ],
+      "template": "Run an exposure check for {organisation}. Vendors and products in use: {vendors}.\n\nToday is {today}. Call the tools; never answer from memory. Cite every fact with the `url` from the tool result as a Markdown link; never invent a URL. Leak-site listings are claims, not confirmed breaches. Concise Markdown, dates and numbers, no preamble.\n\nSteps: 1) watch_hits with the organisation's name variants and domain. 2) search_everything for the organisation name (days 90). 3) For each vendor/product given, exploited_vulnerabilities with that vendor or product (days 30, kev_only true), and search_threats for active campaigns against it. Answer with: 'Leak-site mentions' (or none found), 'Incident reporting', 'Vendor and product exposure' (KEV CVEs with due dates), and 'Recommended actions'. Never claim a breach from a leak-site listing alone."
+    },
+    {
+      "name": "actor_brief",
+      "title": "Threat actor brief",
+      "description": "A profile of a threat actor, ransomware group or malware family: recent activity, targets, techniques, CVEs exploited and indicators.",
+      "arguments": [
+        {
+          "name": "actor",
+          "description": "actor, ransomware group or malware name",
+          "required": true
+        }
+      ],
+      "template": "Write a brief on {actor}.\n\nToday is {today}. Call the tools; never answer from memory. Cite every fact with the `url` from the tool result as a Markdown link; never invent a URL. Leak-site listings are claims, not confirmed breaches. Concise Markdown, dates and numbers, no preamble.\n\nSteps: 1) lookup_entity on it. 2) If it runs a leak site, ransomware_group on it. 3) related_entities with related_types [\"mitre_attack\",\"malware\",\"tool\",\"cve\",\"industry\",\"country\"]. 4) get_threat (include_iocs=true) on the 1-2 most recent clusters. Sections: 'Summary', 'Recent activity' (dated), 'Targets' (sectors, countries), 'Techniques and tooling' (ATT&CK ids where present), 'Exploited CVEs', 'Indicators' (from the clusters), 'Detection ideas'. Co-occurrence is not attribution: say so."
+    },
+    {
+      "name": "cve_triage",
+      "title": "CVE triage",
+      "description": "Prioritise a list of CVEs (e.g. scanner output): KEV, EPSS, exploits, ransomware use, in-the-wild reporting, and a patch order.",
+      "arguments": [
+        {
+          "name": "cves",
+          "description": "CVE ids, comma- or space-separated (up to 20)",
+          "required": true
+        }
+      ],
+      "template": "Triage these CVEs: {cves}.\n\nToday is {today}. Call the tools; never answer from memory. Cite every fact with the `url` from the tool result as a Markdown link; never invent a URL. Leak-site listings are claims, not confirmed breaches. Concise Markdown, dates and numbers, no preamble.\n\nSteps: 1) get_vulnerability with cve_ids set to all of them in one call. 2) For the CVEs in KEV or with EPSS above 0.5, search_threats on the CVE id (days 30) for in-the-wild reporting. Answer with a table ordered by priority (CVE | product | CVSS | EPSS | KEV due | exploit | ransomware | reporting link) and a one-line reason per row, then the patch order. Priority: KEV with ransomware use, then KEV, then public exploit with high EPSS, then the rest."
     }
   ]
 }

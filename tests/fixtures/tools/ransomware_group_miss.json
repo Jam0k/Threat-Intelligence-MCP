@@ -1,0 +1,26 @@
+{
+ "seq": 31,
+ "id": "ransomware_group_miss",
+ "name": "ransomware_group",
+ "args": {
+  "name": "nosuchgroupzzz"
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "ransomware_group",
+   "as_of": "2026-12-05T18:21:01Z",
+   "cost": 0,
+   "budget": {
+    "remaining": 39623,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "found": false,
+   "name": "nosuchgroupzzz",
+   "message": "no ransomware leak-site group named 'nosuchgroupzzz' is tracked; try search_everything or lookup_entity for actors that do not run a leak site",
+   "api_message": "nothing matches /darkweb/ransomware/group/nosuchgroupzzz"
+  }
+ }
+}

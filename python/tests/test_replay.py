@@ -49,7 +49,7 @@ async def test_server_info_and_prompts(kind, tmp_home, spec):
     assert init.serverInfo.name == "threatcluster"
     assert init.serverInfo.version.count(".") == 2
     assert init.instructions == spec["server"]["instructions"]
-    assert [p.name for p in prompts.prompts] == ["threatcluster_analyst"]
+    assert [p.name for p in prompts.prompts] == [p["name"] for p in spec["prompts"]]
     text = got.messages[0].content.text
     assert "(UTC)" in text and text.endswith("Question: what is new today?") and "{today}" not in text
 

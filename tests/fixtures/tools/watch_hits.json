@@ -1,0 +1,59 @@
+{
+ "seq": 34,
+ "id": "watch_hits",
+ "name": "watch_hits",
+ "args": {
+  "keywords": "hospital, clinic",
+  "limit": 3
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "watch_hits",
+   "as_of": "2026-12-05T18:21:03Z",
+   "cost": 3,
+   "budget": {
+    "remaining": 39615,
+    "limit": 40000,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "keywords": [
+    "hospital",
+    "clinic"
+   ],
+   "total": 3,
+   "victims": [
+    {
+     "date": "2026-12-05",
+     "group": "scarlettgroup",
+     "victim": "specialty-hospital.com",
+     "sector": "Healthcare",
+     "country": null,
+     "website": null,
+     "url": "https://threatcluster.io/dark-web/victim/1a6ebb77372536da?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "date": "2026-12-05",
+     "group": "redwire",
+     "victim": "Ochsner Health",
+     "sector": "Healthcare",
+     "country": "US",
+     "website": null,
+     "url": "https://threatcluster.io/dark-web/victim/a839d7aaccaa720d?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "date": "2026-12-04",
+     "group": "thegentlemen",
+     "victim": "Queensway Carleton Hospital",
+     "sector": "Healthcare",
+     "country": "CA",
+     "website": null,
+     "url": "https://threatcluster.io/dark-web/victim/fae4b624275e6d12?utm_source=mcp&utm_medium=agent"
+    }
+   ],
+   "groups": [],
+   "note": "Substring matches on ransomware leak-site victim names and group names. A match is a claim by a group and may be a different organisation with a similar name: check the victim page."
+  }
+ }
+}
