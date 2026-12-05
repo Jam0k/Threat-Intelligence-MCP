@@ -904,7 +904,10 @@
         "GET /feed"
       ],
       "credits": "1-2",
-      "credits_max": 2
+      "credits_max": 2,
+      "annotations": {
+        "openWorldHint": false
+      }
     },
     {
       "name": "my_alerts",
@@ -965,7 +968,10 @@
         "GET /threats/{identifier}"
       ],
       "credits": "1 + resolved",
-      "credits_max": 11
+      "credits_max": 11,
+      "annotations": {
+        "openWorldHint": false
+      }
     },
     {
       "name": "list_customers",
@@ -996,7 +1002,10 @@
         "GET /mssp/customers"
       ],
       "credits": "1",
-      "credits_max": 1
+      "credits_max": 1,
+      "annotations": {
+        "openWorldHint": false
+      }
     },
     {
       "name": "manage_watches",
@@ -1045,7 +1054,8 @@
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
-        "idempotentHint": true
+        "idempotentHint": true,
+        "openWorldHint": false
       },
       "endpoints": [
         "GET /keywords",
@@ -1193,7 +1203,8 @@
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
-        "idempotentHint": false
+        "idempotentHint": false,
+        "openWorldHint": false
       },
       "endpoints": [
         "POST /alert-rules",
@@ -1305,7 +1316,8 @@
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
-        "idempotentHint": false
+        "idempotentHint": false,
+        "openWorldHint": false
       },
       "endpoints": [
         "POST /cve-alerts",
@@ -1339,7 +1351,10 @@
         "GET /cve-alerts"
       ],
       "credits": "2",
-      "credits_max": 2
+      "credits_max": 2,
+      "annotations": {
+        "openWorldHint": false
+      }
     },
     {
       "name": "delete_rule",
@@ -1375,7 +1390,8 @@
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
-        "idempotentHint": true
+        "idempotentHint": true,
+        "openWorldHint": false
       },
       "endpoints": [
         "DELETE /alert-rules/{rule_uuid}",
@@ -1432,7 +1448,8 @@
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
-        "idempotentHint": false
+        "idempotentHint": false,
+        "openWorldHint": false
       },
       "endpoints": [
         "POST /feeds"
@@ -1454,7 +1471,10 @@
         "GET /me"
       ],
       "credits": "0",
-      "credits_max": 0
+      "credits_max": 0,
+      "annotations": {
+        "openWorldHint": false
+      }
     }
   ],
   "prompts": [

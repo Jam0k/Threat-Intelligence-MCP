@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-05
+
+### Changed
+- `openWorldHint: false` on the tools that act only on the caller's own account: `my_feed`, `my_alerts`,
+  `list_customers`, `my_rules`, `api_budget` and the six account tools. This follows OpenAI's app review guidelines.
+
 ## [0.3.0] - 2026-12-05
 
 ### Added
