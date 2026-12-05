@@ -66,6 +66,15 @@ PLAN = [
     {"id": "my_feed_unknown", "name": "my_feed", "args": {"feed": "nope"}},
     {"id": "my_alerts", "name": "my_alerts", "args": {"days": 7}},
     {"id": "list_customers", "name": "list_customers", "args": {}},
+    # v0.4.0 write tools: answered ONLY from synthetic_account.json (writes are never forwarded).
+    {"id": "manage_watches", "name": "manage_watches", "args": {"add": ["Example Vendor", "Example Supplier"], "remove": ["Old Topic"]}},
+    {"id": "manage_watches_list", "name": "manage_watches", "args": {}},
+    {"id": "create_alert_rule", "name": "create_alert_rule", "args": {"name": "Example Vendor news", "companies": ["Example Vendor"]}},
+    {"id": "create_alert_rule_empty", "name": "create_alert_rule", "args": {"name": "nothing"}},
+    {"id": "create_cve_alert", "name": "create_cve_alert", "args": {"name": "Example Vendor KEV", "vendors": ["Example Vendor"], "kev_only": True, "min_severity": "HIGH", "cvss_min": 7}},
+    {"id": "my_rules", "name": "my_rules", "args": {}},
+    {"id": "delete_rule", "name": "delete_rule", "args": {"rule_id": "aaaaaaaa-0000-4000-8000-000000000001", "kind": "stories"}},
+    {"id": "create_feed", "name": "create_feed", "args": {"name": "Example Stack", "keywords": "Example Vendor, Example Supplier, Example Product"}},
     {"id": "api_budget_after", "name": "api_budget", "args": {}},
 ]
 
@@ -162,6 +171,21 @@ def _assert_shape(case_id: str, name: str, r: dict) -> None:
         assert r["total"] == 3 and r["open"] == 2 and r["alerts"][0]["target"]["title"]
     elif name == "list_customers":
         assert r["customers"][0]["customer_id"] == 7
+    elif name == "manage_watches":
+        assert r["watching"] and r["active_count"] == 2 and r["cost"] >= 1
+        if case_id == "manage_watches":
+            assert r["added"] == ["Example Vendor"] and r["already_watched"] == ["Example Supplier"] and r["removed"] == ["Old Topic"]
+    elif name == "create_alert_rule":
+        assert r["created"] and r["rule_id"] and r["preview"]["would_have_matched"] == 1 and r["preview"]["examples"][0]["url"].startswith(SITE)
+    elif name == "create_cve_alert":
+        assert r["created"] and r["filters"]["severity"] == ["HIGH", "CRITICAL"] and r["filters"]["require_kev"] is True
+        assert r["preview"]["examples"][0]["cve_id"] == "CVE-2026-0001"
+    elif name == "my_rules":
+        assert r["count"] == 2 and {x["kind"] for x in r["rules"]} == {"stories", "cves"}
+    elif name == "delete_rule":
+        assert r["deleted"] and r["kind"] == "stories"
+    elif name == "create_feed":
+        assert r["created"] and r["keywords_added"] == 3
     elif name == "trending_entities":
         assert r["cost"] == 1 and r["entities"]
         if case_id == "trending_entities_typed":
@@ -216,6 +240,12 @@ async def test_live_record_and_parity(tmp_home):
         spent = 0
         for case, res in zip(cases, results):
             cid, name = case["id"], case["name"]
+            if cid == "create_alert_rule_empty":
+                ok = res["is_error"] and "give at least one thing to match" in res["text"]
+                report["python"][cid] = {"ok": ok, "error": res["text"], "cost": 0}
+                if not ok:
+                    problems.append(f"{cid}: expected an input error, got {res['text'][:200]}")
+                continue
             if cid == "my_feed_unknown":
                 ok = res["is_error"] and "Example Supplier Watch" in res["text"]
                 report["python"][cid] = {"ok": ok, "error": res["text"], "cost": 0}

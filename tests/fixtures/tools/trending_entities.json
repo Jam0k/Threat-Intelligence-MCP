@@ -11,10 +11,10 @@
   "text": null,
   "structured": {
    "tool": "trending_entities",
-   "as_of": "2026-12-05T18:20:52Z",
+   "as_of": "2026-12-05T18:42:56Z",
    "cost": 1,
    "budget": {
-    "remaining": 39631,
+    "remaining": 39576,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },
@@ -36,20 +36,27 @@
       "url": "https://threatcluster.io/entities/apt-group/Wagner%20Group?utm_source=mcp&utm_medium=agent"
      },
      {
-      "value": "Earth Lusca",
-      "mentions": 3,
-      "change_pct": 200.0,
+      "value": "APT29",
+      "mentions": 4,
+      "change_pct": 100.0,
       "is_new": false,
-      "url": "https://threatcluster.io/entities/apt-group/Earth%20Lusca?utm_source=mcp&utm_medium=agent"
+      "url": "https://threatcluster.io/entities/apt-group/APT29?utm_source=mcp&utm_medium=agent"
      }
     ],
     "attack_type": [
      {
       "value": "Trojan",
-      "mentions": 59,
-      "change_pct": 126.9,
+      "mentions": 61,
+      "change_pct": 134.6,
       "is_new": false,
       "url": "https://threatcluster.io/entities/attack-type/Trojan?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "value": "Malware",
+      "mentions": 391,
+      "change_pct": 6.5,
+      "is_new": false,
+      "url": "https://threatcluster.io/entities/attack-type/Malware?utm_source=mcp&utm_medium=agent"
      },
      {
       "value": "DDoS",
@@ -57,13 +64,6 @@
       "change_pct": 44.9,
       "is_new": false,
       "url": "https://threatcluster.io/entities/attack-type/DDoS?utm_source=mcp&utm_medium=agent"
-     },
-     {
-      "value": "Malware",
-      "mentions": 387,
-      "change_pct": 5.4,
-      "is_new": false,
-      "url": "https://threatcluster.io/entities/attack-type/Malware?utm_source=mcp&utm_medium=agent"
      }
     ],
     "campaign": [
@@ -75,18 +75,18 @@
       "url": "https://threatcluster.io/entities/campaign/Operation%20Economic%20Outcast?utm_source=mcp&utm_medium=agent"
      },
      {
+      "value": "Operation Winter Shield",
+      "mentions": 9,
+      "change_pct": 28.6,
+      "is_new": false,
+      "url": "https://threatcluster.io/entities/campaign/Operation%20Winter%20Shield?utm_source=mcp&utm_medium=agent"
+     },
+     {
       "value": "Operation Epic Fury",
       "mentions": 8,
       "change_pct": 33.3,
       "is_new": false,
       "url": "https://threatcluster.io/entities/campaign/Operation%20Epic%20Fury?utm_source=mcp&utm_medium=agent"
-     },
-     {
-      "value": "FortiBleed",
-      "mentions": 6,
-      "change_pct": 50.0,
-      "is_new": false,
-      "url": "https://threatcluster.io/entities/campaign/FortiBleed?utm_source=mcp&utm_medium=agent"
      }
     ],
     "company": [
@@ -106,8 +106,8 @@
      },
      {
       "value": "Google",
-      "mentions": 269,
-      "change_pct": 44.6,
+      "mentions": 270,
+      "change_pct": 45.9,
       "is_new": false,
       "url": "https://threatcluster.io/entities/company/Google?utm_source=mcp&utm_medium=agent"
      }
@@ -116,21 +116,21 @@
      {
       "value": "China",
       "mentions": 621,
-      "change_pct": 36.2,
+      "change_pct": 36.8,
       "is_new": false,
       "url": "https://threatcluster.io/entities/country/China?utm_source=mcp&utm_medium=agent"
      },
      {
       "value": "Canada",
-      "mentions": 246,
-      "change_pct": 148.5,
+      "mentions": 245,
+      "change_pct": 145.0,
       "is_new": false,
       "url": "https://threatcluster.io/entities/country/Canada?utm_source=mcp&utm_medium=agent"
      },
      {
       "value": "Russia",
-      "mentions": 878,
-      "change_pct": 16.1,
+      "mentions": 875,
+      "change_pct": 15.6,
       "is_new": false,
       "url": "https://threatcluster.io/entities/country/Russia?utm_source=mcp&utm_medium=agent"
      }
@@ -184,8 +184,8 @@
     "industry": [
      {
       "value": "Government",
-      "mentions": 476,
-      "change_pct": 22.4,
+      "mentions": 475,
+      "change_pct": 22.7,
       "is_new": false,
       "url": "https://threatcluster.io/entities/industry/Government?utm_source=mcp&utm_medium=agent"
      },
@@ -197,11 +197,11 @@
       "url": "https://threatcluster.io/entities/industry/Healthcare?utm_source=mcp&utm_medium=agent"
      },
      {
-      "value": "Technology",
-      "mentions": 83,
-      "change_pct": 23.9,
+      "value": "Education",
+      "mentions": 48,
+      "change_pct": 45.5,
       "is_new": false,
-      "url": "https://threatcluster.io/entities/industry/Technology?utm_source=mcp&utm_medium=agent"
+      "url": "https://threatcluster.io/entities/industry/Education?utm_source=mcp&utm_medium=agent"
      }
     ],
     "malware": [
@@ -230,8 +230,8 @@
     "mitre_attack": [
      {
       "value": "T1071 - Application Layer Protocol",
-      "mentions": 154,
-      "change_pct": 67.4,
+      "mentions": 158,
+      "change_pct": 71.7,
       "is_new": false,
       "url": "https://threatcluster.io/entities/mitre-attack/T1071%20-%20Application%20Layer%20Protocol?utm_source=mcp&utm_medium=agent"
      },
@@ -244,8 +244,8 @@
      },
      {
       "value": "T1547 - Boot Or Logon Autostart Execution",
-      "mentions": 25,
-      "change_pct": 257.1,
+      "mentions": 29,
+      "change_pct": 314.3,
       "is_new": false,
       "url": "https://threatcluster.io/entities/mitre-attack/T1547%20-%20Boot%20Or%20Logon%20Autostart%20Execution?utm_source=mcp&utm_medium=agent"
      }
@@ -253,8 +253,8 @@
     "platform": [
      {
       "value": "Android",
-      "mentions": 173,
-      "change_pct": 94.4,
+      "mentions": 175,
+      "change_pct": 96.6,
       "is_new": false,
       "url": "https://threatcluster.io/entities/platform/Android?utm_source=mcp&utm_medium=agent"
      },
@@ -299,8 +299,8 @@
     "tool": [
      {
       "value": "Chrome",
-      "mentions": 71,
-      "change_pct": 153.6,
+      "mentions": 73,
+      "change_pct": 160.7,
       "is_new": false,
       "url": "https://threatcluster.io/entities/tool/Chrome?utm_source=mcp&utm_medium=agent"
      },
@@ -328,18 +328,18 @@
       "url": "https://threatcluster.io/entities/vulnerability/XSS?utm_source=mcp&utm_medium=agent"
      },
      {
-      "value": "EchoLeak",
-      "mentions": 4,
-      "change_pct": 300.0,
-      "is_new": false,
-      "url": "https://threatcluster.io/entities/vulnerability/EchoLeak?utm_source=mcp&utm_medium=agent"
-     },
-     {
       "value": "LookOut",
       "mentions": 4,
       "change_pct": 300.0,
       "is_new": false,
       "url": "https://threatcluster.io/entities/vulnerability/LookOut?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "value": "EchoLeak",
+      "mentions": 4,
+      "change_pct": 300.0,
+      "is_new": false,
+      "url": "https://threatcluster.io/entities/vulnerability/EchoLeak?utm_source=mcp&utm_medium=agent"
      }
     ]
    }

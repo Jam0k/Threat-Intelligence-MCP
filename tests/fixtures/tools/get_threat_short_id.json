@@ -10,10 +10,10 @@
   "text": null,
   "structured": {
    "tool": "get_threat",
-   "as_of": "2026-12-05T18:20:46Z",
+   "as_of": "2026-12-05T18:42:50Z",
    "cost": 1,
    "budget": {
-    "remaining": 39642,
+    "remaining": 39587,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },

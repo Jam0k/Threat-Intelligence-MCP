@@ -1,0 +1,27 @@
+{
+ "seq": 47,
+ "id": "delete_rule",
+ "name": "delete_rule",
+ "args": {
+  "rule_id": "aaaaaaaa-0000-4000-8000-000000000001",
+  "kind": "stories"
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "delete_rule",
+   "as_of": "2026-12-05T18:43:10Z",
+   "cost": 1,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "deleted": true,
+   "rule_id": "aaaaaaaa-0000-4000-8000-000000000001",
+   "kind": "stories",
+   "note": "Alerts it already sent stay in my_alerts."
+  }
+ }
+}

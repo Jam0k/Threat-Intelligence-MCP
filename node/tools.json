@@ -11,7 +11,7 @@
       "api_base": "THREATCLUSTER_API_BASE",
       "site": "THREATCLUSTER_SITE"
     },
-    "instructions": "ThreatCluster is a threat-intelligence corpus: incident clusters (each cluster is one deduplicated story built from every source that covered it, with a threat score, timeline, extracted entities and validated indicators), entity profiles (threat actors, malware, tools, vendors, products, CVEs, ATT&CK techniques, countries, industries), CVE records with KEV / EPSS / exploit status, and ransomware leak-site victim listings and group profiles. Results include source URLs suitable for citation. Finding reporting: search_threats (a named topic), search_everything (one call across clusters, entities and leak sites), newest_threats (recent activity), early_signals (single-source early warnings and breaking stories), daily_brief (a whole morning brief in one call), get_threat (detail on one cluster). Indicators: lookup_ioc (up to 25 IPs, domains, URLs or hashes), recent_iocs (newly reported validated indicators). Entities: lookup_entity (a profile), related_entities (co-occurring malware, techniques, CVEs, actors), trending_entities. Vulnerabilities: get_vulnerability (one or up to 20 CVEs), exploited_vulnerabilities (recent KEV / exploited CVEs). Ransomware: leak_site_victims (listings and tallies), ransomware_group (a group profile), ransomware_trends (weekly activity), watch_hits (check names against leak sites). The account: my_feed (incidents matching the account's watched topics or saved feeds), my_alerts (alerts fired), list_customers (managed customers, whose id scopes my_feed and my_alerts), api_budget (usage status and key scopes)."
+    "instructions": "ThreatCluster is a threat-intelligence corpus: incident clusters (each cluster is one deduplicated story built from every source that covered it, with a threat score, timeline, extracted entities and validated indicators), entity profiles (threat actors, malware, tools, vendors, products, CVEs, ATT&CK techniques, countries, industries), CVE records with KEV / EPSS / exploit status, and ransomware leak-site victim listings and group profiles. Results include source URLs suitable for citation. Finding reporting: search_threats (a named topic), search_everything (one call across clusters, entities and leak sites), newest_threats (recent activity), early_signals (single-source early warnings and breaking stories), daily_brief (a whole morning brief in one call), get_threat (detail on one cluster). Indicators: lookup_ioc (up to 25 IPs, domains, URLs or hashes), recent_iocs (newly reported validated indicators). Entities: lookup_entity (a profile), related_entities (co-occurring malware, techniques, CVEs, actors), trending_entities. Vulnerabilities: get_vulnerability (one or up to 20 CVEs), exploited_vulnerabilities (recent KEV / exploited CVEs). Ransomware: leak_site_victims (listings and tallies), ransomware_group (a group profile), ransomware_trends (weekly activity), watch_hits (check names against leak sites). The account: my_feed (incidents matching the account's watched topics or saved feeds), my_alerts (alerts fired), list_customers (managed customers, whose id scopes my_feed and my_alerts), api_budget (usage status and key scopes). Changing the account (each says so in its description): manage_watches (watch or unwatch topics), create_alert_rule (incidents), create_cve_alert (CVEs), my_rules, delete_rule, create_feed."
   },
   "tools": [
     {
@@ -994,6 +994,448 @@
       },
       "endpoints": [
         "GET /mssp/customers"
+      ],
+      "credits": "1",
+      "credits_max": 1
+    },
+    {
+      "name": "manage_watches",
+      "title": "Watch or unwatch topics",
+      "description": "Add or remove the topics this account watches (companies, vendors, products, actors, malware, CVEs): they drive my_feed, the daily digest and the account's feed alerts. Call with no arguments to list what is watched. Over the plan's cap an added topic is saved paused, not refused. Changes the account. 1 credit to list, plus 1 per topic added or removed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "add": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "topics to start watching, e.g. [\"Fortinet\", \"Okta\", \"Scattered Spider\"]"
+          },
+          "remove": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "topics to stop watching (exact names as listed)"
+          },
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "managed customer id from list_customers; omit for your own account"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "watch": "add",
+        "topics": "add",
+        "keywords": "add",
+        "unwatch": "remove",
+        "mssp_customer_id": "customer_id"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      },
+      "endpoints": [
+        "GET /keywords",
+        "POST /keywords",
+        "DELETE /keywords/{keyword}"
+      ],
+      "credits": "1-3",
+      "credits_max": 51
+    },
+    {
+      "name": "create_alert_rule",
+      "title": "Create an alert rule for incidents",
+      "description": "Create an alert rule that fires when a new incident mentions what you name: companies, products, actors, ransomware groups, malware, attack types, countries, industries, or free keywords. `match` any (default) fires on any one of them; all needs every one (e.g. countries [\"United Kingdom\"] + attack_types [\"Ransomware\"]). Delivered in the app, by email to the account address (unless email=false) and to the account's webhooks. Returns what the rule would have matched in the last 7 days. Changes the account; needs a plan with alert rules. 2 credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "companies or vendors"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "products or platforms"
+          },
+          "actors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "threat actors / APT groups"
+          },
+          "ransomware_groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "ransomware groups"
+          },
+          "malware": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "malware families or tools"
+          },
+          "attack_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "e.g. Ransomware, Phishing, Supply chain"
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "countries"
+          },
+          "industries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "industries / sectors"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "free words or phrases matched anywhere"
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "any",
+              "all"
+            ],
+            "default": "any"
+          },
+          "email": {
+            "type": "boolean",
+            "default": true
+          },
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "managed customer id from list_customers; omit for your own account"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "rule_name": "name",
+        "vendors": "companies",
+        "apt_groups": "actors",
+        "threat_actors": "actors",
+        "sectors": "industries",
+        "logic": "match",
+        "mssp_customer_id": "customer_id"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      },
+      "endpoints": [
+        "POST /alert-rules",
+        "POST /alert-rules/{rule_uuid}/test"
+      ],
+      "credits": "2",
+      "credits_max": 2
+    },
+    {
+      "name": "create_cve_alert",
+      "title": "Create an alert rule for CVEs",
+      "description": "Create an alert rule that fires when a new or updated CVE matches every filter you set: vendors, products, keywords, minimum severity, minimum CVSS, minimum EPSS percentile, CISA KEV only, public exploit only, known ransomware use only. E.g. vendors [\"Fortinet\"] + kev_only for 'tell me when a Fortinet CVE is added to KEV'. Delivered in the app, by email to the account address (unless email=false) and to webhooks. Returns what it would have matched in the last 30 days. Changes the account; needs a plan with alert rules. 2 credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "vendors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "vendor names as said: Microsoft, Palo Alto Networks, Fortinet"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "product names: Windows, FortiOS, PAN-OS"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 25,
+            "description": "words searched in the CVE id, description, vendors and products"
+          },
+          "min_severity": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "cvss_min": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "lowest CVSS v3 base score"
+          },
+          "epss_percentile_min": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "lowest EPSS percentile, e.g. 95 = top 5%"
+          },
+          "kev_only": {
+            "type": "boolean",
+            "default": false
+          },
+          "exploit_only": {
+            "type": "boolean",
+            "default": false
+          },
+          "ransomware_only": {
+            "type": "boolean",
+            "default": false
+          },
+          "email": {
+            "type": "boolean",
+            "default": true
+          },
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "managed customer id from list_customers; omit for your own account"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "rule_name": "name",
+        "vendor": "vendors",
+        "product": "products",
+        "severity": "min_severity",
+        "require_kev": "kev_only",
+        "require_exploit": "exploit_only",
+        "mssp_customer_id": "customer_id"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      },
+      "endpoints": [
+        "POST /cve-alerts",
+        "POST /cve-alerts/{rule_uuid}/test"
+      ],
+      "credits": "2",
+      "credits_max": 2
+    },
+    {
+      "name": "my_rules",
+      "title": "Your alert rules",
+      "description": "The alert rules on this account (incident rules and CVE rules): id, name, whether active, and an incident rule's conditions. Use the id with delete_rule. 2 credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "managed customer id from list_customers; omit for your own account"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "mssp_customer_id": "customer_id"
+      },
+      "endpoints": [
+        "GET /alert-rules",
+        "GET /cve-alerts"
+      ],
+      "credits": "2",
+      "credits_max": 2
+    },
+    {
+      "name": "delete_rule",
+      "title": "Delete an alert rule",
+      "description": "Delete one alert rule by the id my_rules or create_alert_rule returned. Alerts it already sent stay in my_alerts. Changes the account and cannot be undone. 1 credit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stories",
+              "cves"
+            ],
+            "description": "which kind of rule, if known"
+          }
+        },
+        "required": [
+          "rule_id"
+        ],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "id": "rule_id",
+        "rule_uuid": "rule_id",
+        "uuid": "rule_id"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      },
+      "endpoints": [
+        "DELETE /alert-rules/{rule_uuid}",
+        "DELETE /cve-alerts/{rule_uuid}"
+      ],
+      "credits": "1",
+      "credits_max": 2
+    },
+    {
+      "name": "create_feed",
+      "title": "Create a saved feed",
+      "description": "Create a saved feed from a list of keywords (a supplier list, a tech stack, a client's brands), read afterwards with my_feed feed=<name>. Changes the account; needs a plan with saved feeds. 1 credit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 50,
+            "description": "what the feed tracks"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "managed customer id from list_customers; omit for your own account"
+          }
+        },
+        "required": [
+          "name",
+          "keywords"
+        ],
+        "additionalProperties": false
+      },
+      "arg_aliases": {
+        "feed_name": "name",
+        "topics": "keywords",
+        "entities": "keywords",
+        "mssp_customer_id": "customer_id"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      },
+      "endpoints": [
+        "POST /feeds"
       ],
       "credits": "1",
       "credits_max": 1

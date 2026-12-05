@@ -4,7 +4,7 @@ A free threat intelligence API (100 credits a day, no card) and an MCP server ov
 
 An [MCP](https://modelcontextprotocol.io) server that gives Claude, Cursor, VS Code, Windsurf, Zed and any other MCP client live threat intelligence from [ThreatCluster](https://threatcluster.io) ([setup guide](https://threatcluster.io/integrations/mcp)): incident clusters (one deduplicated story per incident, with a threat score, timeline and extracted entities), entity profiles (actors, malware, tools, vendors, CVEs), CVE records with KEV / EPSS / exploit status, and ransomware leak-site victims.
 
-It is a thin, auditable wrapper over the public REST API. Every tool call is one or more `GET`s to `https://threatcluster.io/api/public/v1` with **your** API key; nothing else leaves your machine, and there is no telemetry.
+It is a thin, auditable wrapper over the public REST API. Every tool call is one or more requests to `https://threatcluster.io/api/public/v1` with **your** API key; nothing else leaves your machine, and there is no telemetry.
 
 ## Why this and not a feed aggregator
 
@@ -76,7 +76,7 @@ Check a configuration without starting a client: `THREATCLUSTER_API_KEY=... npx 
 
 Costs are ThreatCluster API credits (free keys: 100 a day). Every result carries `cost` (credits this call spent), `budget` (remaining today, from the response headers), `as_of`, and `url` fields on every cluster, entity, victim and CVE for citation.
 
-21 read-only tools in six groups.
+27 tools: 21 read-only, plus 6 that change your account (watches, alert rules, saved feeds); clients ask before running those.
 
 **Finding reporting**
 
@@ -128,6 +128,17 @@ Costs are ThreatCluster API credits (free keys: 100 a day). Every result carries
 | `my_alerts` | Alerts your rules fired, their state, and the incident or CVE each points to | `GET /alerts` (+ `/threats/{id}`) | 1 + resolved |
 | `list_customers` | Managed customers on an MSSP or partner account; their id scopes `my_feed` and `my_alerts` | `GET /mssp/customers` | 1 |
 | `api_budget` | Plan, credits used today, the key's scopes, and rate state | `GET /me` | 0 |
+
+**Changing your account** (each marked `readOnlyHint: false`, so MCP clients ask before running it)
+
+| Tool | What it does | API endpoint(s) | Credits |
+|---|---|---|---|
+| `manage_watches` | Watch or unwatch topics (they drive `my_feed`, the digest and feed alerts); no arguments lists them | `GET/POST/DELETE /keywords` | 1 + 1 per change |
+| `create_alert_rule` | Alert on new incidents naming companies, products, actors, ransomware groups, malware, attack types, countries, industries or keywords; previews the last 7 days | `POST /alert-rules` + `/test` | 2 |
+| `create_cve_alert` | Alert on CVEs by vendor, product, keyword, severity, CVSS, EPSS, KEV, exploit, ransomware use; previews the last 30 days | `POST /cve-alerts` + `/test` | 2 |
+| `my_rules` | The account's alert rules with their ids | `GET /alert-rules`, `GET /cve-alerts` | 2 |
+| `delete_rule` | Delete one rule by id | `DELETE /alert-rules/{id}` or `/cve-alerts/{id}` | 1 |
+| `create_feed` | A saved feed from a keyword list, read with `my_feed` | `POST /feeds` | 1 |
 
 Arguments agents commonly guess (`cluster_id` for `identifier`, `query` for `name`, a comma-separated string for a list) are accepted, and out-of-range numbers are clamped rather than refused.
 

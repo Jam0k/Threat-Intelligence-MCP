@@ -1,5 +1,5 @@
 {
- "recorded_at": "2026-12-05T18:20:38Z",
+ "recorded_at": "2026-12-05T18:42:40Z",
  "upstream": "https://threatcluster.io/api/public/v1",
  "python": {
   "api_budget_before": {
@@ -30,12 +30,12 @@
   "newest_threats": {
    "ok": true,
    "cost": 1,
-   "chars": 2378
+   "chars": 2466
   },
   "newest_threats_trending": {
    "ok": true,
    "cost": 1,
-   "chars": 2274
+   "chars": 2284
   },
   "get_threat": {
    "ok": true,
@@ -75,7 +75,7 @@
   "lookup_entity_typed": {
    "ok": true,
    "cost": 2,
-   "chars": 4214
+   "chars": 4236
   },
   "lookup_entity_miss": {
    "ok": true,
@@ -100,7 +100,7 @@
   "trending_entities": {
    "ok": true,
    "cost": 1,
-   "chars": 7601
+   "chars": 7615
   },
   "trending_entities_typed": {
    "ok": true,
@@ -140,7 +140,7 @@
   "recent_iocs": {
    "ok": true,
    "cost": 0,
-   "chars": 1405
+   "chars": 1427
   },
   "early_signals": {
    "ok": true,
@@ -180,7 +180,7 @@
   "daily_brief": {
    "ok": true,
    "cost": 5,
-   "chars": 12287
+   "chars": 12527
   },
   "my_feed": {
    "ok": true,
@@ -206,6 +206,46 @@
    "ok": true,
    "cost": 1,
    "chars": 374
+  },
+  "manage_watches": {
+   "ok": true,
+   "cost": 3,
+   "chars": 568
+  },
+  "manage_watches_list": {
+   "ok": true,
+   "cost": 1,
+   "chars": 473
+  },
+  "create_alert_rule": {
+   "ok": true,
+   "cost": 2,
+   "chars": 772
+  },
+  "create_alert_rule_empty": {
+   "ok": true,
+   "error": "invalid arguments for create_alert_rule: give at least one thing to match: companies, products, actors, ransomware_groups, malware, attack_types, countries, industries or keywords",
+   "cost": 0
+  },
+  "create_cve_alert": {
+   "ok": true,
+   "cost": 2,
+   "chars": 813
+  },
+  "my_rules": {
+   "ok": true,
+   "cost": 2,
+   "chars": 536
+  },
+  "delete_rule": {
+   "ok": true,
+   "cost": 1,
+   "chars": 267
+  },
+  "create_feed": {
+   "ok": true,
+   "cost": 1,
+   "chars": 316
   },
   "api_budget_after": {
    "ok": true,
@@ -236,11 +276,11 @@
   },
   "newest_threats": {
    "ok": true,
-   "chars": 2378
+   "chars": 2466
   },
   "newest_threats_trending": {
    "ok": true,
-   "chars": 2274
+   "chars": 2284
   },
   "get_threat": {
    "ok": true,
@@ -272,7 +312,7 @@
   },
   "lookup_entity_typed": {
    "ok": true,
-   "chars": 4210
+   "chars": 4232
   },
   "lookup_entity_miss": {
    "ok": true,
@@ -292,7 +332,7 @@
   },
   "trending_entities": {
    "ok": true,
-   "chars": 7573
+   "chars": 7587
   },
   "trending_entities_typed": {
    "ok": true,
@@ -324,7 +364,7 @@
   },
   "recent_iocs": {
    "ok": true,
-   "chars": 1405
+   "chars": 1427
   },
   "early_signals": {
    "ok": true,
@@ -356,7 +396,7 @@
   },
   "daily_brief": {
    "ok": true,
-   "chars": 12287
+   "chars": 12527
   },
   "my_feed": {
    "ok": true,
@@ -377,6 +417,38 @@
   "list_customers": {
    "ok": true,
    "chars": 374
+  },
+  "manage_watches": {
+   "ok": true,
+   "chars": 568
+  },
+  "manage_watches_list": {
+   "ok": true,
+   "chars": 473
+  },
+  "create_alert_rule": {
+   "ok": true,
+   "chars": 772
+  },
+  "create_alert_rule_empty": {
+   "ok": true,
+   "chars": 179
+  },
+  "create_cve_alert": {
+   "ok": true,
+   "chars": 813
+  },
+  "my_rules": {
+   "ok": true,
+   "chars": 536
+  },
+  "delete_rule": {
+   "ok": true,
+   "chars": 267
+  },
+  "create_feed": {
+   "ok": true,
+   "chars": 316
   },
   "api_budget_after": {
    "ok": true,

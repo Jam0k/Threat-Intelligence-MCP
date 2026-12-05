@@ -23,7 +23,13 @@ from .tools import ToolInputError, ToolRunner, load_spec, prompt_specs, render_p
 
 log = logging.getLogger("threatcluster_mcp")
 
-ANNOTATIONS = types.ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
+ANNOTATION_DEFAULTS = dict(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
+ANNOTATIONS = types.ToolAnnotations(**ANNOTATION_DEFAULTS)
+
+
+def annotations_for(t: dict) -> types.ToolAnnotations:
+    """Reads by default; a tool that changes the account overrides it in tools.json."""
+    return types.ToolAnnotations(**{**ANNOTATION_DEFAULTS, **(t.get("annotations") or {})})
 
 
 def _error_result(text: str) -> types.CallToolResult:
@@ -38,7 +44,7 @@ def build_server(client: ThreatClusterClient) -> Server:
     @server.list_tools()
     async def _list_tools() -> list[types.Tool]:
         return [types.Tool(name=t["name"], title=t.get("title"), description=t["description"], inputSchema=t["inputSchema"],
-                           annotations=ANNOTATIONS) for t in tool_specs()]
+                           annotations=annotations_for(t)) for t in tool_specs()]
 
     # validate_input=False: we validate against the same schema ourselves so
     # the error text is identical to the npm package's.

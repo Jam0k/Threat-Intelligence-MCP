@@ -12,10 +12,10 @@
   "text": null,
   "structured": {
    "tool": "newest_threats",
-   "as_of": "2026-12-05T18:20:45Z",
+   "as_of": "2026-12-05T18:42:49Z",
    "cost": 1,
    "budget": {
-    "remaining": 39644,
+    "remaining": 39589,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },
@@ -56,56 +56,47 @@
      "url": "https://threatcluster.io/cluster/react-server-components-rce-vulnerability-cve-2025-55182-dis-2151987b?utm_source=mcp&utm_medium=agent"
     },
     {
-     "cluster_id": "bff8206b-c1b2-4170-bf02-8edd6ad406e9",
-     "short_id": "6ad406e9",
-     "title": "Chinese-speaking cluster deploys EAGERBEE, ShadowRelay and PhantomNet backdoors in Russian and Belarusian networks",
-     "date": "2026-12-03",
-     "threat_score": 82.59270500000001,
+     "cluster_id": "da082aeb-608b-434b-8d0f-3dc086cac1fe",
+     "short_id": "86cac1fe",
+     "title": "Broadcom Patches 23 VMware vCenter and ESX Vulnerabilities, Including Three CVSS 9.8 Flaws",
+     "date": "2026-12-01",
+     "threat_score": 82.47494,
      "article_count": 6,
-     "summary": "Securelist researchers monitoring EAGERBEE (also tracked as Donnect, Thumtais and HDMan), a modular backdoor used by several Chinese-speaking groups including CoughingDown, Worok and Obstinate Mogwai, found telemetry from dozens of infected hosts in Russia and Belarus. They identified a previously u…",
+     "summary": "Broadcom released VMSA-2026-0011 on 25 November 2026, addressing 23 vulnerabilities across VMware ESX, vCenter, Workstation, Fusion, Tools and Avi Load Balancer, of which four are rated critical. The critical flaws include CVE-2026-123903, an authentication bypass in the VMware Directory Service in…",
      "sources": [
-      "Gbhackers",
-      "Securelist"
+      "B2B-Cyber-Security.De",
+      "Thelec"
      ],
      "entities": {
       "apt_group": [
-       "CoughingDown",
-       "HelloNet",
-       "Obstinate Mogwai",
-       "Worok"
+       "Armory Castle"
       ],
-      "malware": [
-       "Donnect",
-       "Eagerbee",
-       "HDMan",
-       "HelloBackdoor",
-       "HelloInjector",
-       "HiveMind"
+      "cve": [
+       "CVE-2026-123890",
+       "CVE-2026-123903",
+       "CVE-2026-123910",
+       "CVE-2026-123911",
+       "CVE-2026-123912",
+       "CVE-2026-124284"
       ],
-      "tool": [
-       "AutoIt",
-       "Plink",
-       "ProcDump"
-      ],
-      "campaign": [
-       "HelloNet"
+      "company": [
+       "Broadcom",
+       "VMware"
       ],
       "platform": [
-       "ViPNet"
-      ],
-      "country": [
-       "Belarus",
-       "China",
-       "Russia"
-      ],
-      "industry": [
-       "Government"
+       "Avi Load Balancer",
+       "VMware Directory Service",
+       "VMware ESX",
+       "VMware Fusion",
+       "VMware vCenter",
+       "VMware Workstation"
       ],
       "attack_type": [
-       "Backdoor"
+       "Authentication Bypass",
+       "Code Execution"
       ]
      },
-     "url": "https://threatcluster.io/cluster/chinese-speaking-cluster-deploys-eagerbee-shadowrelay-and-ph-6ad406e9?utm_source=mcp&utm_medium=agent"
+     "url": "https://threatcluster.io/cluster/broadcom-patches-23-vmware-vcenter-and-esx-flaws-four-rated--86cac1fe?utm_source=mcp&utm_medium=agent"
     }
    ]
   }

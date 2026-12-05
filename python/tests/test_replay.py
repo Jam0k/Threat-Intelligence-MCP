@@ -31,7 +31,8 @@ async def test_list_tools_matches_spec(kind, tmp_home, spec):
     env = server_env(tmp_home, api_base="http://127.0.0.1:9/api/public/v1", api_key=FAKE_KEY)
     tools = await list_tools(kind, env)
     expected = [{"name": t["name"], "title": t["title"], "description": t["description"], "inputSchema": t["inputSchema"],
-                 "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True}}
+                 "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True,
+                                 **t.get("annotations", {})}}
                 for t in spec["tools"]]
     assert tools == expected
 

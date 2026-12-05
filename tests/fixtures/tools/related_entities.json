@@ -15,10 +15,10 @@
   "text": null,
   "structured": {
    "tool": "related_entities",
-   "as_of": "2026-12-05T18:21:02Z",
+   "as_of": "2026-12-05T18:43:08Z",
    "cost": 2,
    "budget": {
-    "remaining": 39618,
+    "remaining": 39563,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },

@@ -10,7 +10,7 @@ test("list_tools matches tools.json exactly; server info + prompt", async () => 
   const env = serverEnv({ apiBase: "http://127.0.0.1:9/api/public/v1", apiKey: FAKE_KEY });
   await withClient(env, async (client) => {
     const { tools } = await client.listTools();
-    const expected = SPEC.tools.map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema, annotations: ANNOTATIONS }));
+    const expected = SPEC.tools.map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema, annotations: { ...ANNOTATIONS, ...(t.annotations || {}) } }));
     assert.deepEqual(tools, expected);
     const v = client.getServerVersion();
     assert.equal(v.name, "threatcluster"); assert.equal(v.version.split(".").length, 3);

@@ -1,7 +1,69 @@
 {
- "recorded_at": "2026-12-05T18:20:38Z",
+ "recorded_at": "2026-12-05T18:42:40Z",
  "note": "Recorded ThreatCluster API responses; account endpoints are synthetic (synthetic_account.json). Regenerate with THREATCLUSTER_LIVE=1 pytest python/tests/test_live.py. No credentials are stored here.",
  "responses": {
+  "DELETE /alert-rules/aaaaaaaa-0000-4000-8000-000000000001": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rule_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+    "deleted": true
+   }
+  },
+  "DELETE /keywords/Old%20Topic": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "keyword": "Old Topic",
+    "removed": true
+   }
+  },
+  "GET /alert-rules": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rules": [
+     {
+      "rule_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+      "uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+      "name": "Example Vendor news",
+      "is_active": true,
+      "source_feed_id": null,
+      "created_at": "2026-12-05T10:00:00+00:00",
+      "conditions": [
+       {
+        "entity_type": "company",
+        "entity_value": "Example Vendor",
+        "match_type": "exact"
+       }
+      ],
+      "logic_operator": "OR"
+     }
+    ],
+    "count": 1
+   }
+  },
   "GET /alerts?limit=200": {
    "status": 200,
    "headers": {
@@ -56,7 +118,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39624",
+    "x-ratelimit-remaining": "39569",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -1893,13 +1955,37 @@
     "sort_by": "new"
    }
   },
+  "GET /cve-alerts": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rules": [
+     {
+      "rule_uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+      "uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+      "name": "Example Vendor KEV",
+      "is_active": true,
+      "source_feed_id": null,
+      "created_at": "2026-12-05T10:01:00+00:00"
+     }
+    ],
+    "count": 1
+   }
+  },
   "GET /darkweb/keyword-hits?keywords=hospital,clinic&per_bucket_limit=3": {
    "status": 200,
    "headers": {
     "content-type": "application/json",
     "x-request-cost": "3",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39615",
+    "x-ratelimit-remaining": "39560",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -1958,7 +2044,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39623",
+    "x-ratelimit-remaining": "39568",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -2411,7 +2497,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39612",
+    "x-ratelimit-remaining": "39557",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -2419,26 +2505,18 @@
     "countries": [
      {
       "value": "GB",
-      "count": 44
+      "count": 41
      },
      {
       "value": "US",
-      "count": 23
-     },
-     {
-      "value": "FR",
-      "count": 16
+      "count": 22
      },
      {
       "value": "IT",
-      "count": 5
+      "count": 4
      },
      {
       "value": "BR",
-      "count": 3
-     },
-     {
-      "value": "DE",
       "count": 3
      },
      {
@@ -2483,6 +2561,10 @@
      },
      {
       "value": "CL",
+      "count": 1
+     },
+     {
+      "value": "DE",
       "count": 1
      },
      {
@@ -2533,11 +2615,7 @@
     "sectors": [
      {
       "value": "Not Found",
-      "count": 56
-     },
-     {
-      "value": "Technology",
-      "count": 13
+      "count": 52
      },
      {
       "value": "Manufacturing",
@@ -2545,26 +2623,26 @@
      },
      {
       "value": "Professional Services",
-      "count": 10
-     },
-     {
-      "value": "Retail & E-Commerce",
       "count": 9
      },
      {
-      "value": "Other",
-      "count": 8
+      "value": "Technology",
+      "count": 9
      },
      {
       "value": "Healthcare",
-      "count": 7
+      "count": 6
      },
      {
       "value": "Transportation",
       "count": 6
      },
      {
-      "value": "Hospitality",
+      "value": "Retail & E-Commerce",
+      "count": 5
+     },
+     {
+      "value": "Other",
       "count": 4
      },
      {
@@ -2572,42 +2650,38 @@
       "count": 3
      },
      {
-      "value": "Financial Services",
-      "count": 3
+      "value": "Energy & Utilities",
+      "count": 2
      },
      {
-      "value": "Government & Defense",
-      "count": 3
+      "value": "Financial Services",
+      "count": 2
+     },
+     {
+      "value": "Hospitality",
+      "count": 2
      },
      {
       "value": "Agriculture and Food Production",
-      "count": 2
-     },
-     {
-      "value": "Energy & Utilities",
-      "count": 2
+      "count": 1
      }
     ],
     "groups": [
-     {
-      "value": "n0n",
-      "count": 44
-     },
      {
       "value": "thegentlemen",
       "count": 44
      },
      {
-      "value": "alduin",
-      "count": 16
-     },
-     {
-      "value": "h4x0r laab",
-      "count": 11
+      "value": "n0n",
+      "count": 43
      },
      {
       "value": "qilin",
       "count": 3
+     },
+     {
+      "value": "h4x0r laab",
+      "count": 2
      },
      {
       "value": "kotik",
@@ -2623,6 +2697,10 @@
      },
      {
       "value": "akira",
+      "count": 1
+     },
+     {
+      "value": "alduin",
       "count": 1
      },
      {
@@ -2686,7 +2764,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39640",
+    "x-ratelimit-remaining": "39585",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -3205,7 +3283,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39611",
+    "x-ratelimit-remaining": "39556",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -3482,7 +3560,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39638",
+    "x-ratelimit-remaining": "39583",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -4948,7 +5026,7 @@
       "domains": [],
       "group_tags": [],
       "page_language": "en",
-      "extracted_at": "2026-12-05 18:02:50.087828+00:00",
+      "extracted_at": "2026-12-05 18:31:41.330313+00:00",
       "first_party": false,
       "delisted": false,
       "fp_has_note": false,
@@ -4978,7 +5056,7 @@
       "domains": [],
       "group_tags": [],
       "page_language": "en",
-      "extracted_at": "2026-12-05 18:02:54.286001+00:00",
+      "extracted_at": "2026-12-05 18:32:05.098867+00:00",
       "first_party": false,
       "delisted": false,
       "fp_has_note": false,
@@ -4995,7 +5073,8 @@
       "is_sea_hit": false,
       "domains": [],
       "group_tags": [],
-      "extracted_at": "2026-12-05 18:04:29.808981+00:00",
+      "page_language": "en",
+      "extracted_at": "2026-12-05 18:33:30.480690+00:00",
       "first_party": false,
       "delisted": false,
       "fp_has_note": false,
@@ -5762,7 +5841,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39639",
+    "x-ratelimit-remaining": "39584",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -5843,7 +5922,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39641",
+    "x-ratelimit-remaining": "39586",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -6014,7 +6093,7 @@
     "content-type": "application/json",
     "x-request-cost": "3",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39620",
+    "x-ratelimit-remaining": "39565",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -6184,7 +6263,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39625",
+    "x-ratelimit-remaining": "39570",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -6474,7 +6553,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39613",
+    "x-ratelimit-remaining": "39558",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -6493,7 +6572,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39634",
+    "x-ratelimit-remaining": "39579",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -6501,9 +6580,9 @@
     "entity": {
      "entity_type": "apt_group",
      "entity_value": "APT29",
-     "frequency": 80,
+     "frequency": 81,
      "first_seen": "2026-02-15T15:23:14+00:00",
-     "last_seen": "2026-12-03T12:04:00+00:00"
+     "last_seen": "2026-12-05T14:53:34+00:00"
     },
     "overview": "Apt29, also known as Cozy Bear, is a highly sophisticated advanced persistent threat (APT) group believed to be linked to Russian intelligence agencies. It is characterized by its use of stealthy attack techniques, including spear-phishing and credential theft, often targeting government, diplomatic, and geopolitical organizations. Its significance in cybersecurity stems from its capability to conduct long-term covert operations and cyber espionage campaigns against high-value targets worldwide.",
     "recent_events": "• September 22, 2026: Active use of scheduled tasks by Apt29 to execute malicious activities, indicating ongoing presence and operational tactics.\n• September 21, 2026: Deployment of malicious activities involving unspecified techniques, reflecting continued operational campaign.\n• September 15, 2026: Bitdefender reports detection activities related to Apt29, suggesting targeted or compromised systems are under research or attack.\n• September 11, 2026: Allegations linking Apt29 to Russian state interests, highlighting geopolitical motives behind recent cyber operations.",
@@ -6961,6 +7040,15 @@
     ],
     "articles": [
      {
+      "uuid": "65eb20b1-848b-2413-73af-78d5dcd52428",
+      "title": "Binance warns hackers could steal Android users' saved passwords",
+      "source": "Cryptopolitan",
+      "pub_date": "2026-12-05T14:53:34+00:00",
+      "url": "https://www.cryptopolitan.com/binance-hackers-android-saved-passwords/",
+      "author": "",
+      "og_image_url": "https://www.cryptopolitan.com/wp-content/uploads/2026/12/Bhutans-new-Gelephu-Central-Bank-grants-Binance-in-principle-approval.jpg"
+     },
+     {
       "uuid": "d5c3f98c-f5eb-d3bc-7263-57f03712f82f",
       "title": "Russian APT29-Linked Hackers Turn Hotel Wi",
       "source": "Cybersecuritynews",
@@ -7400,15 +7488,6 @@
       "url": "https://www.theregister.com/security/2026/08/21/russian-snoops-add-oauth-abuse-to-targeted-phishing-campaigns/5290706",
       "author": "",
       "og_image_url": "https://image.theregister.com/253184.jpg?imageId=253184&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683"
-     },
-     {
-      "uuid": "da05a1b1-9814-742c-8b4f-4c351a395822",
-      "title": "Critical Zimbra RCE flaw now actively exploited in attacks",
-      "source": "Bleepingcomputer",
-      "pub_date": "2026-08-20T09:46:54+00:00",
-      "url": "https://www.bleepingcomputer.com/news/security/critical-zimbra-rce-flaw-now-actively-exploited-in-attacks/",
-      "author": "Sergiu Gatlan",
-      "og_image_url": "https://www.bleepstatic.com/content/hl-images/2026/07/10/Zimbra-headpic.jpg"
      }
     ],
     "co_entities": {
@@ -7416,8 +7495,8 @@
       "Malware",
       "Phishing",
       "Data Breach",
-      "Ransomware",
       "Supply Chain Attack",
+      "Ransomware",
       "Zero-day Exploit",
       "Brute Force",
       "Trojan",
@@ -7458,59 +7537,51 @@
       "Armenia",
       "North Korea"
      ],
-     "industry": [
-      "Government",
-      "Energy",
-      "Manufacturing",
-      "Financial",
-      "Chemical",
-      "Transportation"
-     ],
      "apt_group": [
       "APT28",
       "Cozy Bear",
       "Midnight Blizzard",
+      "Kimsuky",
+      "APT41",
       "Sandworm",
       "Scattered Spider",
-      "APT41",
-      "Kimsuky",
       "FIN7",
       "Lazarus Group",
-      "OilRig",
       "APT32",
-      "APT33",
       "Dragonfly",
-      "APT39",
+      "OilRig",
+      "APT33",
       "Gamaredon",
+      "APT39",
+      "Ember Bear",
+      "Mustang Panda",
+      "Apt-c-36",
       "Turla",
       "APT37",
-      "Apt-c-36",
-      "Mustang Panda",
-      "Ember Bear",
-      "APT38",
       "APT3",
+      "APT38",
       "Leviathan",
-      "Curium",
       "Earth Lusca",
-      "Exotic LILY",
       "InvisiMole",
+      "Curium",
+      "Exotic LILY",
+      "Threat Group-3390",
       "Inception",
       "Void Manticore",
       "APT42",
       "Nobelium",
-      "Threat Group-3390",
       "Frankenstein",
       "FIN6",
       "Magic Hound",
       "Elderwood",
-      "Transparent Tribe",
       "FIN8",
       "Ke3chang",
+      "Transparent Tribe",
       "DanBot",
       "Higaisa",
       "Hexane",
-      "Andariel",
       "Hafnium",
+      "Andariel",
       "Gallium",
       "Night Dragon",
       "MuddyWater",
@@ -7536,31 +7607,38 @@
       "Hancitor",
       "Carbanak"
      ],
+     "industry": [
+      "Government",
+      "Energy",
+      "Manufacturing",
+      "Financial",
+      "Chemical",
+      "Transportation"
+     ],
      "mitre_attack": [
       "T1059.001 - PowerShell",
       "T1071 - Application Layer Protocol",
-      "T1566 - Phishing",
       "T1566.002 - Spearphishing Link",
+      "T1566 - Phishing",
       "T1566.001 - Spearphishing Attachment",
-      "T1059 - Command and Scripting Interpreter",
       "T1041 - Exfiltration Over C2 Channel",
-      "T1021 - Remote Services",
+      "T1059 - Command and Scripting Interpreter",
       "T1003 - OS Credential Dumping",
+      "T1021 - Remote Services",
       "T1078 - Valid Accounts",
-      "T1189 - Drive-by Compromise",
-      "T1203 - Exploitation for Client Execution",
-      "T1055 - Process Injection",
       "T1555.003 - Credentials From Web Browsers",
+      "T1189 - Drive-by Compromise",
+      "T1055 - Process Injection",
+      "T1203 - Exploitation for Client Execution",
       "T1195 - Supply Chain Compromise",
       "T1053 - Scheduled Task/Job",
       "T1567 - Exfiltration Over Web Service",
-      "T1110 - Brute Force",
       "T1112 - Modify Registry",
-      "T1505.003 - Web Shell",
+      "T1110 - Brute Force",
       "T1059.007 - JavaScript",
-      "T1528 - Steal Application Access Token",
       "T1056 - Input Capture",
-      "T1543.003 - Windows Service"
+      "T1505.003 - Web Shell",
+      "T1528 - Steal Application Access Token"
      ],
      "tool": [
       "PowerShell",
@@ -7585,19 +7663,19 @@
       "DarkGate",
       "DarkSword",
       "FIN13",
-      "Latrodectus",
       "Agent Tesla",
+      "Latrodectus",
       "AppleJeus",
       "Grandoreiro",
       "Confucius",
       "Darkhotel",
       "Qakbot",
+      "XLoader",
+      "LuminousMoth",
       "PlugX",
       "Snake",
-      "Vidar",
       "IcedID",
-      "LuminousMoth",
-      "XLoader",
+      "Vidar",
       "DarkTortilla",
       "DarkWatchman",
       "Empire",
@@ -7631,8 +7709,9 @@
       "Azure",
       "Democratic National Committee",
       "TV5Monde",
+      "Okta",
       "America250",
-      "Okta"
+      "Google"
      ],
      "ransomware_group": [
       "Qilin",
@@ -7654,11 +7733,11 @@
        "count": 12
       },
       {
-       "value": "Ransomware",
+       "value": "Supply Chain Attack",
        "count": 9
       },
       {
-       "value": "Supply Chain Attack",
+       "value": "Ransomware",
        "count": 9
       },
       {
@@ -7685,7 +7764,7 @@
       },
       {
        "value": "Android",
-       "count": 14
+       "count": 15
       },
       {
        "value": "IOS",
@@ -7806,32 +7885,6 @@
        "count": 3
       }
      ],
-     "industry": [
-      {
-       "value": "Government",
-       "count": 25
-      },
-      {
-       "value": "Energy",
-       "count": 5
-      },
-      {
-       "value": "Manufacturing",
-       "count": 4
-      },
-      {
-       "value": "Financial",
-       "count": 4
-      },
-      {
-       "value": "Chemical",
-       "count": 4
-      },
-      {
-       "value": "Transportation",
-       "count": 3
-      }
-     ],
      "apt_group": [
       {
        "value": "APT28",
@@ -7846,11 +7899,7 @@
        "count": 15
       },
       {
-       "value": "Sandworm",
-       "count": 12
-      },
-      {
-       "value": "Scattered Spider",
+       "value": "Kimsuky",
        "count": 12
       },
       {
@@ -7858,7 +7907,11 @@
        "count": 12
       },
       {
-       "value": "Kimsuky",
+       "value": "Sandworm",
+       "count": 12
+      },
+      {
+       "value": "Scattered Spider",
        "count": 12
       },
       {
@@ -7870,15 +7923,7 @@
        "count": 10
       },
       {
-       "value": "OilRig",
-       "count": 9
-      },
-      {
        "value": "APT32",
-       "count": 9
-      },
-      {
-       "value": "APT33",
        "count": 9
       },
       {
@@ -7886,12 +7931,32 @@
        "count": 9
       },
       {
-       "value": "APT39",
-       "count": 8
+       "value": "OilRig",
+       "count": 9
+      },
+      {
+       "value": "APT33",
+       "count": 9
       },
       {
        "value": "Gamaredon",
        "count": 8
+      },
+      {
+       "value": "APT39",
+       "count": 8
+      },
+      {
+       "value": "Ember Bear",
+       "count": 7
+      },
+      {
+       "value": "Mustang Panda",
+       "count": 7
+      },
+      {
+       "value": "Apt-c-36",
+       "count": 7
       },
       {
        "value": "Turla",
@@ -7902,15 +7967,7 @@
        "count": 7
       },
       {
-       "value": "Apt-c-36",
-       "count": 7
-      },
-      {
-       "value": "Mustang Panda",
-       "count": 7
-      },
-      {
-       "value": "Ember Bear",
+       "value": "APT3",
        "count": 7
       },
       {
@@ -7918,19 +7975,19 @@
        "count": 7
       },
       {
-       "value": "APT3",
-       "count": 7
-      },
-      {
        "value": "Leviathan",
        "count": 7
       },
       {
-       "value": "Curium",
+       "value": "Earth Lusca",
        "count": 6
       },
       {
-       "value": "Earth Lusca",
+       "value": "InvisiMole",
+       "count": 6
+      },
+      {
+       "value": "Curium",
        "count": 6
       },
       {
@@ -7938,8 +7995,8 @@
        "count": 6
       },
       {
-       "value": "InvisiMole",
-       "count": 6
+       "value": "Threat Group-3390",
+       "count": 5
       },
       {
        "value": "Inception",
@@ -7955,10 +8012,6 @@
       },
       {
        "value": "Nobelium",
-       "count": 5
-      },
-      {
-       "value": "Threat Group-3390",
        "count": 5
       },
       {
@@ -7978,15 +8031,15 @@
        "count": 4
       },
       {
-       "value": "Transparent Tribe",
-       "count": 4
-      },
-      {
        "value": "FIN8",
        "count": 4
       },
       {
        "value": "Ke3chang",
+       "count": 4
+      },
+      {
+       "value": "Transparent Tribe",
        "count": 4
       },
       {
@@ -8002,11 +8055,11 @@
        "count": 4
       },
       {
-       "value": "Andariel",
+       "value": "Hafnium",
        "count": 4
       },
       {
-       "value": "Hafnium",
+       "value": "Andariel",
        "count": 4
       },
       {
@@ -8106,6 +8159,32 @@
        "count": 3
       }
      ],
+     "industry": [
+      {
+       "value": "Government",
+       "count": 25
+      },
+      {
+       "value": "Energy",
+       "count": 5
+      },
+      {
+       "value": "Manufacturing",
+       "count": 4
+      },
+      {
+       "value": "Financial",
+       "count": 4
+      },
+      {
+       "value": "Chemical",
+       "count": 4
+      },
+      {
+       "value": "Transportation",
+       "count": 3
+      }
+     ],
      "mitre_attack": [
       {
        "value": "T1059.001 - PowerShell",
@@ -8116,11 +8195,11 @@
        "count": 19
       },
       {
-       "value": "T1566 - Phishing",
+       "value": "T1566.002 - Spearphishing Link",
        "count": 15
       },
       {
-       "value": "T1566.002 - Spearphishing Link",
+       "value": "T1566 - Phishing",
        "count": 15
       },
       {
@@ -8128,19 +8207,19 @@
        "count": 12
       },
       {
-       "value": "T1059 - Command and Scripting Interpreter",
-       "count": 9
-      },
-      {
        "value": "T1041 - Exfiltration Over C2 Channel",
        "count": 9
       },
       {
-       "value": "T1021 - Remote Services",
-       "count": 8
+       "value": "T1059 - Command and Scripting Interpreter",
+       "count": 9
       },
       {
        "value": "T1003 - OS Credential Dumping",
+       "count": 8
+      },
+      {
+       "value": "T1021 - Remote Services",
        "count": 8
       },
       {
@@ -8148,19 +8227,19 @@
        "count": 8
       },
       {
-       "value": "T1189 - Drive-by Compromise",
+       "value": "T1555.003 - Credentials From Web Browsers",
        "count": 6
       },
       {
-       "value": "T1203 - Exploitation for Client Execution",
-       "count": 5
+       "value": "T1189 - Drive-by Compromise",
+       "count": 6
       },
       {
        "value": "T1055 - Process Injection",
        "count": 5
       },
       {
-       "value": "T1555.003 - Credentials From Web Browsers",
+       "value": "T1203 - Exploitation for Client Execution",
        "count": 5
       },
       {
@@ -8176,15 +8255,11 @@
        "count": 4
       },
       {
-       "value": "T1110 - Brute Force",
-       "count": 3
-      },
-      {
        "value": "T1112 - Modify Registry",
        "count": 3
       },
       {
-       "value": "T1505.003 - Web Shell",
+       "value": "T1110 - Brute Force",
        "count": 3
       },
       {
@@ -8192,15 +8267,15 @@
        "count": 3
       },
       {
-       "value": "T1528 - Steal Application Access Token",
-       "count": 3
-      },
-      {
        "value": "T1056 - Input Capture",
        "count": 3
       },
       {
-       "value": "T1543.003 - Windows Service",
+       "value": "T1505.003 - Web Shell",
+       "count": 3
+      },
+      {
+       "value": "T1528 - Steal Application Access Token",
        "count": 3
       }
      ],
@@ -8211,7 +8286,7 @@
       },
       {
        "value": "Chrome",
-       "count": 8
+       "count": 9
       },
       {
        "value": "Microsoft Teams",
@@ -8282,11 +8357,11 @@
        "count": 5
       },
       {
-       "value": "Latrodectus",
+       "value": "Agent Tesla",
        "count": 5
       },
       {
-       "value": "Agent Tesla",
+       "value": "Latrodectus",
        "count": 5
       },
       {
@@ -8310,6 +8385,14 @@
        "count": 4
       },
       {
+       "value": "XLoader",
+       "count": 3
+      },
+      {
+       "value": "LuminousMoth",
+       "count": 3
+      },
+      {
        "value": "PlugX",
        "count": 3
       },
@@ -8318,19 +8401,11 @@
        "count": 3
       },
       {
-       "value": "Vidar",
-       "count": 3
-      },
-      {
        "value": "IcedID",
        "count": 3
       },
       {
-       "value": "LuminousMoth",
-       "count": 3
-      },
-      {
-       "value": "XLoader",
+       "value": "Vidar",
        "count": 3
       },
       {
@@ -8423,7 +8498,7 @@
       },
       {
        "value": "CWE-200 - Exposure of Sensitive Information",
-       "count": 4
+       "count": 5
       },
       {
        "value": "CWE-22 - Path Traversal",
@@ -8448,11 +8523,15 @@
        "count": 3
       },
       {
+       "value": "Okta",
+       "count": 3
+      },
+      {
        "value": "America250",
        "count": 3
       },
       {
-       "value": "Okta",
+       "value": "Google",
        "count": 3
       }
      ],
@@ -8481,7 +8560,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39618",
+    "x-ratelimit-remaining": "39563",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -8799,7 +8878,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39636",
+    "x-ratelimit-remaining": "39581",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -11251,7 +11330,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39635",
+    "x-ratelimit-remaining": "39580",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -11260,8 +11339,8 @@
      {
       "entity_type": "apt_group",
       "entity_value": "APT29",
-      "article_count": 81,
-      "cluster_count": 50
+      "article_count": 82,
+      "cluster_count": 51
      }
     ],
     "count": 1,
@@ -11278,7 +11357,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39619",
+    "x-ratelimit-remaining": "39564",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -11304,7 +11383,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39633",
+    "x-ratelimit-remaining": "39578",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -11323,7 +11402,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39637",
+    "x-ratelimit-remaining": "39582",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -11373,7 +11452,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39631",
+    "x-ratelimit-remaining": "39576",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -11393,29 +11472,29 @@
        "is_new": false
       },
       {
-       "value": "Earth Lusca",
-       "frequency": 3,
-       "change": 200.0,
+       "value": "APT29",
+       "frequency": 4,
+       "change": 100.0,
        "is_new": false
       }
      ],
      "attack_type": [
       {
        "value": "Trojan",
-       "frequency": 59,
-       "change": 126.9,
+       "frequency": 61,
+       "change": 134.6,
+       "is_new": false
+      },
+      {
+       "value": "Malware",
+       "frequency": 391,
+       "change": 6.5,
        "is_new": false
       },
       {
        "value": "DDoS",
        "frequency": 71,
        "change": 44.9,
-       "is_new": false
-      },
-      {
-       "value": "Malware",
-       "frequency": 387,
-       "change": 5.4,
        "is_new": false
       }
      ],
@@ -11444,15 +11523,15 @@
        "is_new": false
       },
       {
-       "value": "Operation Epic Fury",
-       "frequency": 8,
-       "change": 33.3,
+       "value": "Operation Winter Shield",
+       "frequency": 9,
+       "change": 28.6,
        "is_new": false
       },
       {
-       "value": "FortiBleed",
-       "frequency": 6,
-       "change": 50.0,
+       "value": "Operation Epic Fury",
+       "frequency": 8,
+       "change": 33.3,
        "is_new": false
       }
      ],
@@ -11471,8 +11550,8 @@
       },
       {
        "value": "Google",
-       "frequency": 269,
-       "change": 44.6,
+       "frequency": 270,
+       "change": 45.9,
        "is_new": false
       }
      ],
@@ -11480,19 +11559,19 @@
       {
        "value": "China",
        "frequency": 621,
-       "change": 36.2,
+       "change": 36.8,
        "is_new": false
       },
       {
        "value": "Canada",
-       "frequency": 246,
-       "change": 148.5,
+       "frequency": 245,
+       "change": 145.0,
        "is_new": false
       },
       {
        "value": "Russia",
-       "frequency": 878,
-       "change": 16.1,
+       "frequency": 875,
+       "change": 15.6,
        "is_new": false
       }
      ],
@@ -11563,12 +11642,12 @@
        "is_new": true
       },
       {
-       "value": "0xBCA02B395747D62626a65016F2e64A20bd254A39",
+       "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
        "frequency": 1,
        "is_new": true
       },
       {
-       "value": "0xCd7eC020121Ead6f99855cbB972dF502dB5bC63a",
+       "value": "0x3A21F4E6Bbe527D347ca7c157F4233c935779847",
        "frequency": 1,
        "is_new": true
       }
@@ -11576,8 +11655,8 @@
      "industry": [
       {
        "value": "Government",
-       "frequency": 476,
-       "change": 22.4,
+       "frequency": 475,
+       "change": 22.7,
        "is_new": false
       },
       {
@@ -11587,9 +11666,9 @@
        "is_new": false
       },
       {
-       "value": "Technology",
-       "frequency": 83,
-       "change": 23.9,
+       "value": "Education",
+       "frequency": 48,
+       "change": 45.5,
        "is_new": false
       }
      ],
@@ -11655,12 +11734,12 @@
        "is_new": true
       },
       {
-       "value": "C12F657EFA3FA47E43E2B313A4E28D27",
+       "value": "317d4e96c02745d9a69ecde3a1772bd2",
        "frequency": 2,
        "is_new": true
       },
       {
-       "value": "469C282C8BCD6288D929EB0F053FADED",
+       "value": "C12F657EFA3FA47E43E2B313A4E28D27",
        "frequency": 2,
        "is_new": true
       }
@@ -11668,8 +11747,8 @@
      "mitre_attack": [
       {
        "value": "T1071 - Application Layer Protocol",
-       "frequency": 154,
-       "change": 67.4,
+       "frequency": 158,
+       "change": 71.7,
        "is_new": false
       },
       {
@@ -11680,16 +11759,16 @@
       },
       {
        "value": "T1547 - Boot Or Logon Autostart Execution",
-       "frequency": 25,
-       "change": 257.1,
+       "frequency": 29,
+       "change": 314.3,
        "is_new": false
       }
      ],
      "platform": [
       {
        "value": "Android",
-       "frequency": 173,
-       "change": 94.4,
+       "frequency": 175,
+       "change": 96.6,
        "is_new": false
       },
       {
@@ -11727,17 +11806,17 @@
      ],
      "sha1": [
       {
-       "value": "2139895d79fff1a2ad175fa9bd924a7bedc186e5",
-       "frequency": 2,
-       "is_new": true
-      },
-      {
        "value": "0825cb7d1e4ba408f1899b91961832f93cd51ad9",
        "frequency": 2,
        "is_new": true
       },
       {
-       "value": "4a05a706e11d18d6f53c895f06bcf5bf05359bd8",
+       "value": "2139895d79fff1a2ad175fa9bd924a7bedc186e5",
+       "frequency": 2,
+       "is_new": true
+      },
+      {
+       "value": "988ea2c1798de7779f656df2281dd36d6039a17a",
        "frequency": 1,
        "is_new": true
       }
@@ -11750,12 +11829,12 @@
        "is_new": false
       },
       {
-       "value": "1a10ae63ec23165a7b7cf81247a0263c63fe2dd169d028b5c0e403de84b0e024",
+       "value": "14d3ae0736e28aed5e14316677f38fadbf35f69cdfa13dc44743d0cad59c481f",
        "frequency": 2,
        "is_new": true
       },
       {
-       "value": "6ccc01957469c36c64f0cf4d2b4667399fb6d85be95ed9ae04c694fcb1a4bae5",
+       "value": "a7da9863573f91c816a716417495fee418a9c3c701efd84a95191d98aa4072d5",
        "frequency": 2,
        "is_new": true
       }
@@ -11763,8 +11842,8 @@
      "tool": [
       {
        "value": "Chrome",
-       "frequency": 71,
-       "change": 153.6,
+       "frequency": 73,
+       "change": 160.7,
        "is_new": false
       },
       {
@@ -11788,13 +11867,13 @@
        "is_new": false
       },
       {
-       "value": "EchoLeak",
+       "value": "LookOut",
        "frequency": 4,
        "change": 300.0,
        "is_new": false
       },
       {
-       "value": "LookOut",
+       "value": "EchoLeak",
        "frequency": 4,
        "change": 300.0,
        "is_new": false
@@ -12087,7 +12166,9 @@
       "value": "bitlicustom.com",
       "confidence": "high",
       "reason": "Newly registered lookalike redirect domain created right after the researcher's inquiry, routing Urban Legend campaign links with identical format to mycreator.studio",
-      "categories": [],
+      "categories": [
+       "traffic_distribution"
+      ],
       "basis": null,
       "first_seen": "2026-12-05T14:36:26.791510+00:00",
       "last_seen": "2026-12-05T14:36:26.791510+00:00"
@@ -12212,7 +12293,7 @@
       ],
       "basis": null,
       "first_seen": "2026-12-04T22:32:18.979364+00:00",
-      "last_seen": "2026-12-05T10:01:04.377781+00:00"
+      "last_seen": "2026-12-05T18:30:58.673673+00:00"
      },
      {
       "type": "domain",
@@ -12533,13 +12614,13 @@
       "type": "domain",
       "value": "privatel11ayer.com",
       "confidence": "high",
-      "reason": "Command-and-control server the trojanized Twake Desktop malware connects to for commands",
+      "reason": "Control server the backdoor contacts every three minutes to fetch further malware",
       "categories": [
        "c2"
       ],
       "basis": null,
       "first_seen": "2026-12-04T22:32:18.979364+00:00",
-      "last_seen": "2026-12-04T22:32:18.979364+00:00"
+      "last_seen": "2026-12-05T18:30:58.673673+00:00"
      },
      {
       "type": "domain",
@@ -13548,7 +13629,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39628",
+    "x-ratelimit-remaining": "39573",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -13566,7 +13647,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39629",
+    "x-ratelimit-remaining": "39574",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -13591,6 +13672,34 @@
       "confidence": "high"
      }
     ]
+   }
+  },
+  "GET /keywords": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "keywords": [
+     {
+      "keyword": "Example Supplier",
+      "entity_type": "company",
+      "is_active": true
+     },
+     {
+      "keyword": "Old Topic",
+      "entity_type": null,
+      "is_active": true
+     }
+    ],
+    "count": 2,
+    "active": 2,
+    "mssp_customer_id": null
    }
   },
   "GET /me": {
@@ -13667,7 +13776,7 @@
     "content-type": "application/json",
     "x-request-cost": "5",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39646",
+    "x-ratelimit-remaining": "39591",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -13812,7 +13921,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39642",
+    "x-ratelimit-remaining": "39587",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -13828,7 +13937,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39642",
+    "x-ratelimit-remaining": "39587",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -14074,7 +14183,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39643",
+    "x-ratelimit-remaining": "39588",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -14308,7 +14417,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39654",
+    "x-ratelimit-remaining": "39599",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -14327,7 +14436,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39654",
+    "x-ratelimit-remaining": "39599",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -14346,7 +14455,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39654",
+    "x-ratelimit-remaining": "39599",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -14849,7 +14958,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39654",
+    "x-ratelimit-remaining": "39599",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -14868,7 +14977,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39653",
+    "x-ratelimit-remaining": "39598",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -14995,7 +15104,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39654",
+    "x-ratelimit-remaining": "39599",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -15014,7 +15123,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39651",
+    "x-ratelimit-remaining": "39596",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -17169,7 +17278,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39652",
+    "x-ratelimit-remaining": "39597",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -19355,7 +19464,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39650",
+    "x-ratelimit-remaining": "39595",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -19374,7 +19483,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39650",
+    "x-ratelimit-remaining": "39595",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -19393,7 +19502,7 @@
     "content-type": "application/json",
     "x-request-cost": "0",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39650",
+    "x-ratelimit-remaining": "39595",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -19412,7 +19521,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39644",
+    "x-ratelimit-remaining": "39589",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -19541,923 +19650,247 @@
       "entity_metadata": {}
      },
      {
-      "cluster_id": "bff8206b-c1b2-4170-bf02-8edd6ad406e9",
-      "title": "Hackers Plant Multiple Backdoors in Government Networks to Steal Files and Credentials",
-      "ai_title": "Chinese-speaking cluster deploys EAGERBEE, ShadowRelay and PhantomNet backdoors in Russian and Belarusian networks",
-      "ai_summary": "Securelist researchers monitoring EAGERBEE (also tracked as Donnect, Thumtais and HDMan), a modular backdoor used by several Chinese-speaking groups including CoughingDown, Worok and Obstinate Mogwai, found telemetry from dozens of infected hosts in Russia and Belarus. They identified a previously undocumented EAGERBEE plugin, HiveMind, which supports 49 main commands (52 including auxiliary ones) and, according to the reporting, has been in use since at least July 2024. The earliest sample of the plugin is reported to date to April 2022. In about a third of cases, operators also deployed the ShadowRelay modular implant, whose newly identified shell and file plugins provide command execution and file transfer. Researchers linked ShadowRelay to the HelloNet APT campaign, in which attackers abused the ViPNet update system to drop HelloInjector and HelloBackdoor and load a new PhantomNet build in memory. The 2026 PhantomNet build persists via WasmLoader and uses AES-256-CBC traffic over WebSocket. Post-exploitation activity reported includes reconnaissance, tunnelling via renamed plink clients, lateral movement through scheduled tasks and WMI, credential theft (WDigest caching, SAM hive saving, ProcDump-based memory dumping), and theft of documents from government-related systems. The reporting does not state the current status of the intrusions.\n\nKey Points:\n• A previously undocumented EAGERBEE plugin, HiveMind, supports roughly 50 commands and has reportedly been in use since at least July 2024.\n• ShadowRelay was found alongside EAGERBEE in about a third of cases, and a sample active from January to May 2026 used 5.39.253[.]206, an address previously tied to HelloNet.\n• The HelloNet campaign abused the ViPNet update system to load a new PhantomNet build in memory and added AutoIt to ViPNet Application Control exclusions.\n• Operators used renamed plink clients (e.g., mozproxy.exe, chromeupdate.exe, pagent.exe) over ports 443, 80, 3389 and 8291 for tunnelling.\n• Credential theft included enabling WDigest plaintext caching, saving the SAM hive and dumping process memory with a renamed ProcDump.",
+      "cluster_id": "da082aeb-608b-434b-8d0f-3dc086cac1fe",
+      "title": "Critical security vulnerabilities in VMware vCenter and ESX",
+      "ai_title": "Broadcom Patches 23 VMware vCenter and ESX Vulnerabilities, Including Three CVSS 9.8 Flaws",
+      "ai_summary": "Broadcom released VMSA-2026-0011 on 25 November 2026, addressing 23 vulnerabilities across VMware ESX, vCenter, Workstation, Fusion, Tools and Avi Load Balancer, of which four are rated critical. The critical flaws include CVE-2026-123903, an authentication bypass in the VMware Directory Service in vCenter (CVSS 9.8), and CVE-2026-123910 and CVE-2026-123911, a heap out-of-bounds write and a use-after-free in the ESX I/O filter service (both CVSS 9.8) that allow code execution from the network. CVE-2026-123912, an out-of-bounds write in the XHCI USB controller (CVSS 9.3), could allow code execution in the VMX process by a guest administrator, and on Workstation and Fusion could reach the host system; Broadcom's advisory states that this remains confined to the VMX sandbox on ESX. Per the reporting, no workarounds exist for the vCenter flaw and updates are required; the articles state Broadcom reports no active exploitation of these advisory's flaws. Patches are available for vCenter 9.1.2, 9.0.2.0300 and 8.0 U3m and ESX 9.1.2.0, 9.0.2.0200 and ESXi 8.0 U3m, while vSphere 7.0 is directed to Extended Support contracts and some medium-severity ESX 9.0 fixes remain pending. Separately, VMSA-2026-0009 (19 November) covered CVE-2026-123890, a vCenter authentication bypass with CVSS 9.8 that CISA added to the KEV catalog on 20 November 2026 after Mandiant/Google Threat Intelligence attributed exploitation to China-linked actor ARMORY CASTLE. Thelec reports Broadcom attributed the repeated discoveries to faster AI-enabled detection.\n\nKey Points:\n• VMSA-2026-0011 covers 23 vulnerabilities across ESX, vCenter, Workstation, Fusion, Tools and Avi Load Balancer, four rated critical.\n• Three flaws are rated CVSS 9.8: CVE-2026-123903 (vCenter auth bypass), CVE-2026-123910 and CVE-2026-123911 (ESX code execution).\n• No workaround exists for the vCenter flaw CVE-2026-123903; patching is the only remediation according to the reporting.\n• CVE-2026-123890, a separate vCenter authentication bypass (CVSS 9.8), was added to CISA KEV on 20 November 2026 after reported exploitation.\n• Rapid7 reports a public proof-of-concept exists for CVE-2026-123903 and recommends urgent remediation outside normal patch cycles.",
       "timeline": [
        {
-        "date": "2022-04-01",
-        "event": "Earliest known EAGERBEE HiveMind sample",
-        "detail": "The earliest sample of the HiveMind plugin is reported to date to April 2022, predating the first public EAGERBEE reports.",
-        "source": "Gbhackers",
-        "source_url": "https://gbhackers.com/government-networks-under-attacks/"
+        "date": "2026-11-19",
+        "event": "VMSA-2026-0009 published for vCenter flaws",
+        "detail": "Advisory covered CVE-2026-123890, a CVSS 9.8 authentication bypass in the VMware Directory Service.",
+        "source": "Cyberdaily.Au",
+        "source_url": "https://www.cyberdaily.au/security/14507-patch-now-broadcom-discloses-pair-of-critical-vmware-vcenter-vulnerabilities"
        },
        {
-        "date": "2024-07-01",
-        "event": "HiveMind in use since at least July 2024",
-        "detail": "Researchers state the HiveMind plugin has been in use since at least July 2024, supporting 49 main commands.",
-        "source": "Gbhackers",
-        "source_url": "https://gbhackers.com/government-networks-under-attacks/"
+        "date": "2026-11-20",
+        "event": "CVE-2026-123890 added to CISA KEV",
+        "detail": "Added to CISA's Known Exploited Vulnerabilities catalog on 20 November 2026; first public PoC appeared the same day.",
+        "source": "",
+        "source_url": ""
        },
        {
-        "date": "2026-01-01",
-        "event": "ShadowRelay sample active January to May 2026",
-        "detail": "A ShadowRelay sample active from January to May 2026 contacted 5.39.253[.]206, an address previously tied to HelloNet, for a reverse SSH tunnel.",
-        "source": "Gbhackers",
-        "source_url": "https://gbhackers.com/government-networks-under-attacks/"
+        "date": "2026-11-24",
+        "event": "Rapid7 reports validated public PoC for CVE-2026-123903",
+        "detail": "Rapid7 validated a public proof-of-concept achieving authentication bypass; no in-the-wild exploitation was reported for this flaw.",
+        "source": "Cyberdaily.Au",
+        "source_url": "https://www.cyberdaily.au/security/14507-patch-now-broadcom-discloses-pair-of-critical-vmware-vcenter-vulnerabilities"
        },
        {
-        "date": "2026-05-01",
-        "event": "EAGERBEE installed as 'Ntmssvc' service",
-        "detail": "During a May 2026 session, attackers used ShadowRelay to install EAGERBEE as the 'Ntmssvc' service, disguised as a portable-music-player utility.",
-        "source": "Gbhackers",
-        "source_url": "https://gbhackers.com/government-networks-under-attacks/"
+        "date": "2026-11-24",
+        "event": "CVE-2026-124284 published",
+        "detail": "Vulnerability assigned a CVE identifier and published in the National Vulnerability Database.",
+        "source": "MITRE",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124284"
        },
        {
-        "date": "2026-12-03",
-        "event": "Securelist publishes PhantomNet and EAGERBEE analysis",
-        "detail": "Securelist published its analysis linking EAGERBEE, ShadowRelay, the HelloNet campaign and a new PhantomNet version.",
-        "source": "Securelist",
-        "source_url": "https://securelist.com/eagerbee-phantomnet-2026-backdoors-hellonet/122145/"
+        "date": "2026-11-25",
+        "event": "VMSA-2026-0011 published",
+        "detail": "Broadcom advisory covers 23 vulnerabilities, four critical, across multiple VMware products; reported privately to Broadcom.",
+        "source": "Thelec",
+        "source_url": "https://www.thelec.net/news/articleView.html?idxno=15959"
+       },
+       {
+        "date": "2026-11-26",
+        "event": "Advisory CVEs dated in KNOWN CVE records",
+        "detail": "CVE-2026-123903, CVE-2026-123910, CVE-2026-123911 and CVE-2026-123912 carry published dates of 26 November 2026.",
+        "source": "",
+        "source_url": ""
+       },
+       {
+        "date": "2026-11-26",
+        "event": "CVE-2026-123911 published",
+        "detail": "Vulnerability assigned a CVE identifier and published in the National Vulnerability Database.",
+        "source": "MITRE",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-123911"
+       },
+       {
+        "date": "2026-11-26",
+        "event": "CVE-2026-123910 published",
+        "detail": "Vulnerability assigned a CVE identifier and published in the National Vulnerability Database.",
+        "source": "MITRE",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-123910"
+       },
+       {
+        "date": "2026-11-26",
+        "event": "CVE-2026-123912 published",
+        "detail": "Vulnerability assigned a CVE identifier and published in the National Vulnerability Database.",
+        "source": "MITRE",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-123912"
        }
       ],
       "article_count": 6,
-      "threat_score": 82.59270500000001,
+      "threat_score": 82.47494,
       "recency_score": 0.0,
       "coverage_score": 63.11,
-      "severity_score": 86.9168,
-      "sentiment_score": 76.1105,
-      "geopolitical_score": 76.8725,
-      "actionability_score": 75.59200000000001,
-      "severity_reason": "A long-running, multi-backdoor espionage campaign against government networks with credential theft and file exfiltration, though no zero-day or destructive activity is reported.",
+      "severity_score": 88.9816,
+      "sentiment_score": 77.7362,
+      "geopolitical_score": 43.299499999999995,
+      "actionability_score": 87.304,
+      "severity_reason": "Multiple CVSS 9.8 network-reachable flaws in vCenter and ESX with a public PoC, plus a KEV-listed vCenter bypass under exploitation, rate high threat severity.",
       "early_signal": false,
       "keywords": [
-       "eagerbee",
-       "plugin",
-       "hivemind",
-       "backdoors",
-       "networks",
-       "phantomnet",
-       "shadowrelay"
+       "critical",
+       "security",
+       "vmware",
+       "vulnerabilities",
+       "advisory",
+       "week",
+       "vcenter"
       ],
       "sources": [
-       "Gbhackers",
-       "Securelist"
+       "B2B-Cyber-Security.De",
+       "Thelec"
       ],
       "severity_indicators": [
-       "pla",
-       "backdoor",
-       "government",
-       "credentials"
+       "critical",
+       "critical security",
+       "vulnerabilities"
       ],
-      "date_range_earliest": "2026-12-03T08:04:39+00:00",
-      "date_range_latest": "2026-12-03T10:47:59+00:00",
-      "created_at": "2026-12-03T14:19:53.108384+00:00",
-      "updated_at": "2026-12-05T11:51:34.059295+00:00",
-      "recent_article_count_12h": 1,
+      "date_range_earliest": "2026-11-27T07:05:53+00:00",
+      "date_range_latest": "2026-12-01T08:29:12+00:00",
+      "created_at": "2026-12-01T11:55:36.901181+00:00",
+      "updated_at": "2026-12-01T17:50:18.068220+00:00",
+      "recent_article_count_12h": 0,
       "recent_article_count_6h": 0,
       "insights_count": 0,
       "articles": [
        {
-        "uuid": "1e95d2dd-6cb1-4ee4-3fca-33d4d3e48ed2",
-        "title": "PhantomNet backdoor 2026: analysis and links to EAGERBEE, ShadowRelay, and HelloNet",
-        "content": "<p>Phase 1. EAGERBEE activity and a new plugin EAGERBEE HiveMind plugin Plugin interaction process EAGERBEE HiveMind plugin commands Regional differences in EAGERBEE implementations</p>\n<p>EAGERBEE HiveMind plugin Plugin interaction process EAGERBEE HiveMind plugin commands Regional differences in EAGERBEE implementations</p>\n<p>Plugin interaction process</p>\n<p>EAGERBEE HiveMind plugin commands</",
-        "source": "Securelist",
-        "pub_date": "2026-12-03T08:04:39+00:00",
-        "url": "https://securelist.com/eagerbee-phantomnet-2026-backdoors-hellonet/122145/",
+        "uuid": "35311c0a-45c1-8acd-e718-ae6143cb5bf4",
+        "title": "Critical CVE-2026-124284 Vulnerability Discovered in Genetec Security Center",
+        "content": "<p>Critical CVE-2026-124284 Vulnerability Discovered in Genetec Security Center – CVSS 9.8</p>\n<p>Date: November 24, 2026 Category: Bug Bounty | Vulnerability Research | Cybersecurity Severity: Critical CVE: CVE-2026-124284 CVSS Score: 9.8</p>\n<p>A critical authentication vulnerability has been reported in Genetec Security Center, raising concerns for organizations that depend on enterprise survei",
+        "source": "Medium",
+        "pub_date": "2026-11-24T12:05:39+00:00",
+        "url": "https://medium.com/@asadmohsin760/critical-cve-2026-124284-vulnerability-discovered-in-genetec-security-center-cvss-9-8-44840b3f5506",
         "author": "",
-        "og_image_url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2026/12/02205342/eagerbee-phantomnet-backdoors-hellonet_securelist-featured_1200x600_x2.jpg",
+        "og_image_url": "https://miro.medium.com/v2/da:true/bc1f8416df0cad099e43cda2872716e5864f18a73bda2a7547ea082aca9b5632",
         "is_reference_only": false,
         "link_source_article_uuid": null,
         "link_source_title": null,
         "link_source_name": null,
-        "similarity_score": 0.7724368572235107,
+        "similarity_score": 0.7078306078910828,
         "is_primary": false
        },
        {
-        "uuid": "4b18af38-2ea1-5703-8c24-a91eebbf40d8",
-        "title": "Solar 4rays Blog 5544",
-        "content": "<p>Это вторая часть технического анализа инструментов азиатской APT-группировки Obstinate Mogwai ( первая часть ). В этой статье мы разберем функциональность бэкдоров Donnect, DimanoRAT и скрытного кастомного веб-шелла, который мы назвали AntSpy.</p>\n<p>Ключевые моменты статьи:</p>\n<p>Веб-шелл AntSpy – кастомный веб-шелл с графическим интерфейсом, в основу которого легли старые open source веб-шел",
-        "source": "rt-solar.ru",
-        "pub_date": "2026-12-03T09:30:52.635390+00:00",
-        "url": "https://rt-solar.ru/solar-4rays/blog/5544/",
-        "author": null,
-        "og_image_url": "https://rt-solar.ru/upload/iblock/772/gtbax55bvt7ec04y3q4tiybmgu1xx6zl/Obstinate-Mogwai-1392_E516.jpg",
-        "is_reference_only": false,
-        "link_source_article_uuid": "1e95d2dd-6cb1-4ee4-3fca-33d4d3e48ed2",
-        "link_source_title": "PhantomNet backdoor 2026: analysis and links to EAGERBEE, ShadowRelay, and HelloNet",
-        "link_source_name": "Securelist",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "baba6097-3043-55dd-806a-f9f098267788",
-        "title": "MemoryModule",
-        "content": "<p>The default windows API functions to load external libraries into a program ( LoadLibrary , LoadLibraryEx ) only work with files on the filesystem. It's therefore impossible to load a DLL from memory.</p>\n<p>But sometimes, you need exactly this functionality (e.g. you don't want to distribute a lot of files or want to make disassembling harder). Common workarounds for this problems are to write",
-        "source": "github.com",
-        "pub_date": "2026-12-03T09:30:56.165748+00:00",
-        "url": "https://github.com/fancycode/MemoryModule",
-        "author": null,
-        "og_image_url": "https://opengraph.githubassets.com/92b46e57cf1b1f6d0162becdcd3edd7df6141dc4319d8bebbc38a4634fd9796a/fancycode/MemoryModule",
-        "is_reference_only": false,
-        "link_source_article_uuid": "1e95d2dd-6cb1-4ee4-3fca-33d4d3e48ed2",
-        "link_source_title": "PhantomNet backdoor 2026: analysis and links to EAGERBEE, ShadowRelay, and HelloNet",
-        "link_source_name": "Securelist",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "20655953-e08b-58f3-869a-47be7b1e434f",
-        "title": "Introducing The Ref5961 Intrusion Set",
-        "content": "<p>The REF5961 intrusion set discloses three new malware families targeting ASEAN members. The threat actor leveraging this intrusion set continues to develop and mature their capabilities.</p>\n<p>Updated October 11, 2023 to include links to the BLOODALCHEMY backdoor.</p>\n<p>Elastic Security Labs continues to monitor state-aligned activity, targeting governments and multinational government organi",
-        "source": "www.elastic.co",
-        "pub_date": "2026-12-03T09:31:02.943932+00:00",
-        "url": "https://www.elastic.co/security-labs/threat-command/introducing-the-ref5961-intrusion-set",
-        "author": null,
-        "og_image_url": "https://static-www.elastic.co/v3/assets/bltefdd0b53724fa2ce/blt89c5f03e9c18a21c/6a7c8806ead8ec2abeba4a34/photo-edited-08@2x.jpg",
-        "is_reference_only": false,
-        "link_source_article_uuid": "1e95d2dd-6cb1-4ee4-3fca-33d4d3e48ed2",
-        "link_source_title": "PhantomNet backdoor 2026: analysis and links to EAGERBEE, ShadowRelay, and HelloNet",
-        "link_source_name": "Securelist",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "c35b5d49-0341-ec67-2aac-0784c4572446",
-        "title": "Hackers Plant Multiple Backdoors in Government Networks to Steal Files and Credentials",
-        "content": "<p>A Chinese-speaking threat cluster is chaining several modular backdoors (EAGERBEE, ShadowRelay and a rebuilt PhantomNet) to hold long-term access to networks in Russia and Belarus.</p>\n<p>Telemetry from dozens of infected hosts exposed a previously undocumented EAGERBEE plugin, named HiveMind.</p>\n<p>It has been in use since at least July 2024 and supports 49 main commands, or 52 counting auxil",
-        "source": "Gbhackers",
-        "pub_date": "2026-12-03T10:47:59+00:00",
-        "url": "https://gbhackers.com/government-networks-under-attacks/",
-        "author": "Mayura Kathir",
-        "og_image_url": "https://gbhackers.com/wp-content/uploads/2026/12/504955a7-fbb2-47da-81cf-9c81de18d2cb.jpg",
+        "uuid": "1974cca3-f2b0-2d18-ad1b-8652c7112a10",
+        "title": "Patch Now! Broadcom discloses pair of critical VMware vCenter vulnerabilities",
+        "content": "<p>Technology multinational Broadcom disclosed a pair of vulnerabilities in its VMware vCenter management platform this week, with active exploitation of one of them already well underway by then.</p>\n<p>VMware Security Advisory VMSA-2026-0009 was published on November 19 and updated this week, covering vulnerabilities in VMware vCenter, Tools, and SDDC Manager.</p>\n<p>Of particular concern is CVE",
+        "source": "Cyberdaily.Au",
+        "pub_date": "2026-11-27T02:34:03+00:00",
+        "url": "https://www.cyberdaily.au/security/14507-patch-now-broadcom-discloses-pair-of-critical-vmware-vcenter-vulnerabilities",
+        "author": "",
+        "og_image_url": "https://res.cloudinary.com/momentum-media-group-pty-ltd/image/upload/v1696895451/Cyber%20Security/Large%20Images/warning-alert-binary-codes-csc_oagqi3.jpg",
         "is_reference_only": false,
         "link_source_article_uuid": null,
         "link_source_title": null,
         "link_source_name": null,
-        "similarity_score": 0.7724368572235107,
+        "similarity_score": 0.7078306078910828,
         "is_primary": true
        },
        {
-        "uuid": "65333e01-d65d-925d-f2ea-c8b7140591f8",
-        "title": "Hackers Target Russia and Belarus With EAGERBEE Backdoor Featuring 52-Command Spy Plugin",
-        "content": "<p>Cybersecurity researchers have discovered a previously undocumented plugin associated with a backdoor called EAGERBEE that has been put to use in attacks targeting Russian and Belarusian entities since 2024.</p>\n<p>The plugin, called HiveMind , supports more than 50 commands, according to a detailed technical report published by Kaspersky. The exact initial infection vector remains unknown.</p>",
-        "source": "Thehackernews",
-        "pub_date": "2026-12-04T16:18:16+00:00",
-        "url": "https://thehackernews.com/2026/12/hackers-target-russia-and-belarus-with.html",
+        "uuid": "e31c4385-1529-5bb7-482f-1fcf6b582bff",
+        "title": "VMware Issues Third Critical Security Advisory in a Week",
+        "content": "<p>Broadcom's VMware has issued three critical security advisories in a week, with its latest advisory covering 23 vulnerabilities. Mounting security concerns surrounding virtualization infrastructure are placing greater pressure on system administrators.</p>\n<p>VMware released security advisory VMSA-2026-0011 on Nov. 25, urging users to address 23 vulnerabilities, including four classified as cri",
+        "source": "Thelec",
+        "pub_date": "2026-11-27T07:05:53+00:00",
+        "url": "https://www.thelec.net/news/articleView.html?idxno=15959",
         "author": "",
-        "og_image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjaC7l3zA0QzkGwodAHQgzT6NMqeEm2uF7E4P4c9OqyQCF8gx1clVdhobOGbmJ_BDuIXt7m6z23lpbE5L4UQrcfqwy9PP8lYp1DCyIkmCTeZ1-bWc9Vu3OGe3-qS-iE5K1sj25KZT5ru6ZF7X18IP4vudY_2Hm1XMGhS89z2mpQngAmRTrE9a07fYFOE520/s1700-nu-rw-lo-l85-e365/malware-here.png",
+        "og_image_url": "https://cdn.thelec.net/news/photo/202611/15959_16335_2357.jpg",
         "is_reference_only": false,
         "link_source_article_uuid": null,
         "link_source_title": null,
         "link_source_name": null,
-        "similarity_score": 0.7657180090034706,
+        "similarity_score": 0.8196271657943726,
         "is_primary": false
        },
        {
-        "uuid": "fc351d6e-288d-5942-9558-ba4cc0d8903a",
-        "title": "Powerpool Malware Exploits Zero Day Vulnerability",
-        "content": "<p>Update (11 September 2018): Microsoft has provided a patch for this in today’s Windows Update.</p>\n<p>On August 27, 2018, a so-called zero-day vulnerability affecting Microsoft Windows was published on GitHub and publicized via a rather acerbic .</p>\n<p>It seems obvious that this was not part of a coordinated vulnerability disclosure and there was no patch at the time this (since deleted) was p",
-        "source": "www.eset.com",
-        "pub_date": "2026-12-04T16:35:34.630021+00:00",
-        "url": "https://www.eset.com/blog/en/research/powerpool-malware-exploits-zero-day-vulnerability/",
-        "author": null,
-        "og_image_url": "https://web-assets.esetstatic.com/blog/2018/09/PowerPool_0Days.jpg",
-        "is_reference_only": false,
-        "link_source_article_uuid": "65333e01-d65d-925d-f2ea-c8b7140591f8",
-        "link_source_title": "Hackers Target Russia and Belarus With EAGERBEE Backdoor Featuring 52-Command Spy Plugin",
-        "link_source_name": "Thehackernews",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "d666cf0b-1292-c376-45b1-47ba2adca9a2",
-        "title": "Kaspersky uncovers new HiveMind backdoor targeting Russia and Belarus",
-        "content": "<p>Kaspersky uncovers HiveMind and links three backdoors to an espionage campaign targeting organizations in Russia and Belarus.</p>\n<p>HiveMind is a previously unknown plugin discovered by Kaspersky researchers while investigating EAGERBEE, a modular backdoor used by Chinese-speaking groups such as CoughingDown, Worok, and Obstinate Mogwai for cyber espionage. During routine threat hunting, resea",
-        "source": "Securityaffairs",
-        "pub_date": "2026-12-04T22:49:26+00:00",
-        "url": "https://securityaffairs.com/204682/malware/kaspersky-uncovers-new-hivemind-backdoor-targeting-russia-and-belarus.html",
+        "uuid": "5c7289f6-beae-2c2c-3b7c-b93627889557",
+        "title": "Exploit for Authentication Bypass Using an Alternate Path or Channel in Vmware Cloud_Foundation",
+        "content": "<p>This offline CLI compares a caller-supplied VMware vCenter Server release string with the affected and fixed release boundaries in Broadcom's security advisory VMSA-2026-0009. It performs no network connection and does not attempt the authentication bypass.</p>\n<p>- **Title:** vCenter authentication-bypass vulnerability</p>\n<p>- **Product/component:** VMware vCenter Server, VMware Directory Ser",
+        "source": "Sploitus",
+        "pub_date": "2026-11-29T18:45:18+00:00",
+        "url": "https://sploitus.com/exploit?id=331F687C-470D-5627-B9D6-2FAB98B0B1E2&utm_source=rss&utm_medium=rss",
         "author": "",
-        "og_image_url": "https://securityaffairs.com/wp-content/uploads/2016/12/Consular-Department-of-the-Embassy-of-the-Russian-Federation.jpg",
+        "og_image_url": "https://sploitus.com/static/images/ui/logo.png",
         "is_reference_only": false,
         "link_source_article_uuid": null,
         "link_source_title": null,
         "link_source_name": null,
-        "similarity_score": 0.7741846445763626,
+        "similarity_score": 0.7610583305358887,
         "is_primary": false
        },
        {
-        "uuid": "96cb5cd0-a983-ef42-32f0-04ad65f39b4f",
-        "title": "Researchers Expose HiveMind Plugin in Espionage Campaign",
-        "content": "<p>Kaspersky says a previously unknown EAGERBEE plugin has been used against organizations in Russia and Belarus since at least July 2024.</p>\n<p>Kaspersky researchers discovered HiveMind, a previously unknown plugin for the EAGERBEE modular backdoor, found in data collected from dozens of infected systems in Russia and Belarus. The researchers also linked EAGERBEE, ShadowRelay and PhantomNet to a",
-        "source": "Wisevoter",
-        "pub_date": "2026-12-04T23:42:29+00:00",
-        "url": "https://wisevoter.com/world/2026/12/04/hivemind-plugin-eagerbee-espionage-russia-belarus",
+        "uuid": "cc3b8c36-6105-1c02-4fbf-ee41f97bac3c",
+        "title": "Critical security vulnerabilities in VMware vCenter and ESX",
+        "content": "<p>With this published warning, VMware points out 23 vulnerabilities. Of these, 4 are critical and 5 are highly dangerous. The vendor is providing appropriate updates, as this is the only way to resolve the issue, particularly in the case of a vulnerability in vCenter.</p>\n<p>Broadcom has released critical updates for VMware (VMSA-2026-0011) addressing 23 vulnerabilities in VMware ESX, vCenter, Wo",
+        "source": "B2B-Cyber-Security.De",
+        "pub_date": "2026-12-01T08:29:12+00:00",
+        "url": "https://b2b-cyber-security.de/en/Critical-security-vulnerabilities-in-VMware-vCenter-and-ESX/",
         "author": "",
-        "og_image_url": "https://images.highwise.com/media/tech_cybersecurity.jpg",
+        "og_image_url": "https://b2b-cyber-security.de/wp-content/uploads/2020/09/B2B_Cyber_Security_N.jpg",
         "is_reference_only": false,
         "link_source_article_uuid": null,
         "link_source_title": null,
         "link_source_name": null,
-        "similarity_score": 0.8537348242208972,
-        "is_primary": false
+        "similarity_score": 0.8196271657943726,
+        "is_primary": true
        },
        {
-        "uuid": "e7bda911-57c5-eb5c-b04c-e852b84022a5",
-        "title": "Hackers Deploy New PhantomNet Backdoor to Target Government and Enterprise Networks",
-        "content": "<p>Hackers deployed an updated PhantomNet backdoor in Russia’s HelloNet espionage campaign, using a WebAssembly loader to maintain access and modular plugins to execute commands and transfer files.</p>\n<p>Kaspersky researchers Anton Kargin and Konstantin Isakov identified the variant at fewer than ten Russian organizations, all in government, science, or education.</p>\n<p>Enterprise victims were c",
-        "source": "Gbhackers",
-        "pub_date": "2026-12-05T08:46:10+00:00",
-        "url": "https://gbhackers.com/new-phantomnet-backdoor/",
-        "author": "Eswar",
-        "og_image_url": "https://gbhackers.com/wp-content/uploads/2026/12/hackers-deploy-new-phantomnet-backdoor-to-target-government-and-enterprise-networks1-6b13cf020fc73.webp",
+        "uuid": "31a08e97-8c5a-fa4d-6678-202406e91dba",
+        "title": "Broadcom lists fixes for VMware vCenter flaw CVE-2026-123903",
+        "content": "<p>Broadcom identified CVE-2026-123903 as a critical authentication-bypass vulnerability in VMware vCenter’s VMware Directory Service. An attacker with network access to vCenter may bypass authentication and gain unauthorized access. Broadcom published its advisory, VMSA-2026-0011 , on November 24, 2026, and listed fixes or support responses for affected product lines.</p>\n<p>What CVE-2026-123903 ",
+        "source": "Neoteo",
+        "pub_date": "2026-12-01T14:20:48+00:00",
+        "url": "https://www.neoteo.com/en/broadcom-lists-fixes-for-vmware-vcenter-flaw-cve-2026-123903",
+        "author": "",
+        "og_image_url": "https://www.nitroindex.com/opengraph/www.neoteo.com/og.png?url=https%3A%2F%2Fwww.neoteo.com%2Fen%2Fbroadcom-lists-fixes-for-vmware-vcenter-flaw-cve-2026-123903",
         "is_reference_only": false,
         "link_source_article_uuid": null,
         "link_source_title": null,
         "link_source_name": null,
-        "similarity_score": 0.7825549601972104,
-        "is_primary": false
-       },
-       {
-        "uuid": "cde754a5-d84e-55a6-9a69-cc977915cea9",
-        "title": "CVE-2020-0688",
-        "content": null,
-        "source": "packetstorm.news",
-        "pub_date": "2026-12-04T16:35:33.360617+00:00",
-        "url": "https://packetstorm.news/files/id/156620",
-        "author": null,
-        "og_image_url": null,
-        "is_reference_only": true,
-        "link_source_article_uuid": "65333e01-d65d-925d-f2ea-c8b7140591f8",
-        "link_source_title": "Hackers Target Russia and Belarus With EAGERBEE Backdoor Featuring 52-Command Spy Plugin",
-        "link_source_name": "Thehackernews",
-        "similarity_score": 0.95,
-        "is_primary": false
+        "similarity_score": 0.7610583305358887,
+        "is_primary": true
        }
       ],
       "entities": {
        "apt_group": [
-        "CoughingDown",
-        "HelloNet",
-        "Obstinate Mogwai",
-        "Worok"
+        "Armory Castle"
        ],
        "attack_type": [
-        "Backdoor"
+        "Authentication Bypass",
+        "Code Execution"
        ],
-       "campaign": [
-        "HelloNet"
+       "company": [
+        "Broadcom",
+        "VMware"
        ],
-       "country": [
-        "Belarus",
-        "China",
-        "Russia"
+       "cve": [
+        "CVE-2026-123890",
+        "CVE-2026-123903",
+        "CVE-2026-123910",
+        "CVE-2026-123911",
+        "CVE-2026-123912",
+        "CVE-2026-124284"
        ],
-       "domain": [
-        "1c.cosmosvl.com",
-        "api.hoteldinamo.com",
-        "censys.io",
-        "datacenter.gov",
-        "dns.russianpaymentsforum.com",
-        "down.soft-update.com",
-        "down.softupdate.com",
-        "elastic.parking.samogony.com",
-        "hosted-by-bay.net",
-        "kaspersky.com",
-        "netos.piterconsult.com",
-        "news.hosted-by-bay.net",
-        "paper.hosted-by-bay.net",
-        "parking.samogony.com",
-        "paypal.goodspaypal.com",
-        "reformamebel.com",
-        "shop.redacted.mn",
-        "ssl.hoteldinamo.com",
-        "yandexcloud.dkclassic.com",
-        "yandexcloud.samogony.com"
-       ],
-       "industry": [
-        "Government"
-       ],
-       "ipv4": [
-        "158.247.203.87",
-        "185.195.237.123",
-        "185.4.66.116",
-        "185.82.217.164",
-        "185.82.219.204",
-        "192.123.245.79",
-        "195.123.245.79",
-        "210.1.226.238",
-        "217.197.161.85",
-        "45.133.194.106",
-        "45.90.58.103",
-        "82.25.35.104"
-       ],
-       "malware": [
-        "Donnect",
-        "Eagerbee",
-        "HDMan",
-        "HelloBackdoor",
-        "HelloInjector",
-        "HiveMind",
-        "PhantomNet",
-        "ShadowRelay",
-        "Thumtais",
-        "WasmLoader"
-       ],
-       "md5": [
-        "0312f474debf9cef2843fa67b56f2c3d",
-        "0b67e974fb8e80bd9b72fbb2974237d2",
-        "122c17230e1bd8f3670901cf73238ddc",
-        "17642a0f2b976c61e0eb866640d04a8c",
-        "2d0b7a4bfe6c6361d7a3f05c1c5bbf5c",
-        "31a0b93705fc6202a9e511910f9ecc41",
-        "31d65aa6735c05a83ced34595013045e",
-        "35338fdb0a396435a47d4b0705f88e5d",
-        "518ae23346d7bf3bd38dd30385fa99fa",
-        "5256d63eda99d3273ee8c8017f4da3fd",
-        "5bd4a2a0894f8c4e492c041ced17b221",
-        "5f4e4079608b123943e11770d46ab881",
-        "6df35314b9c4f54e95a20dd4c2d1d78d",
-        "778aad6cb90efb907454796fbab20a9d",
-        "7893f51d76a621ac124cf13ec2e9c521",
-        "797660ea2e2694bb9d2a70fa9e2b9aec",
-        "7b4ec1bdf76d88cee0e8a880f75184a2",
-        "842ebb16b5a0a7a55f35cd53fbc53e3b",
-        "a022c93e1b9e43f38bea0be55b34ecd0",
-        "a7b3857e67cf8e1c00ad5f689c2700cb",
-        "ac7222db58b804aad7ef45cc2d884692",
-        "b8b371eaf4aa05d68e24e2ceb582cc1f",
-        "bb0241fe783e5db8c34ece460cebeaa1",
-        "c12f657efa3fa47e43e2b313a4e28d27",
-        "C12F657EFA3FA47E43E2B313A4E28D27",
-        "cf40fe8a588711f4fd716396dca9a1a1",
-        "d053a16ced6382d1ec0b9869f9084860",
-        "d2b058f69a29f2e25f19eb4d7e15416d",
-        "d52de99fb736e5257714542b5db7d4d4",
-        "def27ebdd447c605a05836fb359460b2",
-        "e0e2e67a6217c6ba30a407dc82f908db",
-        "ff9dddf538d8094f2e9c21e36e09a767"
+       "cwe": [
+        "CWE-287 - Improper Authentication",
+        "CWE-416 - Use After Free",
+        "CWE-787 - Out-of-bounds Write"
        ],
        "platform": [
-        "ViPNet"
-       ],
-       "sha1": [
-        "038f75dcf1e5277565c68d57fa1f4f7b3005f3f3",
-        "0423672fe9201c325e33f296595fb70dcd81bcd9",
-        "0c7e1e196c3f9fd5b62e016e17c3e434ca1c6a29",
-        "1fb43d682737ef1f25b03e80537d48ae2ba9eb2e",
-        "247b542af23ad9c63697428c7b77348681aadc9a",
-        "274f0e048c4c9da595eba52b96faaeeada01a737",
-        "28881982edee9192573ce9e931772bed9fea3cef",
-        "2ee2165177a55eaf8aae1081d6571f3067c2db9a",
-        "32645cf32ea715bc41c72089b946c384a6a7e155",
-        "3b29abd7e1de1d2fc4c8c7891aca7774113da4d2",
-        "48f4ba8c10c02146af502a568416e70a86fe4108",
-        "51c9c4f9d2f302be0010ecf107cdbabb15ae5986",
-        "5b70c9bbde07a1516525f33dbef064e5f2c24d12",
-        "5dfae4fd438f6474cf83d9f2b15890b4ab37ee8a",
-        "5f79e11dbb6a6eefbfc02404f9cbf2a12d0d54ed",
-        "627983a18f03611d3e5abc2644e66d1b7323e841",
-        "7b700dc311320aba5e7aa2b7641aea3d9e3a52f0",
-        "7f0024533a4c79438f70334c649c70b7d32327fd",
-        "806d2a6e3d038805af914548080841a98c6673e5",
-        "8145a00085d41ad1b26b041b08e139fb71e287c5",
-        "9dc173d4d4f74765b5fc1e1c9a2d188d5387beea",
-        "adee650c278fdec5aaa710c94c71a47dd291fc04",
-        "aea22b725e03b548a6c669138adde4a5ddc20050",
-        "b2dc703d3af1d015f4d53b6dbbeb624f5ade5553",
-        "b4ec4837d07ff64e34947296e73732171d1c1586",
-        "b7c56009dc52012084538854b049291e52adf816",
-        "bdb1a1988e5f5243bac1d4b72f0e44f1c91ad98c",
-        "e0882e234cba94b5cf3df2c05949e2e228bedd2b",
-        "e104ff975ae79f9a2a68b49db59491dd4b52a56e",
-        "e99f20a17119249585391966450ab643fd36ecf7",
-        "ee51268582ce685a2a7be31cd52abaff9dff4b0b",
-        "eeea5edd64aa969d3ff218111ac4f137875e39b6",
-        "f67417ddebec53ae1d847c73bd14ef62774d77eb",
-        "f7b57186feea1cf3d738260f2d77f0edebf1e71c"
-       ],
-       "sha256": [
-        "04874e7db2e6d63b0ffd0c0280bbd29e3f6fa1571328743d09c711160676daef",
-        "0d24e12c1ee45964e2ffe13687e3945a413716ab3102d138b20b7ff4a4b39c3e",
-        "1b5f79e439f3aa43804d0dd0aaba0af6da15ecf6d03b4b8f1f25cef08ffc26fc",
-        "1fcf74e0337a4cd1cacefb0185c1c9b6ffff813d293b38602e9a972be1027acd",
-        "1fd4e67caf3a047a222cf14364ae415dd1e2903c1595745ad6bb3ff38e52a803",
-        "33a7e9eff16020454cfec2e0fb324acd98c1f86e0904d0539f3b3592aef31158",
-        "353ad4ab4465d638bcf12851ae955eb3728b94b02bb3ec81e3f834c99911821b",
-        "3edd50cfddf013e3bcaf54cb34841b760bf26a794a955591c09e8f3dcd0a2066",
-        "47fd05c4ebb2de563ac3138043d65f395c7946ff724aa63c5bb4da7e14edfe19",
-        "492667a437ac549d2da9eeb8a456ff88e6f381ff7e02cd6a1331c2f798d5ecc6",
-        "5164404a6d04de01e5f869706d218316fc6897063ab19e7d1cb3565b2fecafc4",
-        "590773238bf83dde5bb3412e7e4847be42808cbc1a7862459025d4a856b90c28",
-        "a2f490902f063cb2bc1c90404be51e48e876023952a7872b55f5ecf80506fef4",
-        "a413b013555ae690b4ad4f3df475f39805cb9972c9219a102f9f9fe1675ac2f7",
-        "aa6ea2a8f21c7b4de20af8ee2f33c0d4653d0639bc673da31fe40dc019cb675a",
-        "b548bdecd15dc51d28be699dd91199523f3705e6557fef3a53b321f1fded3b4f",
-        "b5f3b212f87d612b47c9775378c62730011659cf2729683a97180867dcef8a3a",
-        "b89c51923cc04d1e3d7ae095b01e00cdc3a0b19edd1911dcb6eef1d0b17b72e1",
-        "c184ca916cce8e39e7c85990ff24891bac034514b3b083e78cfa845f65319379",
-        "c421fe090619ce10abc899f47a68383c1151d737e3d6f4e5815ad61e37357fcb",
-        "c5a2e3a2c4a9ea587b95a59d01f77608690438993f825c15c3e96c5ff78aa50a",
-        "d218680140ad2c6e947bf16020c0d36d3216f6fc7370c366ebe841c02d889a59",
-        "fd7afa62fdbb443120f8e842c91a69bf573b892c2fe9656bf9506f094bd1bde7"
-       ],
-       "tool": [
-        "AutoIt",
-        "Plink",
-        "ProcDump"
+        "Avi Load Balancer",
+        "VMware Directory Service",
+        "VMware ESX",
+        "VMware Fusion",
+        "VMware vCenter",
+        "VMware Workstation",
+        "XHCI USB Controller"
        ]
       },
-      "slug": "chinese-speaking-cluster-deploys-eagerbee-shadowrelay-and-ph-6ad406e9",
+      "slug": "broadcom-patches-23-vmware-vcenter-and-esx-flaws-four-rated--86cac1fe",
       "credibility_score": 0.0,
-      "ioc_count": 90,
-      "entity_metadata": {
-       "domain:1c.cosmosvl.com": {
-        "confidence": "medium",
-        "reason": "Listed among EAGERBEE C2 infrastructure in the IOC list"
-       },
-       "domain:api.hoteldinamo.com": {
-        "confidence": "medium",
-        "reason": "Listed in IOC list alongside C2 infrastructure for EAGERBEE and DimanoRAT"
-       },
-       "domain:censys.io": {
-        "confidence": "false_positive",
-        "reason": "MISP warninglist: List of known security providers/vendors blog domain"
-       },
-       "domain:datacenter.gov": {
-        "confidence": "false_positive",
-        "reason": "Government/academic/reserved suffix (gov) — compromised legit sites are victims, not IOCs"
-       },
-       "domain:dns.russianpaymentsforum.com": {
-        "confidence": "medium",
-        "reason": "Listed as C2 in the IOC table for Donnect/EAGERBEE samples"
-       },
-       "domain:down.soft-update.com": {
-        "confidence": "high",
-        "reason": "Explicitly labelled as DimanoRAT C2 in the malware analysis"
-       },
-       "domain:down.softupdate.com": {
-        "confidence": "medium",
-        "reason": "Listed in the IOC list of attacker C2 domains"
-       },
-       "domain:elastic.parking.samogony.com": {
-        "confidence": "false_positive",
-        "reason": "No surrounding context in article text"
-       },
-       "domain:hosted-by-bay.net": {
-        "confidence": "false_positive",
-        "reason": "Parent domain whose hosting is described; only subdomains are named as C2, parent not clearly attacker-registered"
-       },
-       "domain:kaspersky.com": {
-        "confidence": "false_positive",
-        "reason": "MISP warninglist: List of known security providers/vendors blog domain"
-       },
-       "domain:netos.piterconsult.com": {
-        "confidence": "medium",
-        "reason": "Listed in the IOC table of C2 domains"
-       },
-       "domain:news.hosted-by-bay.net": {
-        "confidence": "medium",
-        "reason": "Subdomain registered by attacker IP for RUDEBIRD C2 infrastructure"
-       },
-       "domain:paper.hosted-by-bay.net": {
-        "confidence": "medium",
-        "reason": "Subdomain used with EAGERBEE C2 IP and TLS certificate"
-       },
-       "domain:parking.samogony.com": {
-        "confidence": "high",
-        "reason": "Listed as Donnect C2 in the malware analysis"
-       },
-       "domain:paypal.goodspaypal.com": {
-        "confidence": "false_positive",
-        "reason": "Lookalike of PayPal, but article says it is unrelated to the research and only categorised by its IP registration"
-       },
-       "domain:reformamebel.com": {
-        "confidence": "high",
-        "reason": "Listed as DimanoRAT C2"
-       },
-       "domain:shop.redacted.mn": {
-        "confidence": "false_positive",
-        "reason": "Redacted Mongolian bank host; article says it was never registered and is not confirmed as attacker infrastructure"
-       },
-       "domain:ssl.hoteldinamo.com": {
-        "confidence": "medium",
-        "reason": "Listed in IOC table of C2 domains"
-       },
-       "domain:yandexcloud.dkclassic.com": {
-        "confidence": "medium",
-        "reason": "Listed in IOC table of C2 domains"
-       },
-       "domain:yandexcloud.samogony.com": {
-        "confidence": "high",
-        "reason": "Explicitly labelled DimanoRAT C2"
-       },
-       "ipv4:158.247.203.87": {
-        "confidence": "false_positive",
-        "reason": "MISP warninglist: List of known IPv4 networks belonging to datacenters and VPN providers"
-       },
-       "ipv4:185.195.237.123": {
-        "confidence": "high",
-        "reason": "Described as malicious RUDEBIRD C2 node"
-       },
-       "ipv4:185.4.66.116": {
-        "confidence": "medium",
-        "reason": "Listed in IOC list of C2 addresses"
-       },
-       "ipv4:185.82.217.164": {
-        "confidence": "false_positive",
-        "reason": "MISP warninglist: List of known IPv4 networks belonging to datacenters and VPN providers"
-       },
-       "ipv4:185.82.219.204": {
-        "confidence": "false_positive",
-        "reason": "MISP warninglist: List of known IPv4 networks belonging to datacenters and VPN providers"
-       },
-       "ipv4:192.123.245.79": {
-        "confidence": "high",
-        "reason": "EAGERBEE C2 IP described as malicious"
-       },
-       "ipv4:195.123.245.79": {
-        "confidence": "false_positive",
-        "reason": "MISP warninglist: List of known IPv4 networks belonging to datacenters and VPN providers"
-       },
-       "ipv4:210.1.226.238": {
-        "confidence": "medium",
-        "reason": "Listed as EAGERBEE C2 in IOC list"
-       },
-       "ipv4:217.197.161.85": {
-        "confidence": "false_positive",
-        "reason": "MISP warninglist: List of known IPv4 networks belonging to datacenters and VPN providers"
-       },
-       "ipv4:45.133.194.106": {
-        "confidence": "medium",
-        "reason": "Host to which the hosted-by-bay.net domain was registered, linked to C2 by researchers"
-       },
-       "ipv4:45.90.58.103": {
-        "confidence": "false_positive",
-        "reason": "MISP warninglist: List of known IPv4 networks belonging to datacenters and VPN providers"
-       },
-       "ipv4:82.25.35.104": {
-        "confidence": "false_positive",
-        "reason": "MISP warninglist: List of known IPv4 networks belonging to datacenters and VPN providers"
-       },
-       "md5:0312f474debf9cef2843fa67b56f2c3d": {
-        "confidence": "high",
-        "reason": "Web shell errorFE.aspx MD5 placed by attackers"
-       },
-       "md5:0b67e974fb8e80bd9b72fbb2974237d2": {
-        "confidence": "medium",
-        "reason": "Listed in table of malware sample hashes"
-       },
-       "md5:122c17230e1bd8f3670901cf73238ddc": {
-        "confidence": "medium",
-        "reason": "Listed in table of malware sample hashes"
-       },
-       "md5:17642a0f2b976c61e0eb866640d04a8c": {
-        "confidence": "medium",
-        "reason": "Listed in table of malware sample hashes"
-       },
-       "md5:2d0b7a4bfe6c6361d7a3f05c1c5bbf5c": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table for web shell family"
-       },
-       "md5:31a0b93705fc6202a9e511910f9ecc41": {
-        "confidence": "medium",
-        "reason": "AntSpy web shell sample in IOC table"
-       },
-       "md5:31d65aa6735c05a83ced34595013045e": {
-        "confidence": "medium",
-        "reason": "Donnect sample in IOC table"
-       },
-       "md5:35338fdb0a396435a47d4b0705f88e5d": {
-        "confidence": "medium",
-        "reason": "Historical implant sample named in text as a backdoor"
-       },
-       "md5:518ae23346d7bf3bd38dd30385fa99fa": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:5256d63eda99d3273ee8c8017f4da3fd": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:5bd4a2a0894f8c4e492c041ced17b221": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:5f4e4079608b123943e11770d46ab881": {
-        "confidence": "high",
-        "reason": "Donnect sample hash"
-       },
-       "md5:6df35314b9c4f54e95a20dd4c2d1d78d": {
-        "confidence": "medium",
-        "reason": "AntSpy web shell sample"
-       },
-       "md5:778aad6cb90efb907454796fbab20a9d": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:7893f51d76a621ac124cf13ec2e9c521": {
-        "confidence": "false_positive",
-        "reason": "File hash of iconcaches.mui, which the article describes as containing hardcoded C2s; not clearly the malware identity"
-       },
-       "md5:797660ea2e2694bb9d2a70fa9e2b9aec": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:7b4ec1bdf76d88cee0e8a880f75184a2": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:842ebb16b5a0a7a55f35cd53fbc53e3b": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:a022c93e1b9e43f38bea0be55b34ecd0": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:a7b3857e67cf8e1c00ad5f689c2700cb": {
-        "confidence": "false_positive",
-        "reason": "Hash of iconcaches.mui file, not clearly a malware sample identity"
-       },
-       "md5:ac7222db58b804aad7ef45cc2d884692": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:b8b371eaf4aa05d68e24e2ceb582cc1f": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:bb0241fe783e5db8c34ece460cebeaa1": {
-        "confidence": "high",
-        "reason": "DimanoRAT sample hash in article"
-       },
-       "md5:c12f657efa3fa47e43e2b313a4e28d27": {
-        "confidence": "high",
-        "reason": "Earliest EAGERBEE sample hash"
-       },
-       "md5:C12F657EFA3FA47E43E2B313A4E28D27": {
-        "confidence": "high",
-        "reason": "Earliest EAGERBEE malware sample hash described in article"
-       },
-       "md5:cf40fe8a588711f4fd716396dca9a1a1": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:d053a16ced6382d1ec0b9869f9084860": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:d2b058f69a29f2e25f19eb4d7e15416d": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:d52de99fb736e5257714542b5db7d4d4": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:def27ebdd447c605a05836fb359460b2": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:e0e2e67a6217c6ba30a407dc82f908db": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "md5:ff9dddf538d8094f2e9c21e36e09a767": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "sha1:038f75dcf1e5277565c68d57fa1f4f7b3005f3f3": {
-        "confidence": "high",
-        "reason": "SHA-1 of first-stage backdoor listed in ESET IOC table"
-       },
-       "sha1:0423672fe9201c325e33f296595fb70dcd81bcd9": {
-        "confidence": "high",
-        "reason": "SHA-1 of second-stage backdoor listed in ESET IOC table"
-       },
-       "sha1:0c7e1e196c3f9fd5b62e016e17c3e434ca1c6a29": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "sha1:1fb43d682737ef1f25b03e80537d48ae2ba9eb2e": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "sha1:247b542af23ad9c63697428c7b77348681aadc9a": {
-        "confidence": "high",
-        "reason": "SHA-1 of first-stage backdoor listed in ESET IOC table"
-       },
-       "sha1:274f0e048c4c9da595eba52b96faaeeada01a737": {
-        "confidence": "medium",
-        "reason": "Listed in malware sample hash table"
-       },
-       "sha1:28881982edee9192573ce9e931772bed9fea3cef": {
-        "confidence": "false_positive",
-        "reason": "Appears inside a long undifferentiated run of hex strings with no clear label identifying it as a malware sample hash"
-       },
-       "sha1:2ee2165177a55eaf8aae1081d6571f3067c2db9a": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:32645cf32ea715bc41c72089b946c384a6a7e155": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:3b29abd7e1de1d2fc4c8c7891aca7774113da4d2": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:48f4ba8c10c02146af502a568416e70a86fe4108": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:51c9c4f9d2f302be0010ecf107cdbabb15ae5986": {
-        "confidence": "medium",
-        "reason": "Hash of a Donnect backdoor sample listed in the article's sample list (DLL is the implant, not a filename-only reference)"
-       },
-       "sha1:5b70c9bbde07a1516525f33dbef064e5f2c24d12": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:5dfae4fd438f6474cf83d9f2b15890b4ab37ee8a": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:5f79e11dbb6a6eefbfc02404f9cbf2a12d0d54ed": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:627983a18f03611d3e5abc2644e66d1b7323e841": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:7b700dc311320aba5e7aa2b7641aea3d9e3a52f0": {
-        "confidence": "medium",
-        "reason": "Listed alongside the EAGERBEE/Thumtais and DimanoRAT sample hashes with compile timestamp and PE details"
-       },
-       "sha1:7f0024533a4c79438f70334c649c70b7d32327fd": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:806d2a6e3d038805af914548080841a98c6673e5": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:8145a00085d41ad1b26b041b08e139fb71e287c5": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:9dc173d4d4f74765b5fc1e1c9a2d188d5387beea": {
-        "confidence": "high",
-        "reason": "SHA-1 of ALPC LPE exploit listed in ESET IOC table"
-       },
-       "sha1:adee650c278fdec5aaa710c94c71a47dd291fc04": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:aea22b725e03b548a6c669138adde4a5ddc20050": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:b2dc703d3af1d015f4d53b6dbbeb624f5ade5553": {
-        "confidence": "medium",
-        "reason": "Malicious SLK spam file SHA-1 referenced as PowerPool malware sample"
-       },
-       "sha1:b4ec4837d07ff64e34947296e73732171d1c1586": {
-        "confidence": "high",
-        "reason": "SHA-1 of second-stage backdoor listed in ESET IOC table"
-       },
-       "sha1:b7c56009dc52012084538854b049291e52adf816": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:bdb1a1988e5f5243bac1d4b72f0e44f1c91ad98c": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:e0882e234cba94b5cf3df2c05949e2e228bedd2b": {
-        "confidence": "medium",
-        "reason": "Related PowerPool spam sample SHA-1 pivoted from VirusTotal"
-       },
-       "sha1:e104ff975ae79f9a2a68b49db59491dd4b52a56e": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:e99f20a17119249585391966450ab643fd36ecf7": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:ee51268582ce685a2a7be31cd52abaff9dff4b0b": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:eeea5edd64aa969d3ff218111ac4f137875e39b6": {
-        "confidence": "medium",
-        "reason": "Hash of the VMProtect-packed Donnect sample listening on tcp/44443 listed in the sample table"
-       },
-       "sha1:f67417ddebec53ae1d847c73bd14ef62774d77eb": {
-        "confidence": "false_positive",
-        "reason": "Part of a long run of unlabelled hex strings; cannot confirm it identifies a malware file"
-       },
-       "sha1:f7b57186feea1cf3d738260f2d77f0edebf1e71c": {
-        "confidence": "medium",
-        "reason": "Hash listed with the 2022 Donnect sample details (PE header, size, timestamp) in the sample table"
-       },
-       "sha256:04874e7db2e6d63b0ffd0c0280bbd29e3f6fa1571328743d09c711160676daef": {
-        "confidence": "high",
-        "reason": "SHA256 of the Donnect zmm_tls_trans_srv_v2.1.dll sample with PE details"
-       },
-       "sha256:0d24e12c1ee45964e2ffe13687e3945a413716ab3102d138b20b7ff4a4b39c3e": {
-        "confidence": "false_positive",
-        "reason": "Appears in a long run of hex strings inside a DNS/TXT verification record dump, not a labelled malware sample table"
-       },
-       "sha256:1b5f79e439f3aa43804d0dd0aaba0af6da15ecf6d03b4b8f1f25cef08ffc26fc": {
-        "confidence": "high",
-        "reason": "SHA256 of the zmm_tcp_listen_tls_srv.dll Donnect sample with PE details"
-       },
-       "sha256:1fcf74e0337a4cd1cacefb0185c1c9b6ffff813d293b38602e9a972be1027acd": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:1fd4e67caf3a047a222cf14364ae415dd1e2903c1595745ad6bb3ff38e52a803": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:33a7e9eff16020454cfec2e0fb324acd98c1f86e0904d0539f3b3592aef31158": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:353ad4ab4465d638bcf12851ae955eb3728b94b02bb3ec81e3f834c99911821b": {
-        "confidence": "high",
-        "reason": "SHA256 of the DimanoRAT sample with PE details in the sample table"
-       },
-       "sha256:3edd50cfddf013e3bcaf54cb34841b760bf26a794a955591c09e8f3dcd0a2066": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:47fd05c4ebb2de563ac3138043d65f395c7946ff724aa63c5bb4da7e14edfe19": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:492667a437ac549d2da9eeb8a456ff88e6f381ff7e02cd6a1331c2f798d5ecc6": {
-        "confidence": "medium",
-        "reason": "AntSpy webshell sample identified by hash in the analysis"
-       },
-       "sha256:5164404a6d04de01e5f869706d218316fc6897063ab19e7d1cb3565b2fecafc4": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:590773238bf83dde5bb3412e7e4847be42808cbc1a7862459025d4a856b90c28": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:a2f490902f063cb2bc1c90404be51e48e876023952a7872b55f5ecf80506fef4": {
-        "confidence": "false_positive",
-        "reason": "Bare hash in truncated hex list with no file context"
-       },
-       "sha256:a413b013555ae690b4ad4f3df475f39805cb9972c9219a102f9f9fe1675ac2f7": {
-        "confidence": "high",
-        "reason": "SHA256 of the 2022 Donnect sample with PE details in the sample table"
-       },
-       "sha256:aa6ea2a8f21c7b4de20af8ee2f33c0d4653d0639bc673da31fe40dc019cb675a": {
-        "confidence": "false_positive",
-        "reason": "Bare hash in truncated hex list with no file context"
-       },
-       "sha256:b548bdecd15dc51d28be699dd91199523f3705e6557fef3a53b321f1fded3b4f": {
-        "confidence": "false_positive",
-        "reason": "Bare hash in truncated hex list with no file context"
-       },
-       "sha256:b5f3b212f87d612b47c9775378c62730011659cf2729683a97180867dcef8a3a": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:b89c51923cc04d1e3d7ae095b01e00cdc3a0b19edd1911dcb6eef1d0b17b72e1": {
-        "confidence": "false_positive",
-        "reason": "Bare hash in truncated hex list with no file context"
-       },
-       "sha256:c184ca916cce8e39e7c85990ff24891bac034514b3b083e78cfa845f65319379": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:c421fe090619ce10abc899f47a68383c1151d737e3d6f4e5815ad61e37357fcb": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:c5a2e3a2c4a9ea587b95a59d01f77608690438993f825c15c3e96c5ff78aa50a": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       },
-       "sha256:d218680140ad2c6e947bf16020c0d36d3216f6fc7370c366ebe841c02d889a59": {
-        "confidence": "false_positive",
-        "reason": "TLS certificate fingerprint, not a file hash"
-       },
-       "sha256:fd7afa62fdbb443120f8e842c91a69bf573b892c2fe9656bf9506f094bd1bde7": {
-        "confidence": "false_positive",
-        "reason": "Appears only inside a DNS/TXT verification-record hex dump"
-       }
-      }
+      "ioc_count": 0,
+      "entity_metadata": {}
      }
     ],
     "count": 2,
@@ -20473,12 +19906,228 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39645",
+    "x-ratelimit-remaining": "39590",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
    "body": {
     "threats": [
+     {
+      "cluster_id": "1a3f6fda-0f8e-4646-acb4-4799bb51d368",
+      "title": "CVS to Close Somerset County, PA Distribution Center by 2027",
+      "timeline": [],
+      "article_count": 2,
+      "threat_score": 9.47,
+      "recency_score": 0.0,
+      "coverage_score": 63.11,
+      "severity_score": 0.0,
+      "sentiment_score": 0.0,
+      "geopolitical_score": 0.0,
+      "actionability_score": 0.0,
+      "early_signal": false,
+      "keywords": [
+       "somerset",
+       "distribution",
+       "center",
+       "health",
+       "close",
+       "county",
+       "closing"
+      ],
+      "sources": [
+       "Hoodline",
+       "Centredaily"
+      ],
+      "severity_indicators": [],
+      "date_range_earliest": "2026-12-04T18:39:58+00:00",
+      "date_range_latest": "2026-12-05T14:35:59+00:00",
+      "created_at": "2026-12-05T18:36:37.531494+00:00",
+      "updated_at": "2026-12-05T18:37:52.749894+00:00",
+      "recent_article_count_12h": 1,
+      "recent_article_count_6h": 1,
+      "insights_count": 0,
+      "articles": [
+       {
+        "uuid": "c2f37cde-5120-78e6-b15d-a21b772a9079",
+        "title": "CVS Health confirms 2027 closing of Somerset, PA Distribution Center",
+        "content": "<p>CVS Health has decided to close its Somerset, PA Distribution Center in 2027, according to an email from the company's corporate communications department.</p>\n<p>\"After an extensive review of our distribution network, we've made the difficult decision to close our Somerset, PA Distribution Center,\" said Amy Thibault, executive director of corporate communications for CVS Health, in a Dec. 4 em",
+        "source": "Centredaily",
+        "pub_date": "2026-12-04T18:39:58+00:00",
+        "url": "https://www.centredaily.com/news/state/pennsylvania/article318399780.html",
+        "author": "",
+        "og_image_url": "https://www.centredaily.com/wps/build/images/centredaily/facebook.jpg",
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.8545526266098022,
+        "is_primary": false
+       },
+       {
+        "uuid": "7cfa554f-5e57-c7b5-cad0-0342a00c0956",
+        "title": "CVS to Close Somerset County, PA Distribution Center by 2027",
+        "content": "<p>CVS Health is closing its distribution center in Somerset County, Pennsylvania, by the end of 2027, ending a presence that has provided jobs to generations of local residents. The company says the facility will wind down operations in phases starting in early 2027, with the work shifted to other locations within its network.</p>\n<p>The announcement landed abruptly for county leaders. Somerset C",
+        "source": "Hoodline",
+        "pub_date": "2026-12-05T14:35:59+00:00",
+        "url": "https://hoodline.com/2026/12/cvs-to-shutter-somerset-county-distribution-center-by-end-of-2027-cutting-decades-old-jobs/",
+        "author": "",
+        "og_image_url": "https://img.hoodline.com/2026/12/cvs-to-shutter-somerset-county-distribution-center-by-end-of-2027-cutting-decades-old-jobs-1.webp",
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.8545526266098022,
+        "is_primary": true
+       }
+      ],
+      "entities": {
+       "company": [
+        "CVS Health",
+        "CVS PA Distribution LLC"
+       ]
+      },
+      "credibility_score": 0.0,
+      "ioc_count": 0,
+      "entity_metadata": {}
+     },
+     {
+      "cluster_id": "cbfb1ec7-7b6d-457b-a725-91d214c412ed",
+      "title": "G SKILL Website Gehackt RGB Downloads Verbreiten Malware.1469299.0",
+      "ai_title": "G.SKILL download links hijacked to distribute Windows backdoor via fake domain",
+      "ai_summary": "Unknown attackers manipulated download links on the official G.SKILL website, redirecting users to the external domain gskill[.]cfd, which was reportedly registered on 1 December. The malicious installers were distributed for Trident Z Lighting Control (versions 1.00.31 to 1.00.38) and drivers for the Ripjaws KM570 RGB keyboard, according to BleepingComputer and VideoCardz as cited by Notebookcheck. Notebookcheck reports that G.SKILL uses a single central infrastructure at gskill.com without separate European servers, so buyers in Europe were also affected. The rogue ZIP archives were about 105 MB instead of roughly 7.5 MB. The installer reportedly delivers the HijackLoader malware via a signed Electron application (Twake Desktop, signed by Cozy Cloud) that was tampered with, which then establishes Windows autostart persistence and contacts a control server at privatel11ayer[.]com every three minutes to load further malware. Sources state the incident became known on 4 December 2026. The software links are reported to be offline now, and an archived copy from 23 November is referenced.\n\nKey Points:\n• Download links on G.SKILL's official site redirected to the external domain gskill[.]cfd, registered 1 December.\n• Affected software reportedly includes Trident Z Lighting Control 1.00.31 to 1.00.38 and Ripjaws KM570 RGB keyboard drivers.\n• Malicious installers reportedly load HijackLoader through a tampered, signed Twake Desktop Electron app.\n• Infected systems reportedly beacon to privatel11ayer[.]com every three minutes for additional payloads.\n• Download links are reported offline; affected users should check for the listed versions and this C2 domain.",
+      "timeline": [
+       {
+        "date": "2026-12-01",
+        "event": "Fake domain gskill[.]cfd registered",
+        "detail": "The domain later used for malicious download redirects was reportedly registered on 1 December.",
+        "source": "Notebookcheck",
+        "source_url": "https://www.notebookcheck.com/G-SKILL-Website-gehackt-RGB-Downloads-verbreiten-Malware.1469299.0.html"
+       },
+       {
+        "date": "2026-12-04",
+        "event": "Download manipulation becomes known",
+        "detail": "The incident was reported publicly on 4 December, with BleepingComputer examining the altered links and installer.",
+        "source": "GHacks",
+        "source_url": "https://www.ghacks.net/de/2026/12/05/gskill-downloads-trojaner-windows/"
+       }
+      ],
+      "article_count": 0,
+      "threat_score": 68.56558,
+      "recency_score": 0.0,
+      "coverage_score": 63.11,
+      "severity_score": 76.5928,
+      "sentiment_score": 72.3172,
+      "geopolitical_score": 1.8928000000000003,
+      "actionability_score": 77.15360000000001,
+      "severity_reason": "Supply-chain malware distribution with a reported backdoor and C2 beaconing on Windows systems, but limited to specific software versions and no confirmed mass exploitation.",
+      "early_signal": false,
+      "keywords": [
+       "skill",
+       "website",
+       "downloads",
+       "unbekannte",
+       "angreifer",
+       "haben",
+       "offiziellen"
+      ],
+      "sources": [
+       "www.notebookcheck.com",
+       "www.ghacks.net"
+      ],
+      "severity_indicators": [
+       "malware"
+      ],
+      "date_range_earliest": "2026-12-05T18:30:41.870630+00:00",
+      "date_range_latest": "2026-12-05T18:30:43.585591+00:00",
+      "created_at": "2026-12-05T18:36:37.410810+00:00",
+      "updated_at": "2026-12-05T18:37:52.749894+00:00",
+      "recent_article_count_12h": 2,
+      "recent_article_count_6h": 2,
+      "insights_count": 0,
+      "articles": [
+       {
+        "uuid": "85d9ed18-8759-5bf4-a667-cb82fbd966ff",
+        "title": "Gskill Downloads Trojaner Windows",
+        "content": "<p>Unbekannte Angreifer haben Downloadlinks auf der offiziellen Website des Arbeitsspeicherherstellers G.SKILL manipuliert und darüber Schadsoftware verbreitet. Betroffen war unter anderem das Programm Trident Z Lighting Control zur Steuerung der RGB-Beleuchtung von RAM-Modulen. Statt der erwarteten Software erhielten Windows-Nutzer einen manipulierten Installer mit einer Hintertür. Die Schadsoftw",
+        "source": "www.ghacks.net",
+        "pub_date": "2026-12-05T18:30:41.870630+00:00",
+        "url": "https://www.ghacks.net/de/2026/12/05/gskill-downloads-trojaner-windows/",
+        "author": null,
+        "og_image_url": "https://www.ghacks.net/content/uploads/2026/12/G.SKILL-manipulierte-Downloadseite.webp",
+        "is_reference_only": false,
+        "link_source_article_uuid": "c2d9014e-cbe9-9ca0-7aca-5f2541df727a",
+        "link_source_title": "G.SKILL website hacked to push malware in RGB downloads",
+        "link_source_name": "Notebookcheck",
+        "similarity_score": 0.8444750905036926,
+        "is_primary": false
+       },
+       {
+        "uuid": "fe5a1bb4-b4a4-5b5f-970e-ce04572df3ad",
+        "title": "G SKILL Website Gehackt RGB Downloads Verbreiten Malware.1469299.0",
+        "content": "<p>Unbekannte Angreifer haben Download-Links auf der offiziellen Website des Arbeitsspeicherherstellers G.SKILL manipuliert und darüber Schadsoftware für Windows-PCs verbreitet. Da G.SKILL weltweit dieselbe zentrale Infrastruktur unter gskill.com ohne getrennte europäische Server nutzt, waren auch Käufer in Europa betroffen. Laut BleepingComputer und VideoCardz betraf dies die Versionen 1.00.31 bi",
+        "source": "www.notebookcheck.com",
+        "pub_date": "2026-12-05T18:30:43.585591+00:00",
+        "url": "https://www.notebookcheck.com/G-SKILL-Website-gehackt-RGB-Downloads-verbreiten-Malware.1469299.0.html",
+        "author": null,
+        "og_image_url": "https://www.notebookcheck.com/fileadmin/Notebooks/News/_nc5/G.Skill-Trident.DDR5.jpg",
+        "is_reference_only": false,
+        "link_source_article_uuid": "c2d9014e-cbe9-9ca0-7aca-5f2541df727a",
+        "link_source_title": "G.SKILL website hacked to push malware in RGB downloads",
+        "link_source_name": "Notebookcheck",
+        "similarity_score": 0.8444750905036926,
+        "is_primary": true
+       }
+      ],
+      "entities": {
+       "attack_type": [
+        "Malware",
+        "Supply Chain Attack",
+        "Trojan"
+       ],
+       "company": [
+        "G.Skill"
+       ],
+       "domain": [
+        "gskill.cfd",
+        "gskill.com",
+        "privatel11ayer.com"
+       ],
+       "malware": [
+        "Hijackloader"
+       ],
+       "mitre_attack": [
+        "T1041 - Exfiltration Over C2 Channel",
+        "T1059 - Command And Scripting Interpreter",
+        "T1071 - Application Layer Protocol",
+        "T1195 - Supply Chain Compromise",
+        "T1547 - Boot Or Logon Autostart Execution"
+       ],
+       "platform": [
+        "Windows"
+       ],
+       "tool": [
+        "Microsoft Defender Offline Tool",
+        "Twake Desktop"
+       ]
+      },
+      "slug": "gskill-download-links-hijacked-to-distribute-windows-backdoo-14c412ed",
+      "credibility_score": 0.0,
+      "ioc_count": 2,
+      "entity_metadata": {
+       "domain:gskill.cfd": {
+        "confidence": "high",
+        "reason": "Lookalike domain registered 1 Dec to host manipulated download links and receive victims, not part of G.SKILL's infrastructure"
+       },
+       "domain:gskill.com": {
+        "confidence": "false_positive",
+        "reason": "Legitimate G.SKILL manufacturer domain that was compromised and is the original being impersonated"
+       },
+       "domain:privatel11ayer.com": {
+        "confidence": "high",
+        "reason": "Control server the backdoor contacts every three minutes to fetch further malware"
+       }
+      }
+     },
      {
       "cluster_id": "116a45e2-6893-4298-b737-da7efa8be810",
       "title": "Container Debim",
@@ -20623,389 +20272,6 @@
         "reason": "Container image digest shown in a package version listing, not a malware file hash"
        }
       }
-     },
-     {
-      "cluster_id": "14e8f908-37bb-44d4-974c-1f2ec4301b06",
-      "title": "README.md",
-      "ai_title": "Two Python packages for public-key authentication and key rotation policy published on PyPI",
-      "ai_summary": "Four sources dated 2026-12-05 describe two Python packages, tba-contracts-public-key-authentication (version 0.4.0) and tba-contracts-security-key-rotation-policy (version 0.1.1), which are published on PyPI and mirrored in the tigrbl_auth GitHub repository. The public-key package covers protocol-neutral public-key authentication contracts, including credential, registration, assertion and attestation types. The key rotation package provides key rotation policy contract dataclasses. Both READMEs describe the packages as isolated contract layers that do not include environment-specific service implementations or HTTP routing. The READMEs state that they do not establish deployment readiness, protocol certification or a production configuration, and that no external certification is asserted. The articles contain no reports of vulnerabilities, exploitation, breaches or threat activity. Current status is that the packages are available as released documentation and code.\n\nKey Points:\n• The two packages are library releases with contract types only, not security products or services.\n• tba-contracts-public-key-authentication 0.4.0 defines attestation, assertion and authentication options types.\n• tba-contracts-security-key-rotation-policy 0.1.1 defines key rotation policy dataclasses.\n• The READMEs explicitly disclaim deployment readiness, protocol certification and external certification.\n• The articles report no vulnerabilities, exploitation or threat activity.",
-      "timeline": [
-       {
-        "date": "2026-12-05",
-        "event": "tba-contracts-public-key-authentication 0.4.0 listed on PyPI",
-        "detail": "The PyPI page describes the package as protocol-neutral public-key authentication contracts requiring Python 3.10 or later.",
-        "source": "Pypi",
-        "source_url": "https://pypi.org/project/tba-contracts-public-key-authentication/0.4.0/"
-       },
-       {
-        "date": "2026-12-05",
-        "event": "tba-contracts-security-key-rotation-policy 0.1.1 listed on PyPI",
-        "detail": "The PyPI page describes the package as key rotation policy contract dataclasses with EffectiveKeyRotationPolicy and KeyRotationPolicyVersion.",
-        "source": "Pypi",
-        "source_url": "https://pypi.org/project/tba-contracts-security-key-rotation-policy/0.1.1/"
-       }
-      ],
-      "article_count": 2,
-      "threat_score": 22.4907,
-      "recency_score": 0.0,
-      "coverage_score": 43.11,
-      "severity_score": 17.746,
-      "sentiment_score": 46.306,
-      "geopolitical_score": 0.0,
-      "actionability_score": 32.648,
-      "severity_reason": "The articles describe software library releases with no reported vulnerabilities, exploitation or threat activity.",
-      "early_signal": false,
-      "keywords": [
-       "overview",
-       "installation",
-       "quick",
-       "start",
-       "usage",
-       "contributing",
-       "governance"
-      ],
-      "sources": [
-       "Pypi"
-      ],
-      "severity_indicators": [],
-      "date_range_earliest": "2026-12-05T14:54:10+00:00",
-      "date_range_latest": "2026-12-05T15:02:31.876634+00:00",
-      "created_at": "2026-12-05T15:21:00.990926+00:00",
-      "updated_at": "2026-12-05T15:22:18.346297+00:00",
-      "recent_article_count_12h": 10,
-      "recent_article_count_6h": 10,
-      "insights_count": 0,
-      "articles": [
-       {
-        "uuid": "f6e6cccc-c8b4-0f07-b326-97bdf1ab9dd0",
-        "title": "tba-contracts-public-key-authentication 0.4.0",
-        "content": "<p>Overview · Installation · Quick Start · Usage · API · Contributing · Governance · License</p>\n<p>Owns public-key credential, ceremony, registration, assertion, attestation, and evidence semantics.</p>\n<p>Package: tba-contracts-public-key-authentication</p>\n<p>Responsibility: Protocol-neutral public-key authentication contracts.</p>\n<p>Public surface: public entry point .</p>\n<p>Distribution: Py",
-        "source": "Pypi",
-        "pub_date": "2026-12-05T14:54:10+00:00",
-        "url": "https://pypi.org/project/tba-contracts-public-key-authentication/0.4.0/",
-        "author": "jacob@swarmauri.com",
-        "og_image_url": "https://pypi.org/static/images/og-card.00947198.webp",
-        "is_reference_only": false,
-        "link_source_article_uuid": null,
-        "link_source_title": null,
-        "link_source_name": null,
-        "similarity_score": 0.8222267031669617,
-        "is_primary": false
-       },
-       {
-        "uuid": "9b7decbf-ccc2-497c-d5b3-c11ccc79439e",
-        "title": "tba-contracts-security-key-rotation-policy 0.1.1",
-        "content": "<p>Overview · Installation · Quick Start · Usage · API · Contributing · Governance · License</p>\n<p>Key rotation policy contract dataclasses.</p>\n<p>Import root: tba_contracts_security_key_rotation_policy .</p>\n<p>Package: tba-contracts-security-key-rotation-policy</p>\n<p>Responsibility: Key rotation policy contract dataclasses.</p>\n<p>Public surface: public entry point .</p>\n<p>Distribution: Pyth",
-        "source": "Pypi",
-        "pub_date": "2026-12-05T14:57:36+00:00",
-        "url": "https://pypi.org/project/tba-contracts-security-key-rotation-policy/0.1.1/",
-        "author": "jacob@swarmauri.com",
-        "og_image_url": "https://pypi.org/static/images/og-card.00947198.webp",
-        "is_reference_only": false,
-        "link_source_article_uuid": null,
-        "link_source_title": null,
-        "link_source_name": null,
-        "similarity_score": 0.8142912983894348,
-        "is_primary": false
-       },
-       {
-        "uuid": "f35a8640-c52c-5022-8829-8a50c896bea6",
-        "title": "README.md",
-        "content": "<p>Overview · Installation · Quick Start · Usage · API · Contributing · Governance · License</p>\n<p>Key rotation policy contract dataclasses.</p>\n<p>Import root: tba_contracts_security_key_rotation_policy .</p>\n<p>Package: tba-contracts-security-key-rotation-policy</p>\n<p>Responsibility: Key rotation policy contract dataclasses.</p>\n<p>Public surface: public entry point .</p>\n<p>Distribution: Pyth",
-        "source": "github.com",
-        "pub_date": "2026-12-05T15:02:24.758420+00:00",
-        "url": "https://github.com/tigrbl/tigrbl_auth/blob/master/pkgs/002-contracts/tba-contracts-security-key-rotation-policy/README.md",
-        "author": null,
-        "og_image_url": "https://opengraph.githubassets.com/46eaae5a0676b8eb950d238755b501272c33c90a7eb9a1b60c08209fe97ca3c4/tigrbl/tigrbl_auth",
-        "is_reference_only": false,
-        "link_source_article_uuid": "9b7decbf-ccc2-497c-d5b3-c11ccc79439e",
-        "link_source_title": "tba-contracts-security-key-rotation-policy 0.1.1",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.8236792683601379,
-        "is_primary": true
-       },
-       {
-        "uuid": "48fa89c9-8af1-52b3-8148-6fe61caa022b",
-        "title": "README.md",
-        "content": "<p>Overview · Installation · Quick Start · Usage · API · Contributing · Governance · License</p>\n<p>Owns public-key credential, ceremony, registration, assertion, attestation, and evidence semantics.</p>\n<p>Package: tba-contracts-public-key-authentication</p>\n<p>Responsibility: Protocol-neutral public-key authentication contracts.</p>\n<p>Public surface: public entry point .</p>\n<p>Distribution: Py",
-        "source": "github.com",
-        "pub_date": "2026-12-05T15:02:31.876634+00:00",
-        "url": "https://github.com/tigrbl/tigrbl_auth/blob/master/pkgs/002-contracts/tba-contracts-public-key-authentication/README.md",
-        "author": null,
-        "og_image_url": "https://opengraph.githubassets.com/46eaae5a0676b8eb950d238755b501272c33c90a7eb9a1b60c08209fe97ca3c4/tigrbl/tigrbl_auth",
-        "is_reference_only": false,
-        "link_source_article_uuid": "f6e6cccc-c8b4-0f07-b326-97bdf1ab9dd0",
-        "link_source_title": "tba-contracts-public-key-authentication 0.4.0",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.8116239905357361,
-        "is_primary": false
-       },
-       {
-        "uuid": "2431681a-854c-59fa-81de-adc59cccde36",
-        "title": "Pyproject.toml",
-        "content": null,
-        "source": "github.com",
-        "pub_date": "2026-12-05T15:02:23.020698+00:00",
-        "url": "https://github.com/tigrbl/tigrbl_auth/blob/master/pkgs/002-contracts/tba-contracts-security-key-rotation-policy/pyproject.toml",
-        "author": null,
-        "og_image_url": "https://opengraph.githubassets.com/46eaae5a0676b8eb950d238755b501272c33c90a7eb9a1b60c08209fe97ca3c4/tigrbl/tigrbl_auth",
-        "is_reference_only": true,
-        "link_source_article_uuid": "9b7decbf-ccc2-497c-d5b3-c11ccc79439e",
-        "link_source_title": "tba-contracts-security-key-rotation-policy 0.1.1",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "184914bc-57f4-5f0e-ac9e-93fde026dcaa",
-        "title": "Tba Contracts Security Key Rotation Policy LICENSE",
-        "content": null,
-        "source": "github.com",
-        "pub_date": "2026-12-05T15:02:25.744232+00:00",
-        "url": "https://github.com/tigrbl/tigrbl_auth/blob/master/pkgs/002-contracts/tba-contracts-security-key-rotation-policy/LICENSE",
-        "author": null,
-        "og_image_url": "https://opengraph.githubassets.com/46eaae5a0676b8eb950d238755b501272c33c90a7eb9a1b60c08209fe97ca3c4/tigrbl/tigrbl_auth",
-        "is_reference_only": true,
-        "link_source_article_uuid": "9b7decbf-ccc2-497c-d5b3-c11ccc79439e",
-        "link_source_title": "tba-contracts-security-key-rotation-policy 0.1.1",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "73de9f76-2eca-5ce0-8a28-7e1135fb6a1f",
-        "title": "Tba Contracts Security Key Rotation Policy NOTICE",
-        "content": null,
-        "source": "github.com",
-        "pub_date": "2026-12-05T15:02:27.093832+00:00",
-        "url": "https://github.com/tigrbl/tigrbl_auth/blob/master/pkgs/002-contracts/tba-contracts-security-key-rotation-policy/NOTICE",
-        "author": null,
-        "og_image_url": "https://opengraph.githubassets.com/46eaae5a0676b8eb950d238755b501272c33c90a7eb9a1b60c08209fe97ca3c4/tigrbl/tigrbl_auth",
-        "is_reference_only": true,
-        "link_source_article_uuid": "9b7decbf-ccc2-497c-d5b3-c11ccc79439e",
-        "link_source_title": "tba-contracts-security-key-rotation-policy 0.1.1",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "50f0a9d7-25f3-5327-a5c5-0ab2fc1f29a3",
-        "title": "Pyproject.toml",
-        "content": null,
-        "source": "github.com",
-        "pub_date": "2026-12-05T15:02:30.384770+00:00",
-        "url": "https://github.com/tigrbl/tigrbl_auth/blob/master/pkgs/002-contracts/tba-contracts-public-key-authentication/pyproject.toml",
-        "author": null,
-        "og_image_url": "https://opengraph.githubassets.com/46eaae5a0676b8eb950d238755b501272c33c90a7eb9a1b60c08209fe97ca3c4/tigrbl/tigrbl_auth",
-        "is_reference_only": true,
-        "link_source_article_uuid": "f6e6cccc-c8b4-0f07-b326-97bdf1ab9dd0",
-        "link_source_title": "tba-contracts-public-key-authentication 0.4.0",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "c63b95c6-853e-5fe0-aca7-870f388e6b8c",
-        "title": "Tba Contracts Public Key Authentication LICENSE",
-        "content": null,
-        "source": "github.com",
-        "pub_date": "2026-12-05T15:02:33.220990+00:00",
-        "url": "https://github.com/tigrbl/tigrbl_auth/blob/master/pkgs/002-contracts/tba-contracts-public-key-authentication/LICENSE",
-        "author": null,
-        "og_image_url": "https://opengraph.githubassets.com/46eaae5a0676b8eb950d238755b501272c33c90a7eb9a1b60c08209fe97ca3c4/tigrbl/tigrbl_auth",
-        "is_reference_only": true,
-        "link_source_article_uuid": "f6e6cccc-c8b4-0f07-b326-97bdf1ab9dd0",
-        "link_source_title": "tba-contracts-public-key-authentication 0.4.0",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "ba7afabb-601f-571d-b6ca-5a6b69897512",
-        "title": "Tba Contracts Public Key Authentication NOTICE",
-        "content": null,
-        "source": "github.com",
-        "pub_date": "2026-12-05T15:02:34.984272+00:00",
-        "url": "https://github.com/tigrbl/tigrbl_auth/blob/master/pkgs/002-contracts/tba-contracts-public-key-authentication/NOTICE",
-        "author": null,
-        "og_image_url": "https://opengraph.githubassets.com/46eaae5a0676b8eb950d238755b501272c33c90a7eb9a1b60c08209fe97ca3c4/tigrbl/tigrbl_auth",
-        "is_reference_only": true,
-        "link_source_article_uuid": "f6e6cccc-c8b4-0f07-b326-97bdf1ab9dd0",
-        "link_source_title": "tba-contracts-public-key-authentication 0.4.0",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       }
-      ],
-      "entities": {},
-      "slug": "two-python-packages-for-public-key-authentication-and-key-ro-c4301b06",
-      "credibility_score": 0.0,
-      "ioc_count": 0,
-      "entity_metadata": {}
-     },
-     {
-      "cluster_id": "8a9d94e7-68ad-4764-a21a-88604a306b56",
-      "title": "plugin-scanner 3.62.0a58",
-      "ai_title": "HOL Guard plugin-scanner and hol-guard 3.62.0a56/a58 prerelease packages published to PyPI",
-      "ai_summary": "Two PyPI packages, plugin-scanner 3.62.0a58 and hol-guard 3.62.0a56, were published on 2026-12-05 with near-identical descriptions for HOL Guard, a local tool that reviews agent actions such as shell commands, file access, package installs and MCP tool calls before they run. According to the package descriptions, Guard detects secret exposure, destructive operations, prompt injection and supply-chain risks, and allows, blocks or requests approval per user policy. The listed supported agents include Codex, Claude Code, GitHub Copilot CLI, Cursor, Gemini CLI and others. The packages describe Python 3.10+ as the minimum requirement and recommend Python 3.11+ for pipx installation. The descriptions state that Guard only sees the events each agent exposes to it, and that coverage per agent is documented in a support matrix. The articles do not describe any vulnerability, exploitation or security incident; the content is product documentation for a security tool. Both entries are alpha prereleases.\n\nKey Points:\n• Two HOL Guard PyPI packages (plugin-scanner 3.62.0a58 and hol-guard 3.62.0a56) were published on 2026-12-05.\n• HOL Guard reviews agent shell commands, file access, package installs and MCP tool calls before execution.\n• Per the package descriptions, Guard only covers the events each supported agent exposes, as listed in its support matrix.\n• The packages are alpha prereleases requiring Python 3.10 or newer, with Python 3.11+ recommended for pipx setup.\n• No vulnerability or attack is described; the source material is product documentation rather than a security advisory.",
-      "timeline": [
-       {
-        "date": "2026-12-05",
-        "event": "plugin-scanner 3.62.0a58 published to PyPI",
-        "detail": "The PyPI listing describes HOL Guard's agent action review and supported-agent coverage.",
-        "source": "Pypi",
-        "source_url": "https://pypi.org/project/plugin-scanner/3.62.0a58/"
-       },
-       {
-        "date": "2026-12-05",
-        "event": "hol-guard 3.62.0a56 published to PyPI",
-        "detail": "A near-identical PyPI listing for hol-guard 3.62.0a56 describes the same tool and its coverage.",
-        "source": "Pypi",
-        "source_url": "https://pypi.org/project/hol-guard/3.62.0a56/"
-       }
-      ],
-      "article_count": 2,
-      "threat_score": 24.653924999999997,
-      "recency_score": 0.0,
-      "coverage_score": 43.11,
-      "severity_score": 17.746,
-      "sentiment_score": 49.0155,
-      "geopolitical_score": 0.0,
-      "actionability_score": 44.36,
-      "severity_reason": "The articles describe a defensive security tool's prerelease packages with no reported vulnerability or attack.",
-      "early_signal": false,
-      "keywords": [
-       "guard",
-       "reviews",
-       "agent",
-       "actions",
-       "before",
-       "shell",
-       "commands"
-      ],
-      "sources": [
-       "Pypi"
-      ],
-      "severity_indicators": [],
-      "date_range_earliest": "2026-12-05T08:44:04+00:00",
-      "date_range_latest": "2026-12-05T14:50:42+00:00",
-      "created_at": "2026-12-05T15:21:00.918610+00:00",
-      "updated_at": "2026-12-05T15:22:36.986569+00:00",
-      "recent_article_count_12h": 6,
-      "recent_article_count_6h": 1,
-      "insights_count": 0,
-      "articles": [
-       {
-        "uuid": "0477977e-a568-db6d-6a26-6598dfd4ddc6",
-        "title": "hol-guard 3.62.0a56",
-        "content": "<p>HOL Guard reviews agent actions before they run: shell commands, file access, package installs, and MCP tool calls. It detects secret exposure, destructive operations, prompt injection, and supply-chain risks, then allows, blocks, or requests approval according to your policy. It sees only the events each agent exposes to it: the support matrix lists, for each agent, the event surfaces Guard ho",
-        "source": "Pypi",
-        "pub_date": "2026-12-05T08:44:04+00:00",
-        "url": "https://pypi.org/project/hol-guard/3.62.0a56/",
-        "author": "support@hol.org",
-        "og_image_url": "https://pypi.org/static/images/og-card.00947198.webp",
-        "is_reference_only": false,
-        "link_source_article_uuid": null,
-        "link_source_title": null,
-        "link_source_name": null,
-        "similarity_score": 0.917065441608429,
-        "is_primary": false
-       },
-       {
-        "uuid": "cd639fa5-c25e-de15-ecc5-df8afc3c2928",
-        "title": "plugin-scanner 3.62.0a58",
-        "content": "<p>HOL Guard reviews agent actions before they run: shell commands, file access, package installs, and MCP tool calls. It detects secret exposure, destructive operations, prompt injection, and supply-chain risks, then allows, blocks, or requests approval according to your policy. It sees only the events each agent exposes to it: the support matrix lists, for each agent, the event surfaces Guard ho",
-        "source": "Pypi",
-        "pub_date": "2026-12-05T14:50:42+00:00",
-        "url": "https://pypi.org/project/plugin-scanner/3.62.0a58/",
-        "author": "support@hol.org",
-        "og_image_url": "https://pypi.org/static/images/og-card.00947198.webp",
-        "is_reference_only": false,
-        "link_source_article_uuid": null,
-        "link_source_title": null,
-        "link_source_name": null,
-        "similarity_score": 0.917065441608429,
-        "is_primary": true
-       },
-       {
-        "uuid": "9c6d31b5-42c0-5427-9144-676c12ce41ad",
-        "title": "Hol Guard",
-        "content": null,
-        "source": "github.com",
-        "pub_date": "2026-12-05T09:03:27.164526+00:00",
-        "url": "https://github.com/hashgraph-online/hol-guard/pkgs/container/hol-guard",
-        "author": null,
-        "og_image_url": null,
-        "is_reference_only": true,
-        "link_source_article_uuid": "0477977e-a568-db6d-6a26-6598dfd4ddc6",
-        "link_source_title": "hol-guard 3.62.0a56",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "f86d5b31-e344-55b3-af98-291d420259ce",
-        "title": "Stargazers",
-        "content": null,
-        "source": "github.com",
-        "pub_date": "2026-12-05T09:03:28.611331+00:00",
-        "url": "https://github.com/hashgraph-online/hol-guard/stargazers",
-        "author": null,
-        "og_image_url": null,
-        "is_reference_only": true,
-        "link_source_article_uuid": "0477977e-a568-db6d-6a26-6598dfd4ddc6",
-        "link_source_title": "hol-guard 3.62.0a56",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "f00ad192-53dd-5393-9bc4-b819aa31ff1a",
-        "title": "Install HOL Guard",
-        "content": null,
-        "source": "hol.org",
-        "pub_date": "2026-12-05T09:03:29.218693+00:00",
-        "url": "https://hol.org/guard/activate",
-        "author": null,
-        "og_image_url": "https://hol.org/guard/og/landing",
-        "is_reference_only": true,
-        "link_source_article_uuid": "0477977e-a568-db6d-6a26-6598dfd4ddc6",
-        "link_source_title": "hol-guard 3.62.0a56",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       },
-       {
-        "uuid": "00f836b6-1666-5e81-a0af-9ef874f75d94",
-        "title": "Viewer",
-        "content": null,
-        "source": "scorecard.dev",
-        "pub_date": "2026-12-05T15:02:43.400735+00:00",
-        "url": "https://scorecard.dev/viewer?uri=github.com/hashgraph-online/hol-guard",
-        "author": null,
-        "og_image_url": null,
-        "is_reference_only": true,
-        "link_source_article_uuid": "0477977e-a568-db6d-6a26-6598dfd4ddc6",
-        "link_source_title": "hol-guard 3.62.0a56",
-        "link_source_name": "Pypi",
-        "similarity_score": 0.95,
-        "is_primary": false
-       }
-      ],
-      "entities": {
-       "domain": [
-        "hol.org"
-       ]
-      },
-      "slug": "hol-guard-plugin-scanner-and-hol-guard-3620a56a58-prerelease-4a306b56",
-      "credibility_score": 0.0,
-      "ioc_count": 0,
-      "entity_metadata": {
-       "domain:hol.org": {
-        "confidence": "false_positive",
-        "reason": "Legitimate project's own domain cited for release notes and docs; not attacker infrastructure"
-       }
-      }
      }
     ],
     "count": 3,
@@ -21021,7 +20287,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39614",
+    "x-ratelimit-remaining": "39559",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -21551,143 +20817,6 @@
       }
      },
      {
-      "cluster_id": "bbf4b964-0ece-485d-ae55-d78d9391712c",
-      "title": "Le Chu De Bordeaux Vise Par Une Cyberattaque Les Donnees Personnes De 4 Millions De Patients Divulguees 6818243 4408996",
-      "ai_title": "Bordeaux University Hospital data breach exposes records of about 4 million patients",
-      "ai_summary": "Le Monde reports a cyberattack on the Bordeaux University Hospital (CHU de Bordeaux), detected on 23 November, led to personal and health data of nearly 4 million patients being published on the dark web. The hospital initially cited a 30 GB leak, of which about 2 GB concerned patient files, but its expertise has revised those estimates upward. Sud Ouest, citing cybersecurity firm Ziwit, reports more than 1 TB leaked, including 612 GB of patient files, 210 GB of internal emails and 108 GB of legal and financial data. FrenchBreaches reports the hacker group ScarlettGroup claims theft of over 1 TB and free release of hundreds of millions of medical documents on a cybercriminal forum, with data reaching back to 1989, mostly after 2007. The attackers claim extraction of about 4 million patient identity records, over 71 million prescriptions, about 22 million hospital stay records and hundreds of millions of lab results; published samples include phone numbers, addresses, lab results and examination reports. The hospital has filed a complaint, and the Bordeaux prosecutor has transferred the case to a specialised section of the Paris prosecutor's office, where an investigation is ongoing. The hospital's incident response provider has revised its estimates upward, and its final report is not yet finalised. The CHU apologised and urged patients and former patients to exercise the utmost caution against unusual emails, calls or messages referring to hospital care, and said it will never ask for passwords or bank details by phone or email in connection with this incident.\n\nKey Points:\n• Attack detected 23 November; data from nearly 4 million patients published on the dark web\n• Estimated leak size has been revised upward from 30 GB to over 1 TB per Sud Ouest and FrenchBreaches\n• Claimed scope includes 4 million identity records, 71 million prescriptions and hundreds of millions of lab results\n• Hospital warns patients to beware of phishing via email or phone referencing hospital care\n• Investigation transferred to a specialised Paris prosecutor section; final forensic report not yet finalised",
-      "timeline": [
-       {
-        "date": "2026-11-23",
-        "event": "Cyber intrusion detected at CHU de Bordeaux",
-        "detail": "The hospital's intrusion was found on 23 November; initial estimates cited a 30 GB leak, later revised upward.",
-        "source": "Le Monde",
-        "source_url": "https://www.lemonde.fr/pixels/article/2026/12/04/le-chu-de-bordeaux-vise-par-une-cyberattaque-les-donnees-personnes-de-4-millions-de-patients-divulguees_6818243_4408996.html"
-       },
-       {
-        "date": "2026-12-04",
-        "event": "Patient data published on dark web",
-        "detail": "Data on nearly 4 million patients was reported published on the dark web; the hospital warned patients of possible scams.",
-        "source": "Le Dauphiné Libéré",
-        "source_url": "https://www.ledauphine.com/faits-divers-justice/2026/12/04/le-chu-bordeaux-victime-d-une-cyberattaque-les-donnees-de-4-millions-de-patients-sur-le-dark-web"
-       },
-       {
-        "date": "2026-12-04",
-        "event": "Hospital apologises and urges patient caution",
-        "detail": "The CHU advised patients to beware of unusual emails or calls and to use only official Assurance Maladie and insurer channels.",
-        "source": "Sud Ouest",
-        "source_url": "https://www.sudouest.fr/gironde/bordeaux/cyberattaque-au-chu-de-bordeaux-l-etablissement-presente-ses-excuses-et-invite-ses-patients-a-la-plus-grande-prudence-31782686.php"
-       }
-      ],
-      "article_count": 0,
-      "threat_score": 74.68614,
-      "recency_score": 0.0,
-      "coverage_score": 69.6,
-      "severity_score": 88.9816,
-      "sentiment_score": 83.15520000000001,
-      "geopolitical_score": 4.130999999999999,
-      "actionability_score": 56.072,
-      "severity_reason": "Reported publication of millions of patient records is a major breach, though the attack method and any CVEs are not described in these articles.",
-      "early_signal": false,
-      "keywords": [
-       "bordeaux",
-       "patients",
-       "cyberattaque",
-       "dark",
-       "millions",
-       "gironde",
-       "contre"
-      ],
-      "sources": [
-       "www.sudouest.fr",
-       "www.lemonde.fr",
-       "www.ledauphine.com"
-      ],
-      "severity_indicators": [
-       "rat"
-      ],
-      "date_range_earliest": "2026-12-04T18:34:31.113831+00:00",
-      "date_range_latest": "2026-12-04T18:34:32.921319+00:00",
-      "created_at": "2026-12-04T18:50:54.830210+00:00",
-      "updated_at": "2026-12-04T18:52:45.122360+00:00",
-      "recent_article_count_12h": 0,
-      "recent_article_count_6h": 0,
-      "insights_count": 0,
-      "articles": [
-       {
-        "uuid": "564bd866-d342-5cb2-bba4-39d46517d6d5",
-        "title": "Gironde. The CHU Bordeaux Victim of a Cyber Attack, Data of Four Million Patients on the Dark Web",
-        "content": "<p>« Du jamais-vu »: une cyberattaque massive contre le Centre hospitalier universitaire (CHU) de Bordeaux (Gironde) a conduit à la publication sur le dark web de données personnelles et de santé concernant « près de quatre millions » de patients, que l'établissement met en garde contre d'éventuelles escroqueries. L'expertise de cette intrusion informatique, constatée le 23 novembre, « a revu à la",
-        "source": "www.ledauphine.com",
-        "pub_date": "2026-12-04T18:34:31.113831+00:00",
-        "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/04/le-chu-bordeaux-victime-d-une-cyberattaque-les-donnees-de-4-millions-de-patients-sur-le-dark-web",
-        "author": null,
-        "og_image_url": "https://cdn-s-www.ledauphine.com/images/6D14902A-750B-4A05-A255-1CCA95CFB2A5/FB1200/photo-1796402350.jpg",
-        "is_reference_only": false,
-        "link_source_article_uuid": "008e566b-a151-1ae4-e8b6-a4dffc3fed9c",
-        "link_source_title": "Cyberattack to Bordeaux's CHU: Data From About Four Million Patients on the Dark Web",
-        "link_source_name": "Ground.News",
-        "similarity_score": 0.7526669502258301,
-        "is_primary": false
-       },
-       {
-        "uuid": "d4ac0b4e-e260-5828-88be-d546e0e6961f",
-        "title": "Le Chu De Bordeaux Vise Par Une Cyberattaque Les Donnees Personnes De 4 Millions De Patients Divulguees 6818243 4408996",
-        "content": "<p>Une cyberattaque contre le centre hospitalier universitaire (CHU) de Bordeaux a conduit à la publication sur le dark Net de données personnelles et de santé concernant « près de 4 millions » de patients.</p>\n<p>L’expertise en cours de cette intrusion informatique, constatée le 23 novembre, « a revu à la hausse ses premières estimations » . L’établissement avait initialement évoqué une fuite de ",
-        "source": "www.lemonde.fr",
-        "pub_date": "2026-12-04T18:34:32.551072+00:00",
-        "url": "https://www.lemonde.fr/pixels/article/2026/12/04/le-chu-de-bordeaux-vise-par-une-cyberattaque-les-donnees-personnes-de-4-millions-de-patients-divulguees_6818243_4408996.html",
-        "author": null,
-        "og_image_url": "https://img.lemde.fr/2026/12/04/0/0/3490/2327/1440/960/60/0/6e908ad_ftp-1-3xgthpt4uxcy-afp-d9gp7t3.jpg",
-        "is_reference_only": false,
-        "link_source_article_uuid": "008e566b-a151-1ae4-e8b6-a4dffc3fed9c",
-        "link_source_title": "Cyberattack to Bordeaux's CHU: Data From About Four Million Patients on the Dark Web",
-        "link_source_name": "Ground.News",
-        "similarity_score": 0.7950897216796875,
-        "is_primary": true
-       },
-       {
-        "uuid": "d0ea76a5-31b8-5e04-8bec-b7eb713c6a7c",
-        "title": "Cyberattack at Bordeaux UHC: the Institution Apologizes and Invites Its Patients \"to the Utmost Caution\"",
-        "content": "<p>Il confirme notamment que le prestataire de réponse aux incidents de sécurité (PRIS) du CHU de Bordeaux a revu à la hausse ses premières estimations et indique que le rapport définitif de ce dernier n’est pas, à date, finalisé. Pour rappel, comme le révélait “Sud Ouest”, plus d’un téraoctet de données a fuité , dont 612 Go de dossiers patients, 210 Go de courriels internes ou 108 Go de données ",
-        "source": "www.sudouest.fr",
-        "pub_date": "2026-12-04T18:34:32.921319+00:00",
-        "url": "https://www.sudouest.fr/gironde/bordeaux/cyberattaque-au-chu-de-bordeaux-l-etablissement-presente-ses-excuses-et-invite-ses-patients-a-la-plus-grande-prudence-31782686.php",
-        "author": null,
-        "og_image_url": "https://media.sudouest.fr/31782686/1200x-1/20260129134530-lt327.jpg",
-        "is_reference_only": false,
-        "link_source_article_uuid": "008e566b-a151-1ae4-e8b6-a4dffc3fed9c",
-        "link_source_title": "Cyberattack to Bordeaux's CHU: Data From About Four Million Patients on the Dark Web",
-        "link_source_name": "Ground.News",
-        "similarity_score": 0.7282466888427734,
-        "is_primary": false
-       }
-      ],
-      "entities": {
-       "attack_type": [
-        "Data Breach",
-        "Phishing"
-       ],
-       "company": [
-        "CHU Bordeaux",
-        "CHU De Bordeaux",
-        "CHU De La Guadeloupe"
-       ],
-       "country": [
-        "France"
-       ],
-       "cwe": [
-        "CWE-200 - Exposure of Sensitive Information"
-       ],
-       "mitre_attack": [
-        "T1566.002 - Spearphishing Link"
-       ]
-      },
-      "slug": "bordeaux-university-hospital-data-breach-exposes-records-of--9391712c",
-      "credibility_score": 0.0,
-      "ioc_count": 0,
-      "entity_metadata": {}
-     },
-     {
       "cluster_id": "5e5d6212-c38b-479b-ac28-f4b48adc3a5e",
       "title": "FBI databases in the US",
       "ai_title": "ShinyHunters Claims Theft of FBI Workforce Data; Threatens Leak Within Four Days",
@@ -21832,6 +20961,516 @@
       "credibility_score": 0.0,
       "ioc_count": 0,
       "entity_metadata": {}
+     },
+     {
+      "cluster_id": "94fdf157-ebee-42cf-8b36-48be0e9502eb",
+      "title": "G.Skill's Site Appears to Have Been Hijacked to Serve Malware",
+      "ai_title": "G.SKILL Website Hijacked to Serve Backdoor Malware via Software Downloads",
+      "ai_summary": "Download links on G.SKILL's official website (gskill.com) for Trident Z Lighting Control, Trident Z5, Ripjaws M5 and Ripjaws KM570 RGB keyboard software were reportedly altered to point to the external domain gskill[.]cfd, which was registered on 1 December 2026. BleepingComputer independently confirmed the modified links and that the external domain distributes malware; a reader first reported it after uBlock Origin blocked the domain. The altered links lead to ZIP archives containing an unsigned MSI installer, reportedly about 105 MB versus the 7.5 MB legitimate file listed on the site. The installer abuses a legitimately signed Twake Desktop executable by replacing a JavaScript file in its app.asar archive, which runs when the program starts. The malware reportedly adds itself to Windows startup, generates a victim ID, and checks every three minutes with a command-and-control server at privatel11ayer[.]com. Sandbox testing reportedly identified HijackLoader in samples. One user reported unauthorised Google account activity and an attempted GPU rental purchase, though the cause remains unconfirmed. An archived page from 23 November showed the links previously pointed to G.SKILL's own domain. G.SKILL had not responded to press requests at the time of reporting, and reports indicate affected download links have since been removed. Users who ran the installer should treat the machine as compromised.\n\nKey Points:\n• G.SKILL download links were redirected to lookalike domain gskill[.]cfd, registered 1 December 2026\n• Malicious unsigned MSI installers abuse a signed Twake Desktop executable to load a JavaScript backdoor\n• Malware reportedly includes HijackLoader and checks in with privatel11ayer[.]com every three minutes\n• Anyone who ran the 105 MB installer should disconnect the PC, scan, rotate credentials from a clean device, and consider a clean Windows reinstall\n• G.SKILL had not publicly responded at the time of reporting",
+      "timeline": [
+       {
+        "date": "2026-11-23",
+        "event": "Archived page shows links pointing to G.SKILL's own domain",
+        "detail": "A Wayback Machine snapshot of the software download page showed the files were then hosted on gskill.com.",
+        "source": "BleepingComputer",
+        "source_url": "https://www.bleepingcomputer.com/news/security/gskill-website-hacked-to-distribute-malware-in-software-downloads/"
+       },
+       {
+        "date": "2026-12-01",
+        "event": "Lookalike domain gskill[.]cfd registered",
+        "detail": "The external domain reportedly registered through NiceNIC and hosted at 91.219.238[.]66 in Hungary.",
+        "source": "BleepingComputer",
+        "source_url": "https://www.bleepingcomputer.com/news/security/gskill-website-hacked-to-distribute-malware-in-software-downloads/"
+       },
+       {
+        "date": "2026-12-04",
+        "event": "Users report altered download links and malware",
+        "detail": "A reader alerted BleepingComputer after uBlock Origin blocked the external domain; BleepingComputer confirmed the modified links.",
+        "source": "BleepingComputer",
+        "source_url": "https://www.bleepingcomputer.com/news/security/gskill-website-hacked-to-distribute-malware-in-software-downloads/"
+       }
+      ],
+      "article_count": 8,
+      "threat_score": 70.05444,
+      "recency_score": 0.0,
+      "coverage_score": 63.11,
+      "severity_score": 76.5928,
+      "sentiment_score": 78.82000000000001,
+      "geopolitical_score": 0.0,
+      "actionability_score": 81.83840000000001,
+      "severity_reason": "A trusted vendor's download channel distributed a backdoor with remote command capability to an unknown number of users, though no CVE or mass-exploitation scale is reported.",
+      "early_signal": false,
+      "keywords": [
+       "skill",
+       "malware",
+       "download",
+       "website",
+       "hijacked",
+       "serve",
+       "hacked"
+      ],
+      "sources": [
+       "Uk.Pcmag",
+       "Bleepingcomputer"
+      ],
+      "severity_indicators": [
+       "malware"
+      ],
+      "date_range_earliest": "2026-12-04T21:56:42+00:00",
+      "date_range_latest": "2026-12-04T21:58:41+00:00",
+      "created_at": "2026-12-04T22:52:45.908452+00:00",
+      "updated_at": "2026-12-05T18:37:22.401900+00:00",
+      "recent_article_count_12h": 5,
+      "recent_article_count_6h": 4,
+      "insights_count": 0,
+      "articles": [
+       {
+        "uuid": "fa4b2899-af0a-a066-8c42-843718696939",
+        "title": "G.SKILL website hacked to distribute malware in software downloads",
+        "content": "<p>The official website of computer accessory manufacturer G.SKILL has been hacked, and threat actors have modified software download links to distribute malware that acts as a backdoor on Windows devices.</p>\n<p>G.SKILL is a popular manufacturer of high-performance computer memory and gaming peripherals, particularly among PC enthusiasts and gamers.</p>\n<p>On Friday, a reader alerted BleepingComp",
+        "source": "Bleepingcomputer",
+        "pub_date": "2026-12-04T21:56:42+00:00",
+        "url": "https://www.bleepingcomputer.com/news/security/gskill-website-hacked-to-distribute-malware-in-software-downloads/",
+        "author": "Lawrence Abrams",
+        "og_image_url": "https://www.bleepstatic.com/content/hl-images/2026/12/04/g.skill-header.jpg",
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.8638634085655212,
+        "is_primary": false
+       },
+       {
+        "uuid": "7af51625-26e7-bc64-213e-2eec1723d70e",
+        "title": "G.Skill's Site Appears to Have Been Hijacked to Serve Malware",
+        "content": "<p>Don’t download anything from G.Skill’s website. Download links for the memory vendor’s products seem to have been hijacked to serve malware . On Friday, users on began warning the issue after downloading software from G.Skill’s website. “It definitely looks like a virus,” an affected user wrote their PC seemingly being hijacked to install random apps. The threat appears to involve download link",
+        "source": "Uk.Pcmag",
+        "pub_date": "2026-12-04T21:58:41+00:00",
+        "url": "https://uk.pcmag.com/components/168900/gskills-site-appears-to-have-been-hijacked-to-serve-malware",
+        "author": "",
+        "og_image_url": "https://sm.pcmag.com/t/pcmag_uk/news/g/gskills-si/gskills-site-appears-to-have-been-hijacked-to-serve-malware_taxf.1200.jpg",
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.8638634085655212,
+        "is_primary": true
+       },
+       {
+        "uuid": "80150234-a3c5-c32c-f9a0-405aed9509a9",
+        "title": "G.SKILL website hacked to serve malware in its software downloads",
+        "content": "<p>Software download links on gskill.com were changed to point to an outside site, gskill[.]cfd, that hands out malware [1] .</p>\n<p>One fake installer poses as G.SKILL's Trident Z Lighting Control software [1] .</p>\n<p>The malware checks for new commands every three minutes and can install more malware [1] .</p>\n<p>It is not known when the site was hacked or how many people installed the files [1",
+        "source": "Mlq.Ai",
+        "pub_date": "2026-12-04T22:57:05+00:00",
+        "url": "https://mlq.ai/news/gskill-website-hacked-to-serve-malware-in-its-software-downloads/",
+        "author": "",
+        "og_image_url": "https://mlq.ai/media/news_images/gskill-website-hacked-to-serve-malware-in-its-software-downloads.jpg",
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.8673050935056228,
+        "is_primary": false
+       },
+       {
+        "uuid": "5f664232-baef-efe1-c6de-1ca968403348",
+        "title": "G.Skill's official download pages link to malware-laced Windows installers",
+        "content": "<p>G.Skill’s official website is linking to malicious Windows installers disguised as software for its RGB memory and keyboards.</p>\n<p>Sandbox tests identified HijackLoader, a tool that can load additional malware, in installers for the company’s Trident Z Lighting Control utility and Ripjaws KM570 RGB keyboard.</p>\n<p>The issue surfaced on December 4 when a PC builder on reported that the ZIP ar",
+        "source": "Cyberinsider",
+        "pub_date": "2026-12-04T23:17:02+00:00",
+        "url": "https://cyberinsider.com/g-skills-download-pages-malware-windows-installers/",
+        "author": "",
+        "og_image_url": "https://cyberinsider.com/wp-content/uploads/2026/12/G.Skills-official-download-pages-link-to-malware-laced-Windows-installers.png",
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.7691465941321058,
+        "is_primary": false
+       },
+       {
+        "uuid": "c03c4c52-edfb-d3c2-8c8a-5b269bafdd82",
+        "title": "G.SKILL’s Official Website Hacked to Deliver Windows Malware Via Software Downloads",
+        "content": "<p>Download links on G.SKILL’s official website sent Windows users to a lookalike domain serving malicious installers disguised as the company’s software.</p>\n<p>The issue came to light on December 4, 2026, when users reported that links for Trident Z Lighting Control no longer fetched files from gskill.com . The altered links exposed users who visited the correct website and followed its download",
+        "source": "Cybersecuritynews",
+        "pub_date": "2026-12-05T02:12:14+00:00",
+        "url": "https://cybersecuritynews.com/g-skills-official-website-hacked/",
+        "author": "Guru Baran",
+        "og_image_url": "https://cybersecuritynews.com/wp-content/uploads/2026/12/G.SKILLs-Official-Website-Hacked.webp",
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.8869226247247597,
+        "is_primary": false
+       },
+       {
+        "uuid": "a2339647-97c0-dc5c-2ba2-c4396a6bac2f",
+        "title": "G.SKILL downloads disguise a Windows backdoor as lighting software",
+        "content": "<p>G.SKILL’s software download links have been altered to serve unsigned installers that plant a backdoor on Windows PCs. The malware abuses a legitimate, digitally signed Twake Desktop executable to load malicious JavaScript, making the compromise harder to spot. Avoid downloads from the site until G.SKILL confirms it is secure. Source</p>",
+        "source": "Feeds.4Sysops",
+        "pub_date": "2026-12-05T03:34:30+00:00",
+        "url": "https://4sysops.com/archives/g-skill-downloads-disguise-a-windows-backdoor-as-lighting-software/",
+        "author": "IT News",
+        "og_image_url": null,
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.7982032673427812,
+        "is_primary": false
+       },
+       {
+        "uuid": "12f2a316-49c0-f751-cfb5-b021be1fe340",
+        "title": "G.Skill Website Hacked to Serve Malware in Software Downloads",
+        "content": "<p>Download links on G.Skill’s official website were altered to serve Windows malware, BleepingComputer confirmed on 4 December, and the company had not responded at the time of that report.</p>\n<p>G.Skill makes high-performance computer memory and gaming accessories, and its software is usually downloaded from the official site, gskill.com. According to BleepingComputer, a reader reported on Frid",
+        "source": "Urdupoint",
+        "pub_date": "2026-12-05T12:36:56+00:00",
+        "url": "https://www.urdupoint.com/technology/en/detail/cybersecurity/gskill-website-hacked-to-serve-malware-in-software-downloads-8052.html",
+        "author": "",
+        "og_image_url": "https://cdn69.urdupoint.com/technology/tech_main_article_images/2026/pic_12b1f_1796445177.jpg",
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.8694899290644857,
+        "is_primary": false
+       },
+       {
+        "uuid": "c2d9014e-cbe9-9ca0-7aca-5f2541df727a",
+        "title": "G.SKILL website hacked to push malware in RGB downloads",
+        "content": "<p>Threat actors compromised the official website of PC memory manufacturer G.SKILL to distribute Windows backdoor malware through modified software links. Because G.SKILL serves all regions through a single global gskill.com download portal rather than separate European servers, users across North America and Europe faced identical exposure. Confirmed by BleepingComputer and PCMag, the altered li",
+        "source": "Notebookcheck",
+        "pub_date": "2026-12-05T17:04:52+00:00",
+        "url": "https://www.notebookcheck.net/G-SKILL-website-hacked-to-push-malware-in-RGB-downloads.1469301.0.html",
+        "author": "",
+        "og_image_url": "https://www.notebookcheck.net/fileadmin/Notebooks/News/_nc5/G.Skill-Trident.DDR5.jpg",
+        "is_reference_only": false,
+        "link_source_article_uuid": null,
+        "link_source_title": null,
+        "link_source_name": null,
+        "similarity_score": 0.9011098253205724,
+        "is_primary": false
+       },
+       {
+        "uuid": "e58ce73f-088e-5797-97f5-50961eca1095",
+        "title": "VirusTotal",
+        "content": null,
+        "source": "www.virustotal.com",
+        "pub_date": "2026-12-04T22:32:16.231282+00:00",
+        "url": "https://www.virustotal.com/gui/file/bf878c05d10404c1f778c4e72771f7dd3d5488e008ad1c1ad80fd6e21f556d29",
+        "author": null,
+        "og_image_url": null,
+        "is_reference_only": true,
+        "link_source_article_uuid": "fa4b2899-af0a-a066-8c42-843718696939",
+        "link_source_title": "G.SKILL website hacked to distribute malware in software downloads",
+        "link_source_name": "Bleepingcomputer",
+        "similarity_score": 0.95,
+        "is_primary": false
+       },
+       {
+        "uuid": "feeff943-d484-5e3d-9888-83acf559a228",
+        "title": "VirusTotal",
+        "content": null,
+        "source": "www.virustotal.com",
+        "pub_date": "2026-12-04T22:32:17.577664+00:00",
+        "url": "https://www.virustotal.com/gui/file/9ee40187db95128483518fb102b432e15ee9383c404342733c666a8d11d3d281",
+        "author": null,
+        "og_image_url": null,
+        "is_reference_only": true,
+        "link_source_article_uuid": "fa4b2899-af0a-a066-8c42-843718696939",
+        "link_source_title": "G.SKILL website hacked to distribute malware in software downloads",
+        "link_source_name": "Bleepingcomputer",
+        "similarity_score": 0.95,
+        "is_primary": false
+       },
+       {
+        "uuid": "edcd2732-cd74-5bcf-87d2-89b078ae903e",
+        "title": "Whois Results",
+        "content": null,
+        "source": "www.godaddy.com",
+        "pub_date": "2026-12-04T22:37:37.098119+00:00",
+        "url": "https://www.godaddy.com/whois/results.aspx?itc=dlp_domain_whois&domain=gskill.cfd",
+        "author": null,
+        "og_image_url": null,
+        "is_reference_only": true,
+        "link_source_article_uuid": "7af51625-26e7-bc64-213e-2eec1723d70e",
+        "link_source_title": "G.Skill's Site Appears to Have Been Hijacked to Serve Malware",
+        "link_source_name": "Uk.Pcmag",
+        "similarity_score": 0.95,
+        "is_primary": false
+       },
+       {
+        "uuid": "4eefe0b3-ff88-5aa1-84b4-4e549ebd3104",
+        "title": "Community",
+        "content": null,
+        "source": "www.virustotal.com",
+        "pub_date": "2026-12-04T22:37:41.438562+00:00",
+        "url": "https://www.virustotal.com/gui/file/39f6c5737ccb3339a2964a38694c80492c095da069294eca2b9ee38e84a3b830/community",
+        "author": null,
+        "og_image_url": null,
+        "is_reference_only": true,
+        "link_source_article_uuid": "7af51625-26e7-bc64-213e-2eec1723d70e",
+        "link_source_title": "G.Skill's Site Appears to Have Been Hijacked to Serve Malware",
+        "link_source_name": "Uk.Pcmag",
+        "similarity_score": 0.95,
+        "is_primary": false
+       },
+       {
+        "uuid": "b826ac20-38d2-58a0-a6c7-1ba470775089",
+        "title": "39f6c5737ccb3339a2964a38694c80492c095da069294eca2b9ee38e84a3b830",
+        "content": null,
+        "source": "centralbox.dev",
+        "pub_date": "2026-12-04T22:37:41.620288+00:00",
+        "url": "https://centralbox.dev/analysis/39f6c5737ccb3339a2964a38694c80492c095da069294eca2b9ee38e84a3b830",
+        "author": null,
+        "og_image_url": null,
+        "is_reference_only": true,
+        "link_source_article_uuid": "7af51625-26e7-bc64-213e-2eec1723d70e",
+        "link_source_title": "G.Skill's Site Appears to Have Been Hijacked to Serve Malware",
+        "link_source_name": "Uk.Pcmag",
+        "similarity_score": 0.95,
+        "is_primary": false
+       },
+       {
+        "uuid": "93b21386-77fb-5e40-be96-7bf76de06429",
+        "title": "39f6c5737ccb3339a2964a38694c80492c095da069294eca2b9ee38e84a3b830",
+        "content": null,
+        "source": "hybrid-analysis.com",
+        "pub_date": "2026-12-04T22:37:41.967216+00:00",
+        "url": "https://hybrid-analysis.com/sample/39f6c5737ccb3339a2964a38694c80492c095da069294eca2b9ee38e84a3b830",
+        "author": null,
+        "og_image_url": null,
+        "is_reference_only": true,
+        "link_source_article_uuid": "7af51625-26e7-bc64-213e-2eec1723d70e",
+        "link_source_title": "G.Skill's Site Appears to Have Been Hijacked to Serve Malware",
+        "link_source_name": "Uk.Pcmag",
+        "similarity_score": 0.95,
+        "is_primary": false
+       },
+       {
+        "uuid": "b62e68d1-954f-59c7-8786-2a9e97a02055",
+        "title": "Videocardz",
+        "content": null,
+        "source": "videocardz.com",
+        "pub_date": "2026-12-05T18:30:42.490892+00:00",
+        "url": "https://videocardz.com/newz/g-skill-website-hacked-to-distribute-malware-through-rgb-software-downloads",
+        "author": null,
+        "og_image_url": null,
+        "is_reference_only": true,
+        "link_source_article_uuid": "c2d9014e-cbe9-9ca0-7aca-5f2541df727a",
+        "link_source_title": "G.SKILL website hacked to push malware in RGB downloads",
+        "link_source_name": "Notebookcheck",
+        "similarity_score": 0.95,
+        "is_primary": false
+       }
+      ],
+      "entities": {
+       "attack_type": [
+        "Backdoor",
+        "Malware",
+        "Supply Chain Attack",
+        "Trojan"
+       ],
+       "company": [
+        "G.Skill",
+        "Twake",
+        "Twake Desktop"
+       ],
+       "domain": [
+        "gskill.cfd",
+        "gskill.cfd",
+        "gskill.com",
+        "gskill.com",
+        "mlq.ai",
+        "privatel11ayer.com",
+        "privatel11ayer.com"
+       ],
+       "ipv4": [
+        "91.219.238.66"
+       ],
+       "malware": [
+        "Hijackloader"
+       ],
+       "mitre_attack": [
+        "T1036 - Masquerading",
+        "T1059 - Command And Scripting Interpreter",
+        "T1071 - Application Layer Protocol",
+        "T1195 - Supply Chain Compromise",
+        "T1547 - Boot Or Logon Autostart Execution",
+        "T1574 - Hijack Execution Flow"
+       ],
+       "platform": [
+        "Windows"
+       ],
+       "tool": [
+        "Twake Desktop",
+        "UBlock Origin"
+       ]
+      },
+      "slug": "gskill-website-hijacked-to-serve-backdoor-malware-via-softwa-0e9502eb",
+      "credibility_score": 0.0,
+      "ioc_count": 3,
+      "entity_metadata": {
+       "domain:gskill.cfd": {
+        "confidence": "pending",
+        "reason": null
+       },
+       "domain:gskill.com": {
+        "confidence": "pending",
+        "reason": null
+       },
+       "domain:mlq.ai": {
+        "confidence": "false_positive",
+        "reason": "News/AI newsroom domain cited as the article source, not attacker infrastructure"
+       },
+       "domain:privatel11ayer.com": {
+        "confidence": "pending",
+        "reason": null
+       },
+       "ipv4:91.219.238.66": {
+        "confidence": "false_positive",
+        "reason": "MISP warninglist: List of known IPv4 networks belonging to datacenters and VPN providers"
+       }
+      }
+     },
+     {
+      "cluster_id": "cbfb1ec7-7b6d-457b-a725-91d214c412ed",
+      "title": "G SKILL Website Gehackt RGB Downloads Verbreiten Malware.1469299.0",
+      "ai_title": "G.SKILL download links hijacked to distribute Windows backdoor via fake domain",
+      "ai_summary": "Unknown attackers manipulated download links on the official G.SKILL website, redirecting users to the external domain gskill[.]cfd, which was reportedly registered on 1 December. The malicious installers were distributed for Trident Z Lighting Control (versions 1.00.31 to 1.00.38) and drivers for the Ripjaws KM570 RGB keyboard, according to BleepingComputer and VideoCardz as cited by Notebookcheck. Notebookcheck reports that G.SKILL uses a single central infrastructure at gskill.com without separate European servers, so buyers in Europe were also affected. The rogue ZIP archives were about 105 MB instead of roughly 7.5 MB. The installer reportedly delivers the HijackLoader malware via a signed Electron application (Twake Desktop, signed by Cozy Cloud) that was tampered with, which then establishes Windows autostart persistence and contacts a control server at privatel11ayer[.]com every three minutes to load further malware. Sources state the incident became known on 4 December 2026. The software links are reported to be offline now, and an archived copy from 23 November is referenced.\n\nKey Points:\n• Download links on G.SKILL's official site redirected to the external domain gskill[.]cfd, registered 1 December.\n• Affected software reportedly includes Trident Z Lighting Control 1.00.31 to 1.00.38 and Ripjaws KM570 RGB keyboard drivers.\n• Malicious installers reportedly load HijackLoader through a tampered, signed Twake Desktop Electron app.\n• Infected systems reportedly beacon to privatel11ayer[.]com every three minutes for additional payloads.\n• Download links are reported offline; affected users should check for the listed versions and this C2 domain.",
+      "timeline": [
+       {
+        "date": "2026-12-01",
+        "event": "Fake domain gskill[.]cfd registered",
+        "detail": "The domain later used for malicious download redirects was reportedly registered on 1 December.",
+        "source": "Notebookcheck",
+        "source_url": "https://www.notebookcheck.com/G-SKILL-Website-gehackt-RGB-Downloads-verbreiten-Malware.1469299.0.html"
+       },
+       {
+        "date": "2026-12-04",
+        "event": "Download manipulation becomes known",
+        "detail": "The incident was reported publicly on 4 December, with BleepingComputer examining the altered links and installer.",
+        "source": "GHacks",
+        "source_url": "https://www.ghacks.net/de/2026/12/05/gskill-downloads-trojaner-windows/"
+       }
+      ],
+      "article_count": 0,
+      "threat_score": 68.56558,
+      "recency_score": 0.0,
+      "coverage_score": 63.11,
+      "severity_score": 76.5928,
+      "sentiment_score": 72.3172,
+      "geopolitical_score": 1.8928000000000003,
+      "actionability_score": 77.15360000000001,
+      "severity_reason": "Supply-chain malware distribution with a reported backdoor and C2 beaconing on Windows systems, but limited to specific software versions and no confirmed mass exploitation.",
+      "early_signal": false,
+      "keywords": [
+       "skill",
+       "website",
+       "downloads",
+       "unbekannte",
+       "angreifer",
+       "haben",
+       "offiziellen"
+      ],
+      "sources": [
+       "www.notebookcheck.com",
+       "www.ghacks.net"
+      ],
+      "severity_indicators": [
+       "malware"
+      ],
+      "date_range_earliest": "2026-12-05T18:30:41.870630+00:00",
+      "date_range_latest": "2026-12-05T18:30:43.585591+00:00",
+      "created_at": "2026-12-05T18:36:37.410810+00:00",
+      "updated_at": "2026-12-05T18:37:52.749894+00:00",
+      "recent_article_count_12h": 2,
+      "recent_article_count_6h": 2,
+      "insights_count": 0,
+      "articles": [
+       {
+        "uuid": "85d9ed18-8759-5bf4-a667-cb82fbd966ff",
+        "title": "Gskill Downloads Trojaner Windows",
+        "content": "<p>Unbekannte Angreifer haben Downloadlinks auf der offiziellen Website des Arbeitsspeicherherstellers G.SKILL manipuliert und darüber Schadsoftware verbreitet. Betroffen war unter anderem das Programm Trident Z Lighting Control zur Steuerung der RGB-Beleuchtung von RAM-Modulen. Statt der erwarteten Software erhielten Windows-Nutzer einen manipulierten Installer mit einer Hintertür. Die Schadsoftw",
+        "source": "www.ghacks.net",
+        "pub_date": "2026-12-05T18:30:41.870630+00:00",
+        "url": "https://www.ghacks.net/de/2026/12/05/gskill-downloads-trojaner-windows/",
+        "author": null,
+        "og_image_url": "https://www.ghacks.net/content/uploads/2026/12/G.SKILL-manipulierte-Downloadseite.webp",
+        "is_reference_only": false,
+        "link_source_article_uuid": "c2d9014e-cbe9-9ca0-7aca-5f2541df727a",
+        "link_source_title": "G.SKILL website hacked to push malware in RGB downloads",
+        "link_source_name": "Notebookcheck",
+        "similarity_score": 0.8444750905036926,
+        "is_primary": false
+       },
+       {
+        "uuid": "fe5a1bb4-b4a4-5b5f-970e-ce04572df3ad",
+        "title": "G SKILL Website Gehackt RGB Downloads Verbreiten Malware.1469299.0",
+        "content": "<p>Unbekannte Angreifer haben Download-Links auf der offiziellen Website des Arbeitsspeicherherstellers G.SKILL manipuliert und darüber Schadsoftware für Windows-PCs verbreitet. Da G.SKILL weltweit dieselbe zentrale Infrastruktur unter gskill.com ohne getrennte europäische Server nutzt, waren auch Käufer in Europa betroffen. Laut BleepingComputer und VideoCardz betraf dies die Versionen 1.00.31 bi",
+        "source": "www.notebookcheck.com",
+        "pub_date": "2026-12-05T18:30:43.585591+00:00",
+        "url": "https://www.notebookcheck.com/G-SKILL-Website-gehackt-RGB-Downloads-verbreiten-Malware.1469299.0.html",
+        "author": null,
+        "og_image_url": "https://www.notebookcheck.com/fileadmin/Notebooks/News/_nc5/G.Skill-Trident.DDR5.jpg",
+        "is_reference_only": false,
+        "link_source_article_uuid": "c2d9014e-cbe9-9ca0-7aca-5f2541df727a",
+        "link_source_title": "G.SKILL website hacked to push malware in RGB downloads",
+        "link_source_name": "Notebookcheck",
+        "similarity_score": 0.8444750905036926,
+        "is_primary": true
+       }
+      ],
+      "entities": {
+       "attack_type": [
+        "Malware",
+        "Supply Chain Attack",
+        "Trojan"
+       ],
+       "company": [
+        "G.Skill"
+       ],
+       "domain": [
+        "gskill.cfd",
+        "gskill.com",
+        "privatel11ayer.com"
+       ],
+       "malware": [
+        "Hijackloader"
+       ],
+       "mitre_attack": [
+        "T1041 - Exfiltration Over C2 Channel",
+        "T1059 - Command And Scripting Interpreter",
+        "T1071 - Application Layer Protocol",
+        "T1195 - Supply Chain Compromise",
+        "T1547 - Boot Or Logon Autostart Execution"
+       ],
+       "platform": [
+        "Windows"
+       ],
+       "tool": [
+        "Microsoft Defender Offline Tool",
+        "Twake Desktop"
+       ]
+      },
+      "slug": "gskill-download-links-hijacked-to-distribute-windows-backdoo-14c412ed",
+      "credibility_score": 0.0,
+      "ioc_count": 2,
+      "entity_metadata": {
+       "domain:gskill.cfd": {
+        "confidence": "high",
+        "reason": "Lookalike domain registered 1 Dec to host manipulated download links and receive victims, not part of G.SKILL's infrastructure"
+       },
+       "domain:gskill.com": {
+        "confidence": "false_positive",
+        "reason": "Legitimate G.SKILL manufacturer domain that was compromised and is the original being impersonated"
+       },
+       "domain:privatel11ayer.com": {
+        "confidence": "high",
+        "reason": "Control server the backdoor contacts every three minutes to fetch further malware"
+       }
+      }
      },
      {
       "cluster_id": "048524af-a84b-40f7-b761-be839933804c",
@@ -22238,145 +21877,6 @@
       "credibility_score": 0.0,
       "ioc_count": 0,
       "entity_metadata": {}
-     },
-     {
-      "cluster_id": "4717bc75-8d2f-4527-b5ed-255d0bb60973",
-      "title": "ARTEX AI Hacking Tool Can Be Hacked: What Defenders Can Do",
-      "ai_title": "ARTEX AI Pentesting Framework Used in Multi-Target Latin America Intrusion Campaign",
-      "ai_summary": "Atos Threat Research (TRC) reports an intrusion cluster built on ARTEX, an open-source, model-agnostic agentic-AI penetration-testing framework, operating from infrastructure on AS154177 (LIGHT NODE LIMITED). The activity targeted public- and private-sector organizations in Paraguay, Brazil and Argentina, including government institutions and technology and service providers, with a single host supporting several victims in parallel. Exposed operator directories gave TRC access to ARTEX's task files and agent-state records, which it reports showed how the framework was used to plan and execute intrusions. The observed playbook included initial access, database enumeration, credential discovery, privilege-escalation attempts, internal reconnaissance and data collection, using familiar techniques such as SQL injection, web shells, SeImpersonate-based privilege escalation, LLMNR/NBNS poisoning, SSRF and credential discovery. A recurring objective was obtaining cloud and AI/LLM credentials, particularly AWS keys with Amazon Bedrock access; TRC states this objective was not achieved in the environments examined. TRC confirmed shared use of ARTEX and infrastructure across nodes but could not establish a single controlling operator, so it assesses the activity as one campaign without attributing it to a specific threat actor. Separately, Esecurityplanet reports that Cloud Security Alliance summarized in a Dec. 1 note that researchers showed in controlled tests that targeted systems could compromise ARTEX inside its container, though neither demonstration established compromise of the underlying host. Esecurityplanet also reports the FBI has documented ARTEX use in real-world intrusions and warned it can obtain privileged access in under three hours. Arctic Wolf's Justin Moore told Esecurityplanet that defenders should focus on detection and containment rather than tool weaknesses.\n\nKey Points:\n• Atos TRC assesses an ARTEX-based intrusion cluster as one campaign against Paraguay, Brazil and Argentina targets, without attributing it to a specific actor.\n• Operations used standard techniques including SQL injection, web shells, SeImpersonate privilege escalation and LLMNR/NBNS poisoning, with the framework automating and parallelizing them.\n• A recurring goal was obtaining AWS keys with Amazon Bedrock access; TRC states this was not achieved in the environments examined.\n• Researchers demonstrated ARTEX container compromise in controlled tests, but not compromise of the underlying host.\n• Arctic Wolf advises prioritizing rapid detection, containment and basic hygiene such as patching internet-facing IIS and PHP applications.",
-      "timeline": [
-       {
-        "date": "2026-12-01",
-        "event": "Cloud Security Alliance research note on ARTEX findings",
-        "detail": "CSA summarized findings from three research groups, including source-code analysis of architectural weaknesses.",
-        "source": "Esecurityplanet",
-        "source_url": "https://www.esecurityplanet.com/threats/news-artex-ai-hacking-tool-security-flaws/"
-       },
-       {
-        "date": "Recent",
-        "event": "Researchers show ARTEX container compromise in controlled tests",
-        "detail": "Two independent teams showed targeted systems could compromise ARTEX inside its container; host compromise was not established.",
-        "source": "Esecurityplanet",
-        "source_url": "https://www.esecurityplanet.com/threats/news-artex-ai-hacking-tool-security-flaws/"
-       },
-       {
-        "date": "Recent",
-        "event": "Atos TRC publishes multi-target ARTEX campaign analysis",
-        "detail": "TRC reports activity against government and provider organizations in Paraguay, Brazil and Argentina from AS154177 infrastructure.",
-        "source": "Atos.Ai",
-        "source_url": "https://www.atos.ai/en/news-insights/blog/TRC-artex-operational-exposure-multi-target-campaign-across-latin-america"
-       }
-      ],
-      "article_count": 2,
-      "threat_score": 65.942855,
-      "recency_score": 0.0,
-      "coverage_score": 63.11,
-      "severity_score": 76.5928,
-      "sentiment_score": 70.6915,
-      "geopolitical_score": 9.726500000000001,
-      "actionability_score": 56.072,
-      "severity_reason": "Confirmed multi-target intrusions using an automated AI pentesting framework against government and provider organizations, though no CVE or destructive impact is reported.",
-      "early_signal": false,
-      "keywords": [
-       "artex",
-       "hacking",
-       "tool",
-       "defenders",
-       "researchers",
-       "hacked",
-       "operational"
-      ],
-      "sources": [
-       "Esecurityplanet",
-       "Atos.Ai"
-      ],
-      "severity_indicators": [
-       "rat"
-      ],
-      "date_range_earliest": "2026-12-05T08:33:30+00:00",
-      "date_range_latest": "2026-12-05T11:06:02+00:00",
-      "created_at": "2026-12-05T15:21:00.559664+00:00",
-      "updated_at": "2026-12-05T15:22:36.986569+00:00",
-      "recent_article_count_12h": 2,
-      "recent_article_count_6h": 1,
-      "insights_count": 0,
-      "articles": [
-       {
-        "uuid": "ea43740f-8708-6a7b-3917-e344bc61090d",
-        "title": "ARTEX operational exposure: A multi-target campaign across Latin America",
-        "content": "<p>Atos Threat Research (TRC) investigated a distinct intrusion cluster built on ARTEX, an open-source, model-agnostic agentic-AI penetration-testing framework, operating from infrastructure on AS154177 (LIGHT NODE LIMITED). The activity targeted public- and private-sector organizations across Paraguay, Brazil and Argentina, including government institutions and technology and service providers. A",
-        "source": "Atos.Ai",
-        "pub_date": "2026-12-05T08:33:30+00:00",
-        "url": "https://www.atos.ai/en/news-insights/blog/TRC-artex-operational-exposure-multi-target-campaign-across-latin-america",
-        "author": "",
-        "og_image_url": "https://www.atos.ai/sites/default/files/logo-atos.png",
-        "is_reference_only": false,
-        "link_source_article_uuid": null,
-        "link_source_title": null,
-        "link_source_name": null,
-        "similarity_score": 0.7662349939346313,
-        "is_primary": false
-       },
-       {
-        "uuid": "d6c4363b-9f5b-2769-5b8f-8962e0cfd6e6",
-        "title": "ARTEX AI Hacking Tool Can Be Hacked: What Defenders Can Do",
-        "content": "<p>Researchers exposed security flaws in ARTEX, an AI hacking tool. An Arctic Wolf expert explains how defenders can prioritize detection, prevention, and containment.</p>\n<p>Researchers showed in controlled tests that systems targeted by ARTEX could compromise the AI-powered penetration-testing tool inside its own container.</p>\n<p>The Cloud Security Alliance (CSA) summarized the findings in a De",
-        "source": "Esecurityplanet",
-        "pub_date": "2026-12-05T11:06:02+00:00",
-        "url": "https://www.esecurityplanet.com/threats/news-artex-ai-hacking-tool-security-flaws/",
-        "author": "",
-        "og_image_url": "https://cdn.esecurityplanet.com/aippl2bkd81rvmbjwtaj4ahyizcerohgozni9vbdgxy-r0r43s25yz9k1qbc-683d94d270a6940e.png",
-        "is_reference_only": false,
-        "link_source_article_uuid": null,
-        "link_source_title": null,
-        "link_source_name": null,
-        "similarity_score": 0.7662349939346313,
-        "is_primary": true
-       }
-      ],
-      "entities": {
-       "attack_type": [
-        "Credential Stuffing",
-        "Sql Injection"
-       ],
-       "company": [
-        "Arctic Wolf",
-        "Cloud Security Alliance"
-       ],
-       "country": [
-        "Argentina",
-        "Brazil",
-        "Paraguay"
-       ],
-       "cwe": [
-        "CWE-269 - Improper Privilege Management",
-        "CWE-89 - SQL Injection",
-        "CWE-918 - Server-Side Request Forgery (SSRF)"
-       ],
-       "industry": [
-        "Government",
-        "Technology"
-       ],
-       "mitre_attack": [
-        "T1134 - Access Token Manipulation",
-        "T1505.003 - Web Shell",
-        "T1557.001 - Llmnr/nbt-ns Poisoning And SMB Relay"
-       ],
-       "platform": [
-        "PHP"
-       ],
-       "tool": [
-        "Artex",
-        "Cairn",
-        "CyberStrikeAI",
-        "PentAGI",
-        "RedAmon"
-       ]
-      },
-      "slug": "artex-ai-pentesting-framework-used-in-multi-target-latin-ame-0bb60973",
-      "credibility_score": 0.0,
-      "ioc_count": 0,
-      "entity_metadata": {}
      }
     ],
     "count": 8,
@@ -22404,7 +21904,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39630",
+    "x-ratelimit-remaining": "39575",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -23068,7 +22568,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39632",
+    "x-ratelimit-remaining": "39577",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -23122,7 +22622,7 @@
       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0"
      }
     ],
-    "fetched_at": "2026-12-05T17:34:36.052494",
+    "fetched_at": "2026-12-05T18:35:05.190726",
     "epss_updated_at": "2026-12-05T05:00:11.021323",
     "exploit_urls": [],
     "exploits_updated_at": "2026-12-04T05:03:09.198300",
@@ -23135,7 +22635,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39613",
+    "x-ratelimit-remaining": "39558",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -23185,7 +22685,7 @@
     "content-type": "application/json",
     "x-request-cost": "1",
     "x-ratelimit-limit": "40000",
-    "x-ratelimit-remaining": "39633",
+    "x-ratelimit-remaining": "39578",
     "x-ratelimit-reset": "1796515200"
    },
    "json": true,
@@ -23412,6 +22912,133 @@
     "limit": 3,
     "pages": 2,
     "days": 7
+   }
+  },
+  "POST /alert-rules {\"conditions\":[{\"entity_type\":\"company\",\"entity_value\":\"Example Vendor\",\"match_type\":\"exact\"}],\"logic_operator\":\"OR\",\"mssp_customer_id\":null,\"name\":\"Example Vendor news\",\"notify_email\":true,\"notify_webhook\":true}": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "success": true,
+    "rule": {
+     "rule_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+     "uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+     "name": "Example Vendor news",
+     "is_active": true
+    }
+   }
+  },
+  "POST /alert-rules/aaaaaaaa-0000-4000-8000-000000000001/test": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rule_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+    "rule_name": "Example Vendor news",
+    "window_days": 7,
+    "description": "company is Example Vendor",
+    "matching_clusters": [
+     {
+      "cluster_id": "00000000-0000-4000-8000-000000000001",
+      "title": "Example Vendor patches actively exploited VPN flaw",
+      "threat_score": 81.5,
+      "created_at": "2026-12-03T09:00:00+00:00"
+     }
+    ],
+    "total_matches": 1
+   }
+  },
+  "POST /cve-alerts {\"cvss_min\":7,\"match_logic\":\"AND\",\"mssp_customer_id\":null,\"name\":\"Example Vendor KEV\",\"notify_email\":true,\"notify_inapp\":true,\"notify_webhook\":true,\"require_kev\":true,\"severity\":[\"HIGH\",\"CRITICAL\"],\"vendors\":[\"Example Vendor\"]}": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "success": true,
+    "rule": {
+     "rule_uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+     "uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+     "name": "Example Vendor KEV",
+     "is_active": true
+    }
+   }
+  },
+  "POST /cve-alerts/bbbbbbbb-0000-4000-8000-000000000002/test": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rule_uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+    "preview_window_days": 30,
+    "description": "vendor is Example Vendor and in KEV",
+    "matches": [
+     {
+      "cve_id": "CVE-2026-0001",
+      "cvss_v3_score": 9.8,
+      "in_kev": true,
+      "has_exploit": true,
+      "published_date": "2026-11-20"
+     }
+    ],
+    "match_count": 1
+   }
+  },
+  "POST /feeds {\"description\":null,\"keywords\":[\"Example Vendor\",\"Example Supplier\",\"Example Product\"],\"mssp_customer_id\":null,\"name\":\"Example Stack\"}": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "feed_id": "33333333-3333-4333-8333-333333333333",
+    "name": "Example Stack",
+    "mssp_customer_id": null,
+    "keywords_added": 3
+   }
+  },
+  "POST /keywords {\"keyword\":\"Example Vendor\",\"mssp_customer_id\":null}": {
+   "status": 201,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "keyword": "Example Vendor",
+    "entity_type": null,
+    "is_custom": false,
+    "paused": false,
+    "mssp_customer_id": null
    }
   }
  }

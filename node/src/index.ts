@@ -25,6 +25,11 @@ export const VERSION: string = (() => {
 
 const ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 
+/** Reads by default; a tool that changes the account overrides it in tools.json. */
+export function annotationsFor(t: { annotations?: Record<string, boolean | undefined> }) {
+  return { ...ANNOTATIONS, ...(t.annotations || {}) };
+}
+
 function errorResult(text: string) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
@@ -37,7 +42,7 @@ export function buildServer(client: ThreatClusterClient): Server {
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: toolSpecs().map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema,
-      annotations: ANNOTATIONS })),
+      annotations: annotationsFor(t) })),
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (req) => {

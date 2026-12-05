@@ -1,0 +1,29 @@
+{
+ "seq": 48,
+ "id": "create_feed",
+ "name": "create_feed",
+ "args": {
+  "name": "Example Stack",
+  "keywords": "Example Vendor, Example Supplier, Example Product"
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "create_feed",
+   "as_of": "2026-12-05T18:43:10Z",
+   "cost": 1,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "created": true,
+   "feed_id": "33333333-3333-4333-8333-333333333333",
+   "name": "Example Stack",
+   "keywords_added": 3,
+   "customer_id": null,
+   "note": "Read it with my_feed (feed=\"Example Stack\")."
+  }
+ }
+}

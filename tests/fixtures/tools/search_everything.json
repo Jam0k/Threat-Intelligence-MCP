@@ -11,10 +11,10 @@
   "text": null,
   "structured": {
    "tool": "search_everything",
-   "as_of": "2026-12-05T18:20:45Z",
+   "as_of": "2026-12-05T18:42:48Z",
    "cost": 5,
    "budget": {
-    "remaining": 39646,
+    "remaining": 39591,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },

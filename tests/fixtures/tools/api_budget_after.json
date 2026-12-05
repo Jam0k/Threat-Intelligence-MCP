@@ -1,5 +1,5 @@
 {
- "seq": 41,
+ "seq": 49,
  "id": "api_budget_after",
  "name": "api_budget",
  "args": {},
@@ -8,7 +8,7 @@
   "text": null,
   "structured": {
    "tool": "api_budget",
-   "as_of": "2026-12-05T18:21:05Z",
+   "as_of": "2026-12-05T18:43:10Z",
    "cost": 0,
    "budget": {
     "remaining": 90,
@@ -17,7 +17,7 @@
    },
    "key_configured": true,
    "key_source": "env",
-   "api_base": "http://127.0.0.1:38057/api/public/v1",
+   "api_base": "http://127.0.0.1:38469/api/public/v1",
    "account": {
     "plan": "starter",
     "rate_limit": "60/minute",
@@ -49,13 +49,13 @@
     "pack_balance": null
    },
    "session": {
-    "started_at": "2026-12-05T18:20:38Z",
-    "api_calls": 70,
-    "credits_spent": 59,
-    "requests_last_minute": 70
+    "started_at": "2026-12-05T18:42:40Z",
+    "api_calls": 82,
+    "credits_spent": 71,
+    "requests_last_minute": 82
    },
    "last_response": {
-    "at": "2026-12-05T18:21:05Z",
+    "at": "2026-12-05T18:43:10Z",
     "status": 200
    },
    "last_error": null,

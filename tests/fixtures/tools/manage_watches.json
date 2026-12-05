@@ -1,0 +1,52 @@
+{
+ "seq": 41,
+ "id": "manage_watches",
+ "name": "manage_watches",
+ "args": {
+  "add": [
+   "Example Vendor",
+   "Example Supplier"
+  ],
+  "remove": [
+   "Old Topic"
+  ]
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "manage_watches",
+   "as_of": "2026-12-05T18:43:10Z",
+   "cost": 3,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "added": [
+    "Example Vendor"
+   ],
+   "already_watched": [
+    "Example Supplier"
+   ],
+   "removed": [
+    "Old Topic"
+   ],
+   "customer_id": null,
+   "watching": [
+    {
+     "topic": "Example Supplier",
+     "type": "company",
+     "active": true
+    },
+    {
+     "topic": "Example Vendor",
+     "type": null,
+     "active": true
+    }
+   ],
+   "active_count": 2,
+   "note": "Watched topics drive my_feed, the daily digest and the account's feed alerts. A paused topic is saved but over the plan's cap, so it does not match until there is room."
+  }
+ }
+}

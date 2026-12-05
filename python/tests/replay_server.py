@@ -29,11 +29,25 @@ KEEP_HEADERS = ("content-type", "x-request-cost", "x-ratelimit-limit", "x-rateli
 VOLATILE_PARAMS = {"since"}
 
 
-def canonical_key(path: str, query: str) -> str:
+def _canon(v):
+    """JSON with sorted keys and whole floats as ints, so python and node agree."""
+    if isinstance(v, dict):
+        return {k: _canon(v[k]) for k in sorted(v)}
+    if isinstance(v, list):
+        return [_canon(x) for x in v]
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    return v
+
+
+def canonical_key(path: str, query: str, method: str = "GET", body: bytes = b"") -> str:
     rel = path[len(API_PREFIX):] if path.startswith(API_PREFIX) else path
     # `since` is derived from the clock (my_alerts), so it never matches a recording.
     pairs = sorted((k, v) for k, v in parse_qsl(query, keep_blank_values=True) if k not in VOLATILE_PARAMS)
-    return f"GET {rel}" + ("?" + "&".join(f"{k}={v}" for k, v in pairs) if pairs else "")
+    key = f"{method} {rel}" + ("?" + "&".join(f"{k}={v}" for k, v in pairs) if pairs else "")
+    if body:
+        key += " " + json.dumps(_canon(json.loads(body)), separators=(",", ":"), ensure_ascii=False)
+    return key
 
 
 class RecordReplayServer:
@@ -68,7 +82,16 @@ class RecordReplayServer:
                 return
 
             def do_GET(self):
-                srv._handle(self)
+                srv._handle(self, "GET")
+
+            def do_POST(self):
+                srv._handle(self, "POST")
+
+            def do_PATCH(self):
+                srv._handle(self, "PATCH")
+
+            def do_DELETE(self):
+                srv._handle(self, "DELETE")
 
         self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
@@ -86,18 +109,22 @@ class RecordReplayServer:
         return f"http://127.0.0.1:{self._httpd.server_address[1]}{API_PREFIX}"
 
     # -- request handling ---------------------------------------------------
-    def _handle(self, h: BaseHTTPRequestHandler) -> None:
+    def _handle(self, h: BaseHTTPRequestHandler, method: str = "GET") -> None:
         parts = urlsplit(h.path)
-        key = canonical_key(parts.path, parts.query)
+        n = int(h.headers.get("Content-Length") or 0)
+        raw = h.rfile.read(n) if n else b""
+        key = canonical_key(parts.path, parts.query, method, raw)
         with self.lock:
             entry = self.cache.get(key)
         rel = parts.path[len(API_PREFIX):] if parts.path.startswith(API_PREFIX) else parts.path
-        if entry is None and self.mode == "record" and rel in self.synthetic:
-            entry = self.synthetic[rel]
+        syn_key = rel if method == "GET" else f"{method} {rel}"
+        if entry is None and self.mode == "record" and syn_key in self.synthetic:
+            entry = self.synthetic[syn_key]
             with self.lock:
                 self.cache[key] = entry
                 self.recorded.append(key)
-        if entry is None and self.mode == "record" and self.upstream:
+        # Writes are never forwarded: a recording must not change a real account.
+        if entry is None and self.mode == "record" and self.upstream and method == "GET":
             entry = self._forward(h, parts.path, parts.query)
             with self.lock:
                 self.cache[key] = entry

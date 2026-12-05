@@ -1,0 +1,63 @@
+{
+ "seq": 45,
+ "id": "create_cve_alert",
+ "name": "create_cve_alert",
+ "args": {
+  "name": "Example Vendor KEV",
+  "vendors": [
+   "Example Vendor"
+  ],
+  "kev_only": true,
+  "min_severity": "HIGH",
+  "cvss_min": 7
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "create_cve_alert",
+   "as_of": "2026-12-05T18:43:10Z",
+   "cost": 2,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "created": true,
+   "rule_id": "bbbbbbbb-0000-4000-8000-000000000002",
+   "kind": "cves",
+   "name": "Example Vendor KEV",
+   "filters": {
+    "vendors": [
+     "Example Vendor"
+    ],
+    "severity": [
+     "HIGH",
+     "CRITICAL"
+    ],
+    "cvss_min": 7,
+    "require_kev": true
+   },
+   "delivery": {
+    "in_app": true,
+    "email": true,
+    "webhooks": "every active webhook on the account"
+   },
+   "customer_id": null,
+   "preview": {
+    "window_days": 30,
+    "would_have_matched": 1,
+    "examples": [
+     {
+      "cve_id": "CVE-2026-0001",
+      "cvss": 9.8,
+      "in_kev": true,
+      "has_exploit": true,
+      "url": "https://threatcluster.io/entities/cve/CVE-2026-0001?utm_source=mcp&utm_medium=agent"
+     }
+    ]
+   },
+   "note": "Every filter set must match. It fires on new and updated CVEs from now on. my_rules lists it; delete_rule removes it."
+  }
+ }
+}

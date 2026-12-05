@@ -13,10 +13,10 @@
   "text": null,
   "structured": {
    "tool": "lookup_ioc",
-   "as_of": "2026-12-05T18:20:58Z",
+   "as_of": "2026-12-05T18:43:03Z",
    "cost": 1,
    "budget": {
-    "remaining": 39628,
+    "remaining": 39573,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },

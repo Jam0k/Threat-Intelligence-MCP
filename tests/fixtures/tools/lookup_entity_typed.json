@@ -11,10 +11,10 @@
   "text": null,
   "structured": {
    "tool": "lookup_entity",
-   "as_of": "2026-12-05T18:20:49Z",
+   "as_of": "2026-12-05T18:42:53Z",
    "cost": 2,
    "budget": {
-    "remaining": 39634,
+    "remaining": 39579,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },
@@ -22,11 +22,11 @@
    "entity": {
     "type": "apt_group",
     "value": "APT29",
-    "mentions": 80,
-    "cluster_count": 50,
-    "article_count": 81,
+    "mentions": 81,
+    "cluster_count": 51,
+    "article_count": 82,
     "first_seen": "2026-02-15",
-    "last_seen": "2026-12-03",
+    "last_seen": "2026-12-05",
     "url": "https://threatcluster.io/entities/apt-group/APT29?utm_source=mcp&utm_medium=agent"
    },
    "aliases": [
@@ -74,6 +74,12 @@
    ],
    "recent_articles": [
     {
+     "date": "2026-12-05",
+     "source": "Cryptopolitan",
+     "title": "Binance warns hackers could steal Android users' saved passwords",
+     "url": "https://www.cryptopolitan.com/binance-hackers-android-saved-passwords/"
+    },
+    {
      "date": "2026-12-03",
      "source": "Cybersecuritynews",
      "title": "Russian APT29-Linked Hackers Turn Hotel Wi",
@@ -96,12 +102,6 @@
      "source": "Pasqualepillitteri.It",
      "title": "iPhones hacked just by visiting a website, Telegram issues alert",
      "url": "https://pasqualepillitteri.it/en/news/37276/iphones-hacked-visiting-website-telegram-alert"
-    },
-    {
-     "date": "2026-11-25",
-     "source": "attack.mitre.org",
-     "title": "T1595.002 Active Scanning: Vulnerability Scanning",
-     "url": "https://attack.mitre.org/techniques/T1595/002/"
     }
    ],
    "related": {
@@ -109,9 +109,9 @@
      "APT28",
      "Cozy Bear",
      "Midnight Blizzard",
-     "Sandworm",
-     "Scattered Spider",
-     "APT41"
+     "Kimsuky",
+     "APT41",
+     "Sandworm"
     ],
     "ransomware_group": [
      "Qilin",
@@ -123,7 +123,7 @@
      "DarkGate",
      "DarkSword",
      "FIN13",
-     "Latrodectus"
+     "Agent Tesla"
     ],
     "tool": [
      "PowerShell",
@@ -151,8 +151,8 @@
      "Azure",
      "Democratic National Committee",
      "TV5Monde",
-     "America250",
-     "Okta"
+     "Okta",
+     "America250"
     ],
     "platform": [
      "Windows",
@@ -182,17 +182,17 @@
      "Malware",
      "Phishing",
      "Data Breach",
-     "Ransomware",
      "Supply Chain Attack",
+     "Ransomware",
      "Zero-day Exploit"
     ],
     "mitre_attack": [
      "T1059.001 - PowerShell",
      "T1071 - Application Layer Protocol",
-     "T1566 - Phishing",
      "T1566.002 - Spearphishing Link",
+     "T1566 - Phishing",
      "T1566.001 - Spearphishing Attachment",
-     "T1059 - Command and Scripting Interpreter"
+     "T1041 - Exfiltration Over C2 Channel"
     ]
    },
    "totals": {

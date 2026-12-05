@@ -251,6 +251,20 @@ export class ThreatClusterClient {
    *  ApiError for any non-2xx status, network failure or non-JSON body.
    *  null / undefined / "" params are dropped. */
   async get(path: string, params: Record<string, unknown> = {}): Promise<[Json, number]> {
+    return this.request("GET", path, params, null);
+  }
+
+  /** POST / PATCH / DELETE for the account tools (watches, rules, feeds).
+   *  Same errors and accounting as `get`. The body is sent as JSON. */
+  async send(method: string, path: string, params: Record<string, unknown> | null = null,
+             body: Record<string, unknown> | null = null): Promise<[Json, number]> {
+    if (!["POST", "PATCH", "DELETE"].includes(method)) throw new Error(`unsupported method ${method}`);
+    return this.request(method, path, params || {}, body);
+  }
+
+  private async request(method: string, path: string, params: Record<string, unknown> | null,
+                        payload: Record<string, unknown> | null): Promise<[Json, number]> {
+    params = params || {};
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) {
       if (v === null || v === undefined || v === "") continue;
@@ -260,12 +274,13 @@ export class ThreatClusterClient {
     const url = this.base + path + (q ? "?" + q : "");
     let resp: Response;
     try {
-      resp = await this.fetchImpl(url, {
-        method: "GET",
-        headers: { "User-Agent": this.userAgent, Accept: "application/json", ...this.authHeaders() },
-        redirect: "manual",
-        signal: AbortSignal.timeout(this.timeoutMs),
-      });
+      const headers: Record<string, string> = { "User-Agent": this.userAgent, Accept: "application/json", ...this.authHeaders() };
+      const init: RequestInit = { method, headers, redirect: "manual", signal: AbortSignal.timeout(this.timeoutMs) };
+      if (method !== "GET" && payload !== null && payload !== undefined) {
+        headers["Content-Type"] = "application/json";
+        init.body = JSON.stringify(payload);
+      }
+      resp = await this.fetchImpl(url, init);
     } catch (e: any) {
       const isTimeout = e && (e.name === "TimeoutError" || e.name === "AbortError");
       const err = isTimeout

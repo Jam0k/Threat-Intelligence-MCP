@@ -17,11 +17,30 @@ export const ENTRY = join(HERE, "..", "dist", "index.js");
 export const SPEC = JSON.parse(readFileSync(join(ROOT, "tools", "tools.json"), "utf8"));
 const API_PREFIX = "/api/public/v1";
 
-export function canonicalKey(pathname, search) {
+/** Key order of python sorted(): by code point (JS default sort is by UTF-16 unit). */
+function sortedKeys(o) {
+  return Object.keys(o).sort((a, b) => {
+    const x = Array.from(a).map((c) => c.codePointAt(0)), y = Array.from(b).map((c) => c.codePointAt(0));
+    for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] - y[i];
+    return x.length - y.length;
+  });
+}
+
+/** python replay_server._canon + json.dumps(separators=(",", ":"), ensure_ascii=False):
+ *  keys sorted recursively, compact; whole floats are already ints after JSON.parse. */
+function canonJson(v) {
+  if (Array.isArray(v)) return "[" + v.map(canonJson).join(",") + "]";
+  if (v && typeof v === "object") return "{" + sortedKeys(v).map((k) => JSON.stringify(k) + ":" + canonJson(v[k])).join(",") + "}";
+  return JSON.stringify(v);
+}
+
+export function canonicalKey(pathname, search, method = "GET", body = "") {
   const rel = pathname.startsWith(API_PREFIX) ? pathname.slice(API_PREFIX.length) : pathname;
   const pairs = [...new URLSearchParams(search).entries()].filter(([k]) => k !== "since") // clock-derived (my_alerts), never matches a recording
    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
-  return `GET ${rel}` + (pairs.length ? "?" + pairs.map(([k, v]) => `${k}=${v}`).join("&") : "");
+  let key = `${method} ${rel}` + (pairs.length ? "?" + pairs.map(([k, v]) => `${k}=${v}`).join("&") : "");
+  if (body && body.length) key += " " + canonJson(JSON.parse(body));
+  return key;
 }
 
 function listen(server) {
@@ -33,9 +52,12 @@ export async function startReplayServer() {
   const data = JSON.parse(readFileSync(join(FIXTURES, "api.json"), "utf8")).responses;
   const misses = [];
   const hits = [];
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     const u = new URL(req.url, "http://x");
-    const key = canonicalKey(u.pathname, u.search);
+    const chunks = [];
+    for await (const ch of req) chunks.push(ch);
+    const raw = Buffer.concat(chunks).toString("utf8");
+    const key = canonicalKey(u.pathname, u.search, req.method || "GET", raw);
     const entry = data[key];
     if (!entry) {
       misses.push(key);

@@ -1,0 +1,13 @@
+{
+ "seq": 44,
+ "id": "create_alert_rule_empty",
+ "name": "create_alert_rule",
+ "args": {
+  "name": "nothing"
+ },
+ "expected": {
+  "is_error": true,
+  "text": "invalid arguments for create_alert_rule: give at least one thing to match: companies, products, actors, ransomware_groups, malware, attack_types, countries, industries or keywords",
+  "structured": null
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "seq": 43,
+ "id": "create_alert_rule",
+ "name": "create_alert_rule",
+ "args": {
+  "name": "Example Vendor news",
+  "companies": [
+   "Example Vendor"
+  ]
+ },
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "create_alert_rule",
+   "as_of": "2026-12-05T18:43:10Z",
+   "cost": 2,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "created": true,
+   "rule_id": "aaaaaaaa-0000-4000-8000-000000000001",
+   "kind": "stories",
+   "name": "Example Vendor news",
+   "match": "any",
+   "conditions": [
+    {
+     "type": "company",
+     "value": "Example Vendor"
+    }
+   ],
+   "delivery": {
+    "in_app": true,
+    "email": true,
+    "webhooks": "every active webhook on the account"
+   },
+   "customer_id": null,
+   "preview": {
+    "window_days": 7,
+    "would_have_matched": 1,
+    "examples": [
+     {
+      "title": "Example Vendor patches actively exploited VPN flaw",
+      "threat_score": 81.5,
+      "date": "2026-12-03",
+      "url": "https://threatcluster.io/cluster/00000001?utm_source=mcp&utm_medium=agent"
+     }
+    ]
+   },
+   "note": "It fires on new incidents from now on. my_rules lists it; delete_rule removes it."
+  }
+ }
+}

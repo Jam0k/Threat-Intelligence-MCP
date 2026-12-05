@@ -10,7 +10,7 @@
   "text": null,
   "structured": {
    "tool": "daily_brief",
-   "as_of": "2026-12-05T18:21:05Z",
+   "as_of": "2026-12-05T18:43:10Z",
    "cost": 5,
    "budget": {
     "remaining": 90,
@@ -112,38 +112,6 @@
      "url": "https://threatcluster.io/cluster/cisa-orders-three-day-federal-patch-for-two-ping-identity-pi-a83a2590?utm_source=mcp&utm_medium=agent"
     },
     {
-     "cluster_id": "bbf4b964-0ece-485d-ae55-d78d9391712c",
-     "short_id": "9391712c",
-     "title": "Bordeaux University Hospital data breach exposes records of about 4 million patients",
-     "date": "2026-12-04",
-     "threat_score": 74.68614,
-     "article_count": 0,
-     "summary": "Le Monde reports a cyberattack on the Bordeaux University Hospital (CHU de Bordeaux), detected on 23 November, led to personal and health data of nearly 4 million patients being published on the dark web. The hospital in…",
-     "sources": [
-      "www.sudouest.fr",
-      "www.lemonde.fr",
-      "www.ledauphine.com"
-     ],
-     "entities": {
-      "company": [
-       "CHU Bordeaux",
-       "CHU De Bordeaux",
-       "CHU De La Guadeloupe"
-      ],
-      "country": [
-       "France"
-      ],
-      "attack_type": [
-       "Data Breach",
-       "Phishing"
-      ],
-      "mitre_attack": [
-       "T1566.002 - Spearphishing Link"
-      ]
-     },
-     "url": "https://threatcluster.io/cluster/bordeaux-university-hospital-data-breach-exposes-records-of--9391712c?utm_source=mcp&utm_medium=agent"
-    },
-    {
      "cluster_id": "5e5d6212-c38b-479b-ac28-f4b48adc3a5e",
      "short_id": "8adc3a5e",
      "title": "ShinyHunters Claims Theft of FBI Workforce Data; Threatens Leak Within Four Days",
@@ -170,6 +138,92 @@
       ]
      },
      "url": "https://threatcluster.io/cluster/shinyhunters-claims-theft-of-fbi-workforce-data-threatens-le-8adc3a5e?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "94fdf157-ebee-42cf-8b36-48be0e9502eb",
+     "short_id": "0e9502eb",
+     "title": "G.SKILL Website Hijacked to Serve Backdoor Malware via Software Downloads",
+     "date": "2026-12-04",
+     "threat_score": 70.05444,
+     "article_count": 8,
+     "summary": "Download links on G.SKILL's official website (gskill.com) for Trident Z Lighting Control, Trident Z5, Ripjaws M5 and Ripjaws KM570 RGB keyboard software were reportedly altered to point to the external domain gskill[.]cf…",
+     "sources": [
+      "Uk.Pcmag",
+      "Bleepingcomputer"
+     ],
+     "entities": {
+      "malware": [
+       "Hijackloader"
+      ],
+      "tool": [
+       "Twake Desktop",
+       "UBlock Origin"
+      ],
+      "company": [
+       "G.Skill",
+       "Twake",
+       "Twake Desktop"
+      ],
+      "platform": [
+       "Windows"
+      ],
+      "attack_type": [
+       "Backdoor",
+       "Malware",
+       "Supply Chain Attack",
+       "Trojan"
+      ],
+      "mitre_attack": [
+       "T1036 - Masquerading",
+       "T1059 - Command And Scripting Interpreter",
+       "T1071 - Application Layer Protocol",
+       "T1195 - Supply Chain Compromise",
+       "T1547 - Boot Or Logon Autostart Execution",
+       "T1574 - Hijack Execution Flow"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/gskill-website-hijacked-to-serve-backdoor-malware-via-softwa-0e9502eb?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "cbfb1ec7-7b6d-457b-a725-91d214c412ed",
+     "short_id": "14c412ed",
+     "title": "G.SKILL download links hijacked to distribute Windows backdoor via fake domain",
+     "date": "2026-12-05",
+     "threat_score": 68.56558,
+     "article_count": 0,
+     "summary": "Unknown attackers manipulated download links on the official G.SKILL website, redirecting users to the external domain gskill[.]cfd, which was reportedly registered on 1 December. The malicious installers were distribute…",
+     "sources": [
+      "www.notebookcheck.com",
+      "www.ghacks.net"
+     ],
+     "entities": {
+      "malware": [
+       "Hijackloader"
+      ],
+      "tool": [
+       "Microsoft Defender Offline Tool",
+       "Twake Desktop"
+      ],
+      "company": [
+       "G.Skill"
+      ],
+      "platform": [
+       "Windows"
+      ],
+      "attack_type": [
+       "Malware",
+       "Supply Chain Attack",
+       "Trojan"
+      ],
+      "mitre_attack": [
+       "T1041 - Exfiltration Over C2 Channel",
+       "T1059 - Command And Scripting Interpreter",
+       "T1071 - Application Layer Protocol",
+       "T1195 - Supply Chain Compromise",
+       "T1547 - Boot Or Logon Autostart Execution"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/gskill-download-links-hijacked-to-distribute-windows-backdoo-14c412ed?utm_source=mcp&utm_medium=agent"
     },
     {
      "cluster_id": "048524af-a84b-40f7-b761-be839933804c",
@@ -300,54 +354,6 @@
       ]
      },
      "url": "https://threatcluster.io/cluster/chinese-state-hackers-reportedly-used-ai-to-breach-several-u-f9163f34?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "cluster_id": "4717bc75-8d2f-4527-b5ed-255d0bb60973",
-     "short_id": "0bb60973",
-     "title": "ARTEX AI Pentesting Framework Used in Multi-Target Latin America Intrusion Campaign",
-     "date": "2026-12-05",
-     "threat_score": 65.942855,
-     "article_count": 2,
-     "summary": "Atos Threat Research (TRC) reports an intrusion cluster built on ARTEX, an open-source, model-agnostic agentic-AI penetration-testing framework, operating from infrastructure on AS154177 (LIGHT NODE LIMITED). The activit…",
-     "sources": [
-      "Esecurityplanet",
-      "Atos.Ai"
-     ],
-     "entities": {
-      "tool": [
-       "Artex",
-       "Cairn",
-       "CyberStrikeAI",
-       "PentAGI",
-       "RedAmon"
-      ],
-      "company": [
-       "Arctic Wolf",
-       "Cloud Security Alliance"
-      ],
-      "platform": [
-       "PHP"
-      ],
-      "country": [
-       "Argentina",
-       "Brazil",
-       "Paraguay"
-      ],
-      "industry": [
-       "Government",
-       "Technology"
-      ],
-      "attack_type": [
-       "Credential Stuffing",
-       "Sql Injection"
-      ],
-      "mitre_attack": [
-       "T1134 - Access Token Manipulation",
-       "T1505.003 - Web Shell",
-       "T1557.001 - Llmnr/nbt-ns Poisoning And SMB Relay"
-      ]
-     },
-     "url": "https://threatcluster.io/cluster/artex-ai-pentesting-framework-used-in-multi-target-latin-ame-0bb60973?utm_source=mcp&utm_medium=agent"
     }
    ],
    "early_warning": [],
@@ -381,27 +387,17 @@
     }
    ],
    "ransomware": {
-    "listings_in_period": 138,
+    "listings_in_period": 113,
     "most_active_groups": [
-     {
-      "group": "n0n",
-      "victims": 44,
-      "url": "https://threatcluster.io/dark-web/group/n0n?utm_source=mcp&utm_medium=agent"
-     },
      {
       "group": "thegentlemen",
       "victims": 44,
       "url": "https://threatcluster.io/dark-web/group/thegentlemen?utm_source=mcp&utm_medium=agent"
      },
      {
-      "group": "alduin",
-      "victims": 16,
-      "url": "https://threatcluster.io/dark-web/group/alduin?utm_source=mcp&utm_medium=agent"
-     },
-     {
-      "group": "h4x0r laab",
-      "victims": 11,
-      "url": "https://threatcluster.io/dark-web/group/h4x0r%20laab?utm_source=mcp&utm_medium=agent"
+      "group": "n0n",
+      "victims": 43,
+      "url": "https://threatcluster.io/dark-web/group/n0n?utm_source=mcp&utm_medium=agent"
      },
      {
       "group": "qilin",
@@ -409,9 +405,19 @@
       "url": "https://threatcluster.io/dark-web/group/qilin?utm_source=mcp&utm_medium=agent"
      },
      {
+      "group": "h4x0r laab",
+      "victims": 2,
+      "url": "https://threatcluster.io/dark-web/group/h4x0r%20laab?utm_source=mcp&utm_medium=agent"
+     },
+     {
       "group": "kotik",
       "victims": 2,
       "url": "https://threatcluster.io/dark-web/group/kotik?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "group": "payoutsking",
+      "victims": 2,
+      "url": "https://threatcluster.io/dark-web/group/payoutsking?utm_source=mcp&utm_medium=agent"
      }
     ],
     "filters": {

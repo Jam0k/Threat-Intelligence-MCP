@@ -10,9 +10,11 @@ PUBLIC_ENDPOINTS = {  # GET endpoints of the public API this server may use
     # Dec 2026 (v0.3.0)
     "/iocs/lookup", "/iocs/feed", "/early-warning", "/breaking", "/darkweb/ransomware/group/{group_name}",
     "/darkweb/trends", "/entities/{type}/{value}/related", "/feeds", "/feed", "/alerts", "/darkweb/keyword-hits",
-    "/mssp/customers", "/me",
+    "/mssp/customers", "/me", "/keywords", "/alert-rules", "/cve-alerts",
 }
-EXPECTED_TOOLS = ["search_threats", "search_everything", "newest_threats", "daily_brief", "early_signals", "get_threat", "lookup_ioc", "recent_iocs", "lookup_entity", "related_entities", "get_vulnerability", "exploited_vulnerabilities", "leak_site_victims", "ransomware_group", "ransomware_trends", "watch_hits", "trending_entities", "my_feed", "my_alerts", "list_customers", "api_budget"]
+WRITE_ENDPOINTS = {"/keywords", "/keywords/{keyword}", "/alert-rules", "/alert-rules/{rule_uuid}/test", "/cve-alerts", "/cve-alerts/{rule_uuid}/test",
+                   "/alert-rules/{rule_uuid}", "/cve-alerts/{rule_uuid}", "/feeds"}
+EXPECTED_TOOLS = ["search_threats", "search_everything", "newest_threats", "daily_brief", "early_signals", "get_threat", "lookup_ioc", "recent_iocs", "lookup_entity", "related_entities", "get_vulnerability", "exploited_vulnerabilities", "leak_site_victims", "ransomware_group", "ransomware_trends", "watch_hits", "trending_entities", "my_feed", "my_alerts", "list_customers", "manage_watches", "create_alert_rule", "create_cve_alert", "my_rules", "delete_rule", "create_feed", "api_budget"]
 
 
 def test_copies_are_identical(root):
@@ -53,8 +55,11 @@ def test_tools_well_formed(spec):
         assert isinstance(t["credits_max"], int)
         for ep in t["endpoints"]:
             method, path = ep.split(" ", 1)
-            assert method == "GET"
-            assert path.split("?")[0] in PUBLIC_ENDPOINTS, ep
+            if method == "GET":
+                assert path.split("?")[0] in PUBLIC_ENDPOINTS, ep
+            else:  # only the account tools write, and they say so
+                assert method in ("POST", "DELETE") and path.split("?")[0] in WRITE_ENDPOINTS, ep
+                assert t["annotations"]["readOnlyHint"] is False, t["name"]
 
 
 def test_prompt_template_placeholders(spec):

@@ -12,10 +12,10 @@
   "text": null,
   "structured": {
    "tool": "early_signals",
-   "as_of": "2026-12-05T18:20:59Z",
+   "as_of": "2026-12-05T18:43:04Z",
    "cost": 1,
    "budget": {
-    "remaining": 39624,
+    "remaining": 39569,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },

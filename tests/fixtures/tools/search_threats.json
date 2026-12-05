@@ -12,10 +12,10 @@
   "text": null,
   "structured": {
    "tool": "search_threats",
-   "as_of": "2026-12-05T18:20:41Z",
+   "as_of": "2026-12-05T18:42:44Z",
    "cost": 2,
    "budget": {
-    "remaining": 39653,
+    "remaining": 39598,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },

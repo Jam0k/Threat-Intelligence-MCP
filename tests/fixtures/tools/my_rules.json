@@ -1,0 +1,46 @@
+{
+ "seq": 46,
+ "id": "my_rules",
+ "name": "my_rules",
+ "args": {},
+ "expected": {
+  "is_error": false,
+  "text": null,
+  "structured": {
+   "tool": "my_rules",
+   "as_of": "2026-12-05T18:43:10Z",
+   "cost": 2,
+   "budget": {
+    "remaining": 90,
+    "limit": 100,
+    "resets_at": "2026-12-06T00:00:00Z"
+   },
+   "customer_id": null,
+   "count": 2,
+   "rules": [
+    {
+     "rule_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "kind": "stories",
+     "name": "Example Vendor news",
+     "active": true,
+     "follows_feed": false,
+     "conditions": [
+      {
+       "type": "company",
+       "value": "Example Vendor"
+      }
+     ],
+     "created": "2026-12-05"
+    },
+    {
+     "rule_id": "bbbbbbbb-0000-4000-8000-000000000002",
+     "kind": "cves",
+     "name": "Example Vendor KEV",
+     "active": true,
+     "follows_feed": false,
+     "created": "2026-12-05"
+    }
+   ]
+  }
+ }
+}

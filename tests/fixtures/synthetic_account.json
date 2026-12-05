@@ -251,6 +251,247 @@
     "limit": 25,
     "offset": 0
    }
+  },
+  "POST /alert-rules": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "success": true,
+    "rule": {
+     "rule_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+     "uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+     "name": "Example Vendor news",
+     "is_active": true
+    }
+   }
+  },
+  "POST /alert-rules/aaaaaaaa-0000-4000-8000-000000000001/test": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rule_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+    "rule_name": "Example Vendor news",
+    "window_days": 7,
+    "description": "company is Example Vendor",
+    "matching_clusters": [
+     {
+      "cluster_id": "00000000-0000-4000-8000-000000000001",
+      "title": "Example Vendor patches actively exploited VPN flaw",
+      "threat_score": 81.5,
+      "created_at": "2026-12-03T09:00:00+00:00"
+     }
+    ],
+    "total_matches": 1
+   }
+  },
+  "POST /cve-alerts": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "success": true,
+    "rule": {
+     "rule_uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+     "uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+     "name": "Example Vendor KEV",
+     "is_active": true
+    }
+   }
+  },
+  "POST /cve-alerts/bbbbbbbb-0000-4000-8000-000000000002/test": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rule_uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+    "preview_window_days": 30,
+    "description": "vendor is Example Vendor and in KEV",
+    "matches": [
+     {
+      "cve_id": "CVE-2026-0001",
+      "cvss_v3_score": 9.8,
+      "in_kev": true,
+      "has_exploit": true,
+      "published_date": "2026-11-20"
+     }
+    ],
+    "match_count": 1
+   }
+  },
+  "/alert-rules": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rules": [
+     {
+      "rule_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+      "uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+      "name": "Example Vendor news",
+      "is_active": true,
+      "source_feed_id": null,
+      "created_at": "2026-12-05T10:00:00+00:00",
+      "conditions": [
+       {
+        "entity_type": "company",
+        "entity_value": "Example Vendor",
+        "match_type": "exact"
+       }
+      ],
+      "logic_operator": "OR"
+     }
+    ],
+    "count": 1
+   }
+  },
+  "/cve-alerts": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rules": [
+     {
+      "rule_uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+      "uuid": "bbbbbbbb-0000-4000-8000-000000000002",
+      "name": "Example Vendor KEV",
+      "is_active": true,
+      "source_feed_id": null,
+      "created_at": "2026-12-05T10:01:00+00:00"
+     }
+    ],
+    "count": 1
+   }
+  },
+  "DELETE /alert-rules/aaaaaaaa-0000-4000-8000-000000000001": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "rule_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+    "deleted": true
+   }
+  },
+  "POST /feeds": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "feed_id": "33333333-3333-4333-8333-333333333333",
+    "name": "Example Stack",
+    "mssp_customer_id": null,
+    "keywords_added": 3
+   }
+  },
+  "/keywords": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "keywords": [
+     {
+      "keyword": "Example Supplier",
+      "entity_type": "company",
+      "is_active": true
+     },
+     {
+      "keyword": "Old Topic",
+      "entity_type": null,
+      "is_active": true
+     }
+    ],
+    "count": 2,
+    "active": 2,
+    "mssp_customer_id": null
+   }
+  },
+  "POST /keywords": {
+   "status": 201,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "keyword": "Example Vendor",
+    "entity_type": null,
+    "is_custom": false,
+    "paused": false,
+    "mssp_customer_id": null
+   }
+  },
+  "DELETE /keywords/Old%20Topic": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "100",
+    "x-ratelimit-remaining": "90",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "keyword": "Old Topic",
+    "removed": true
+   }
   }
  }
 }

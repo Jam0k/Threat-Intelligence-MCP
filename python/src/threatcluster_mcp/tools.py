@@ -89,7 +89,7 @@ def _check(name: str, ps: dict, v: Any) -> Any:
     if t == "array":
         if isinstance(v, str):
             # "a, b c" for a list of strings: agents often send one string.
-            v = [x for x in re.split(r"[\s,;]+", v) if x] if (ps.get("items") or {}).get("type") == "string" else v
+            v = split_list(v) if (ps.get("items") or {}).get("type") == "string" else v
         if not isinstance(v, list):
             raise ToolInputError(f"argument '{name}' must be a list")
         mn = ps.get("minItems")
@@ -101,6 +101,21 @@ def _check(name: str, ps: dict, v: Any) -> Any:
         items = ps.get("items")
         return [_check(f"{name}[{i}]", items, x) for i, x in enumerate(v)] if items else list(v)
     return v
+
+
+_TOKEN_RE = re.compile(r"^(?:cve-\d{4}-\d+|[0-9a-f]{32,128}|\S*[.:\[\]]\S*)$", re.I)
+
+
+def split_list(v: str) -> list[str]:
+    """One string sent for a list. Commas, semicolons and newlines always
+    separate; spaces separate only when every piece looks like an indicator or
+    a CVE id ("1.2.3.4 evil[.]com"), so "Palo Alto, Okta" stays two topics."""
+    parts = [x.strip() for x in re.split(r"[,;\n]+", v) if x.strip()]
+    out: list[str] = []
+    for p in parts:
+        toks = p.split()
+        out.extend(toks if len(toks) > 1 and all(_TOKEN_RE.match(t) for t in toks) else [p])
+    return out
 
 
 def validate_args(schema: dict, args: Any, aliases: Optional[dict] = None) -> dict:
@@ -444,14 +459,26 @@ class ToolRunner:
                 notices.append(n)
             return body, c
 
+        orig_send = self.client.send
+
+        async def tapped_send(method: str, path: str, params: Optional[dict[str, Any]] = None,
+                              body: Optional[dict[str, Any]] = None) -> tuple[Any, int]:
+            out, c = await orig_send(method, path, params, body)
+            n = out.get("notice") if isinstance(out, dict) else None
+            if isinstance(n, dict) and n.get("message") and all(x.get("message") != n["message"] for x in notices):
+                notices.append(n)
+            return out, c
+
         self.client.get = tapped  # type: ignore[method-assign]
+        self.client.send = tapped_send  # type: ignore[method-assign]
         try:
             data, cost = await fn(**args)
         finally:
-            try:
-                del self.client.get
-            except AttributeError:
-                pass
+            for attr in ("get", "send"):
+                try:
+                    delattr(self.client, attr)
+                except AttributeError:
+                    pass
         result: dict[str, Any] = {"tool": name, "as_of": now_iso(), "cost": cost, "budget": self.client.budget.brief()}
         result.update(data)
         if notices:
@@ -1218,6 +1245,191 @@ class ToolRunner:
                           for r in rows[:limit]],
             "note": "Pass customer_id to my_feed or my_alerts to work inside one customer's scope.",
         }, cost
+
+    # -- write tools (v0.4.0) ---------------------------------------------------------
+    # Watches, alert rules and saved feeds created from chat. Every one acts on
+    # the caller's own account (or one of its managed customers) and nothing
+    # else; deletes take an exact id or topic. Clients see readOnlyHint=false.
+
+    async def tool_manage_watches(self, add: Optional[list[str]] = None, remove: Optional[list[str]] = None,
+                                  customer_id: Optional[int] = None):
+        cur, cost = await self.client.get("/keywords", {"mssp_customer_id": customer_id})
+        rows = [{"topic": r.get("keyword"), "type": r.get("entity_type"), "active": r.get("is_active", True)}
+                for r in (cur.get("keywords") or []) if isinstance(r, dict) and r.get("keyword")]
+        report: dict[str, list[str]] = {"added": [], "paused": [], "already_watched": [], "removed": [], "not_watched": []}
+        for kw in [a.strip() for a in (add or []) if a and a.strip()][:25]:
+            if any(str(r["topic"]).lower() == kw.lower() for r in rows):
+                report["already_watched"].append(kw)
+                continue
+            body, c = await self.client.send("POST", "/keywords", None, {"keyword": kw, "mssp_customer_id": customer_id})
+            cost += c
+            paused = bool(body.get("paused"))
+            report["paused" if paused else "added"].append(kw)
+            rows.append({"topic": kw, "type": None, "active": not paused})
+        for kw in [r.strip() for r in (remove or []) if r and r.strip()]:
+            try:
+                _, c = await self.client.send("DELETE", f"/keywords/{quote(kw, safe='')}", {"mssp_customer_id": customer_id})
+                cost += c
+                report["removed"].append(kw)
+                rows = [r for r in rows if str(r["topic"]).lower() != kw.lower()]
+            except ApiError as e:
+                if e.status != 404:
+                    raise
+                cost += e.cost
+                report["not_watched"].append(kw)
+        out: dict[str, Any] = {k: v for k, v in report.items() if v}
+        out.update({
+            "customer_id": customer_id,
+            "watching": rows,
+            "active_count": sum(1 for r in rows if r["active"]),
+            "note": ("Watched topics drive my_feed, the daily digest and the account's feed alerts. "
+                     "A paused topic is saved but over the plan's cap, so it does not match until there is room."),
+        })
+        return out, cost
+
+    async def _preview(self, path: str, rule_id: str, kind: str) -> tuple[dict, int]:
+        try:
+            pv, c = await self.client.send("POST", f"{path}/{quote(rule_id, safe='')}/test")
+        except ApiError as e:
+            return {"error": e.message}, e.cost
+        if kind == "stories":
+            rows = [m for m in (pv.get("matching_clusters") or []) if isinstance(m, dict)]
+            return {"window_days": pv.get("window_days"), "would_have_matched": pv.get("total_matches"),
+                    "examples": [{"title": m.get("title"), "threat_score": m.get("threat_score"),
+                                  "date": date_only(m.get("created_at")),
+                                  "url": self.shape.cluster_url({"cluster_id": m.get("cluster_id")})} for m in rows[:5]]}, c
+        rows = [m for m in (pv.get("matches") or []) if isinstance(m, dict)]
+        return {"window_days": pv.get("preview_window_days"), "would_have_matched": pv.get("match_count"),
+                "examples": [{"cve_id": m.get("cve_id"), "cvss": m.get("cvss_v3_score"), "in_kev": m.get("in_kev"),
+                              "has_exploit": m.get("has_exploit"), "url": self.shape.cve_url(str(m.get("cve_id") or ""))}
+                             for m in rows[:5]]}, c
+
+    async def tool_create_alert_rule(self, name: str, companies: Optional[list[str]] = None,
+                                     products: Optional[list[str]] = None, actors: Optional[list[str]] = None,
+                                     ransomware_groups: Optional[list[str]] = None, malware: Optional[list[str]] = None,
+                                     attack_types: Optional[list[str]] = None, countries: Optional[list[str]] = None,
+                                     industries: Optional[list[str]] = None, keywords: Optional[list[str]] = None,
+                                     match: str = "any", email: bool = True, customer_id: Optional[int] = None):
+        conditions: list[dict] = []
+        for etype, vals, how in (("company", companies, "exact"), ("product", products, "exact"),
+                                 ("apt_group", actors, "exact"), ("ransomware_group", ransomware_groups, "exact"),
+                                 ("malware", malware, "exact"), ("attack_type", attack_types, "exact"),
+                                 ("country", countries, "exact"), ("industry", industries, "exact"),
+                                 ("custom", keywords, "contains")):
+            for v in vals or []:
+                if v and v.strip():
+                    conditions.append({"entity_type": etype, "entity_value": v.strip(), "match_type": how})
+        if not conditions:
+            raise ToolInputError("give at least one thing to match: companies, products, actors, ransomware_groups, "
+                                 "malware, attack_types, countries, industries or keywords")
+        body, cost = await self.client.send("POST", "/alert-rules", None, {
+            "name": name.strip()[:100], "logic_operator": "AND" if match == "all" else "OR",
+            "conditions": conditions[:50], "notify_email": email, "notify_webhook": True,
+            "mssp_customer_id": customer_id})
+        rule = body.get("rule") if isinstance(body.get("rule"), dict) else {}
+        rid = str(rule.get("rule_uuid") or rule.get("uuid") or "")
+        preview, c = await self._preview("/alert-rules", rid, "stories") if rid else ({}, 0)
+        cost += c
+        return {
+            "created": True, "rule_id": rid, "kind": "stories", "name": rule.get("name") or name,
+            "match": match, "conditions": [{"type": x["entity_type"], "value": x["entity_value"]} for x in conditions[:50]],
+            "delivery": {"in_app": True, "email": email, "webhooks": "every active webhook on the account"},
+            "customer_id": customer_id,
+            "preview": preview,
+            "note": "It fires on new incidents from now on. my_rules lists it; delete_rule removes it.",
+        }, cost
+
+    async def tool_create_cve_alert(self, name: str, vendors: Optional[list[str]] = None,
+                                    products: Optional[list[str]] = None, keywords: Optional[list[str]] = None,
+                                    min_severity: Optional[str] = None, cvss_min: Optional[int] = None,
+                                    epss_percentile_min: Optional[int] = None, kev_only: bool = False,
+                                    exploit_only: bool = False, ransomware_only: bool = False, email: bool = True,
+                                    customer_id: Optional[int] = None):
+        levels = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+        payload: dict[str, Any] = {"name": name.strip()[:100], "match_logic": "AND",
+                                   "notify_email": email, "notify_webhook": True, "notify_inapp": True,
+                                   "mssp_customer_id": customer_id}
+        for k, v in (("vendors", vendors), ("products", products), ("keywords", keywords)):
+            vv = [x.strip() for x in (v or []) if x and x.strip()]
+            if vv:
+                payload[k] = vv
+        if min_severity:
+            payload["severity"] = levels[levels.index(min_severity.upper()):]
+        if cvss_min:
+            payload["cvss_min"] = cvss_min
+        if epss_percentile_min:
+            payload["epss_percentile_min"] = round(epss_percentile_min / 100, 2)
+        if kev_only:
+            payload["require_kev"] = True
+        if exploit_only:
+            payload["require_exploit"] = True
+        if ransomware_only:
+            payload["ransomware_use"] = ["Known"]
+        if not any(k in payload for k in ("vendors", "products", "keywords", "severity", "cvss_min",
+                                          "epss_percentile_min", "require_kev", "require_exploit", "ransomware_use")):
+            raise ToolInputError("give at least one filter: vendors, products, keywords, min_severity, cvss_min, "
+                                 "epss_percentile_min, kev_only, exploit_only or ransomware_only")
+        body, cost = await self.client.send("POST", "/cve-alerts", None, payload)
+        rule = body.get("rule") if isinstance(body.get("rule"), dict) else {}
+        rid = str(rule.get("rule_uuid") or rule.get("uuid") or "")
+        preview, c = await self._preview("/cve-alerts", rid, "cves") if rid else ({}, 0)
+        cost += c
+        filters = {k: v for k, v in payload.items() if k not in ("name", "match_logic", "notify_email", "notify_webhook",
+                                                                  "notify_inapp", "mssp_customer_id")}
+        return {
+            "created": True, "rule_id": rid, "kind": "cves", "name": rule.get("name") or name,
+            "filters": filters, "delivery": {"in_app": True, "email": email, "webhooks": "every active webhook on the account"},
+            "customer_id": customer_id, "preview": preview,
+            "note": "Every filter set must match. It fires on new and updated CVEs from now on. my_rules lists it; delete_rule removes it.",
+        }, cost
+
+    async def tool_my_rules(self, customer_id: Optional[int] = None):
+        cost = 0
+        rules: list[dict] = []
+        for path, kind in (("/alert-rules", "stories"), ("/cve-alerts", "cves")):
+            body, c = await self.client.get(path, {"mssp_customer_id": customer_id})
+            cost += c
+            for r in body.get("rules") or []:
+                if not isinstance(r, dict):
+                    continue
+                rules.append({"rule_id": r.get("rule_uuid") or r.get("uuid"), "kind": kind, "name": r.get("name"),
+                              "active": r.get("is_active"), "follows_feed": r.get("source_feed_id") is not None,
+                              "conditions": r.get("conditions") if kind == "stories" else None,
+                              "created": date_only(r.get("created_at"))})
+        for r in rules:
+            if r["conditions"] is None:
+                del r["conditions"]
+            else:
+                r["conditions"] = [{"type": c.get("entity_type"), "value": c.get("entity_value")}
+                                   for c in r["conditions"] if isinstance(c, dict)][:20]
+        return {"customer_id": customer_id, "count": len(rules), "rules": rules}, cost
+
+    async def tool_delete_rule(self, rule_id: str, kind: Optional[str] = None):
+        rid = rule_id.strip()
+        paths = {"stories": ["/alert-rules"], "cves": ["/cve-alerts"]}.get(kind or "", ["/alert-rules", "/cve-alerts"])
+        cost = 0
+        for path in paths:
+            try:
+                _, c = await self.client.send("DELETE", f"{path}/{quote(rid, safe='')}")
+                cost += c
+                return {"deleted": True, "rule_id": rid, "kind": "stories" if path == "/alert-rules" else "cves",
+                        "note": "Alerts it already sent stay in my_alerts."}, cost
+            except ApiError as e:
+                if e.status != 404:
+                    raise
+                cost += e.cost
+        raise ToolInputError(f"no rule with id '{rid}' on this account; my_rules lists the ids")
+
+    async def tool_create_feed(self, name: str, keywords: list[str], description: Optional[str] = None,
+                               customer_id: Optional[int] = None):
+        kws = [k.strip() for k in keywords if k and k.strip()]
+        if not kws:
+            raise ToolInputError("give at least one keyword")
+        body, cost = await self.client.send("POST", "/feeds", None, {"name": name.strip()[:100], "keywords": kws[:50],
+                                                                     "description": description, "mssp_customer_id": customer_id})
+        return {"created": True, "feed_id": body.get("feed_id"), "name": body.get("name") or name,
+                "keywords_added": body.get("keywords_added"), "customer_id": customer_id,
+                "note": f"Read it with my_feed (feed=\"{body.get('name') or name}\")."}, cost
 
     # -- daily_brief -----------------------------------------------------------------
     async def tool_daily_brief(self, period: str = "24h", country: Optional[str] = None, sector: Optional[str] = None,

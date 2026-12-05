@@ -15,10 +15,10 @@
   "text": null,
   "structured": {
    "tool": "trending_entities",
-   "as_of": "2026-12-05T18:20:52Z",
+   "as_of": "2026-12-05T18:42:56Z",
    "cost": 1,
    "budget": {
-    "remaining": 39631,
+    "remaining": 39576,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },

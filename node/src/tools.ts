@@ -43,6 +43,8 @@ const ToolSchema = z.object({
   endpoints: z.array(z.string()),
   credits: z.string(),
   credits_max: z.number().int().nonnegative(),
+  annotations: z.object({ readOnlyHint: z.boolean().optional(), destructiveHint: z.boolean().optional(),
+    idempotentHint: z.boolean().optional(), openWorldHint: z.boolean().optional() }).strict().optional(),
   arg_aliases: z.record(z.string(), z.string().nullable()).optional(),
 }).strict();
 
@@ -139,7 +141,7 @@ function check(name: string, ps: PropertySpec, v: unknown): unknown {
   if (t === "array") {
     if (typeof v === "string") {
       // "a, b c" for a list of strings: agents often send one string.
-      v = ps.items && ps.items.type === "string" ? v.split(/[\s,;]+/).filter((x) => x) : v;
+      v = ps.items && ps.items.type === "string" ? splitList(v) : v;
     }
     if (!Array.isArray(v)) throw new ToolInputError(`argument '${name}' must be a list`);
     if (ps.minItems !== undefined && ps.minItems !== null && v.length < ps.minItems) {
@@ -158,6 +160,22 @@ function check(name: string, ps: PropertySpec, v: unknown): unknown {
  * `aliases` (the tool's `arg_aliases` in tools.json) renames argument names
  * agents commonly guess; an alias mapped to null drops the argument. An alias
  * never overrides the real argument when both are sent. */
+const TOKEN_RE = /^(?:cve-\d{4}-\d+|[0-9a-f]{32,128}|\S*[.:\[\]]\S*)$/i;
+
+/** One string sent for a list. Commas, semicolons and newlines always separate;
+ * spaces separate only when every piece looks like an indicator or a CVE id
+ * ("1.2.3.4 evil[.]com"), so "Palo Alto, Okta" stays two topics. */
+export function splitList(v: string): string[] {
+  const parts = v.split(/[,;\n]+/).map((x) => x.trim()).filter((x) => x);
+  const out: string[] = [];
+  for (const p of parts) {
+    const toks = p.split(/\s+/).filter((x) => x);
+    if (toks.length > 1 && toks.every((t) => TOKEN_RE.test(t))) out.push(...toks);
+    else out.push(p);
+  }
+  return out;
+}
+
 export function validateArgs(schema: ToolSpec["inputSchema"], args: unknown,
                              aliases?: Record<string, string | null> | null): Record<string, unknown> {
   if (args === null || args === undefined) args = {};
@@ -228,6 +246,8 @@ const truthy = (v: unknown): boolean => {
 };
 
 /** Python's str() for the scalars an API row can hold. */
+/** str(x) where x is a truthy-or-"" value: same as pyStr except "" stays "". */
+const pyStrOrEmpty = (v: unknown): string => (v === "" ? "" : pyStr(v));
 const pyStr = (v: unknown): string => (v === null || v === undefined ? "None" : v === true ? "True" : v === false ? "False" : String(v));
 
 /** Python's int() for a count field (number, numeric string or null). */
@@ -239,6 +259,11 @@ const pyInt = (v: unknown): number => {
 };
 
 /** Python's round(): half to even. */
+/** Python's round(x, 2) for the two-decimal values used here (e.g. 95 / 100). */
+export function pyRound2(x: number): number {
+  return pyRound(x * 100) / 100;
+}
+
 export function pyRound(x: number): number {
   const f = Math.floor(x);
   const d = x - f;
@@ -532,18 +557,29 @@ export class ToolRunner {
     // Collect each distinct notice the calls returned and pass it through.
     const notices: Record<string, unknown>[] = [];
     const client = this.client as any;
+    const collect = (body: unknown): void => {
+      const n = body && typeof body === "object" && !Array.isArray(body) ? (body as any).notice : null;
+      if (n && typeof n === "object" && n.message && notices.every((x) => x.message !== n.message)) notices.push(n);
+    };
     const orig = client.get;
     client.get = async (path: string, params: Record<string, unknown> = {}) => {
       const [body, c] = await orig.call(this.client, path, params);
-      const n = body && typeof body === "object" && !Array.isArray(body) ? (body as any).notice : null;
-      if (n && typeof n === "object" && n.message && notices.every((x) => x.message !== n.message)) notices.push(n);
+      collect(body);
       return [body, c];
+    };
+    const origSend = client.send;
+    client.send = async (method: string, path: string, params: Record<string, unknown> | null = null,
+                         body: Record<string, unknown> | null = null) => {
+      const [out, c] = await origSend.call(this.client, method, path, params, body);
+      collect(out);
+      return [out, c];
     };
     let data: Record<string, unknown>, cost: number;
     try {
       [data, cost] = (await fn.call(this, args)) as ToolResult;
     } finally {
       delete client.get;
+      delete client.send;
     }
     const result: Record<string, unknown> = { tool: name, as_of: nowIso(), cost, budget: this.client.budget.brief(), ...data };
     if (notices.length) result.notice = mergeNotices(notices);
@@ -1318,6 +1354,206 @@ export class ToolRunner {
         sector: g(r, "sector"), country: g(r, "country"), active: g(r, "is_active") })),
       note: "Pass customer_id to my_feed or my_alerts to work inside one customer's scope.",
     }, cost];
+  }
+
+  // -- write tools (v0.4.0) -------------------------------------------------------
+  // Watches, alert rules and saved feeds created from chat. Every one acts on
+  // the caller's own account (or one of its managed customers) and nothing
+  // else; deletes take an exact id or topic. Clients see readOnlyHint=false.
+
+  async tool_manage_watches(a: { add?: string[]; remove?: string[]; customer_id?: number }): Promise<ToolResult> {
+    const customerId = a.customer_id ?? null;
+    let [cur, cost] = await this.client.get("/keywords", { mssp_customer_id: customerId });
+    let rows: Array<{ topic: unknown; type: unknown; active: unknown }> = arr(g(cur, "keywords"))
+      .filter((r) => isObj(r) && truthy(g(r, "keyword")))
+      .map((r) => ({ topic: g(r, "keyword"), type: g(r, "entity_type"), active: getd(r, "is_active", true) }));
+    const report: Record<string, string[]> = { added: [], paused: [], already_watched: [], removed: [], not_watched: [] };
+    for (const kw of (a.add || []).filter((x) => x && x.trim()).map((x) => x.trim()).slice(0, 25)) {
+      if (rows.some((r) => pyStr(r.topic).toLowerCase() === kw.toLowerCase())) {
+        report.already_watched.push(kw);
+        continue;
+      }
+      const [body, c] = await this.client.send("POST", "/keywords", null, { keyword: kw, mssp_customer_id: customerId });
+      cost += c;
+      const paused = truthy(g(body, "paused"));
+      report[paused ? "paused" : "added"].push(kw);
+      rows.push({ topic: kw, type: null, active: !paused });
+    }
+    for (const kw of (a.remove || []).filter((x) => x && x.trim()).map((x) => x.trim())) {
+      try {
+        const [, c] = await this.client.send("DELETE", `/keywords/${pyQuote(kw)}`, { mssp_customer_id: customerId });
+        cost += c;
+        report.removed.push(kw);
+        rows = rows.filter((r) => pyStr(r.topic).toLowerCase() !== kw.toLowerCase());
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.status !== 404) throw e;
+        cost += e.cost;
+        report.not_watched.push(kw);
+      }
+    }
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(report)) if (v.length) out[k] = v;
+    Object.assign(out, {
+      customer_id: customerId,
+      watching: rows,
+      active_count: rows.filter((r) => truthy(r.active)).length,
+      note: "Watched topics drive my_feed, the daily digest and the account's feed alerts. " +
+        "A paused topic is saved but over the plan's cap, so it does not match until there is room.",
+    });
+    return [out, cost];
+  }
+
+  async _preview(path: string, ruleId: string, kind: string): Promise<[Record<string, unknown>, number]> {
+    let pv: any, c: number;
+    try {
+      [pv, c] = await this.client.send("POST", `${path}/${pyQuote(ruleId)}/test`);
+    } catch (e) {
+      if (!(e instanceof ApiError)) throw e;
+      return [{ error: e.message }, e.cost];
+    }
+    if (kind === "stories") {
+      const rows = arr(g(pv, "matching_clusters")).filter(isObj);
+      return [{ window_days: g(pv, "window_days"), would_have_matched: g(pv, "total_matches"),
+        examples: rows.slice(0, 5).map((m) => ({ title: g(m, "title"), threat_score: g(m, "threat_score"),
+          date: dateOnly(g(m, "created_at")),
+          url: this.shape.clusterUrl({ cluster_id: g(m, "cluster_id") }) })) }, c];
+    }
+    const rows = arr(g(pv, "matches")).filter(isObj);
+    return [{ window_days: g(pv, "preview_window_days"), would_have_matched: g(pv, "match_count"),
+      examples: rows.slice(0, 5).map((m) => ({ cve_id: g(m, "cve_id"), cvss: g(m, "cvss_v3_score"), in_kev: g(m, "in_kev"),
+        has_exploit: g(m, "has_exploit"), url: this.shape.cveUrl(String(g(m, "cve_id") || "")) })) }, c];
+  }
+
+  async tool_create_alert_rule(a: { name: string; companies?: string[]; products?: string[]; actors?: string[];
+    ransomware_groups?: string[]; malware?: string[]; attack_types?: string[]; countries?: string[]; industries?: string[];
+    keywords?: string[]; match: string; email: boolean; customer_id?: number }): Promise<ToolResult> {
+    const match = a.match ?? "any", email = a.email ?? true, customerId = a.customer_id ?? null;
+    const conditions: Array<{ entity_type: string; entity_value: string; match_type: string }> = [];
+    const groups: Array<[string, string[] | undefined, string]> = [["company", a.companies, "exact"], ["product", a.products, "exact"],
+      ["apt_group", a.actors, "exact"], ["ransomware_group", a.ransomware_groups, "exact"],
+      ["malware", a.malware, "exact"], ["attack_type", a.attack_types, "exact"],
+      ["country", a.countries, "exact"], ["industry", a.industries, "exact"],
+      ["custom", a.keywords, "contains"]];
+    for (const [etype, vals, how] of groups) {
+      for (const v of vals || []) {
+        if (v && v.trim()) conditions.push({ entity_type: etype, entity_value: v.trim(), match_type: how });
+      }
+    }
+    if (!conditions.length) {
+      throw new ToolInputError("give at least one thing to match: companies, products, actors, ransomware_groups, " +
+        "malware, attack_types, countries, industries or keywords");
+    }
+    let [body, cost] = await this.client.send("POST", "/alert-rules", null, {
+      name: Array.from(a.name.trim()).slice(0, 100).join(""), logic_operator: match === "all" ? "AND" : "OR",
+      conditions: conditions.slice(0, 50), notify_email: email, notify_webhook: true,
+      mssp_customer_id: customerId });
+    const rule: any = isObj(g(body, "rule")) ? body.rule : {};
+    const rid = pyStrOrEmpty(g(rule, "rule_uuid") || g(rule, "uuid") || "");
+    const [preview, c] = rid ? await this._preview("/alert-rules", rid, "stories") : [{}, 0];
+    cost += c;
+    return [{
+      created: true, rule_id: rid, kind: "stories", name: g(rule, "name") || a.name,
+      match, conditions: conditions.slice(0, 50).map((x) => ({ type: x.entity_type, value: x.entity_value })),
+      delivery: { in_app: true, email, webhooks: "every active webhook on the account" },
+      customer_id: customerId,
+      preview,
+      note: "It fires on new incidents from now on. my_rules lists it; delete_rule removes it.",
+    }, cost];
+  }
+
+  async tool_create_cve_alert(a: { name: string; vendors?: string[]; products?: string[]; keywords?: string[];
+    min_severity?: string; cvss_min?: number; epss_percentile_min?: number; kev_only: boolean; exploit_only: boolean;
+    ransomware_only: boolean; email: boolean; customer_id?: number }): Promise<ToolResult> {
+    const email = a.email ?? true, customerId = a.customer_id ?? null;
+    const levels = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+    const payload: Record<string, unknown> = { name: Array.from(a.name.trim()).slice(0, 100).join(""), match_logic: "AND",
+      notify_email: email, notify_webhook: true, notify_inapp: true, mssp_customer_id: customerId };
+    for (const [k, v] of [["vendors", a.vendors], ["products", a.products], ["keywords", a.keywords]] as Array<[string, string[] | undefined]>) {
+      const vv = (v || []).filter((x) => x && x.trim()).map((x) => x.trim());
+      if (vv.length) payload[k] = vv;
+    }
+    if (a.min_severity) {
+      const i = levels.indexOf(a.min_severity.toUpperCase());
+      if (i < 0) throw new Error(`'${a.min_severity.toUpperCase()}' is not in list`);
+      payload.severity = levels.slice(i);
+    }
+    if (a.cvss_min) payload.cvss_min = a.cvss_min;
+    // Python: round(epss_percentile_min / 100, 2)
+    if (a.epss_percentile_min) payload.epss_percentile_min = pyRound2(a.epss_percentile_min / 100);
+    if (a.kev_only) payload.require_kev = true;
+    if (a.exploit_only) payload.require_exploit = true;
+    if (a.ransomware_only) payload.ransomware_use = ["Known"];
+    if (!["vendors", "products", "keywords", "severity", "cvss_min", "epss_percentile_min", "require_kev", "require_exploit",
+      "ransomware_use"].some((k) => k in payload)) {
+      throw new ToolInputError("give at least one filter: vendors, products, keywords, min_severity, cvss_min, " +
+        "epss_percentile_min, kev_only, exploit_only or ransomware_only");
+    }
+    let [body, cost] = await this.client.send("POST", "/cve-alerts", null, payload);
+    const rule: any = isObj(g(body, "rule")) ? body.rule : {};
+    const rid = pyStrOrEmpty(g(rule, "rule_uuid") || g(rule, "uuid") || "");
+    const [preview, c] = rid ? await this._preview("/cve-alerts", rid, "cves") : [{}, 0];
+    cost += c;
+    const skip = new Set(["name", "match_logic", "notify_email", "notify_webhook", "notify_inapp", "mssp_customer_id"]);
+    const filters: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(payload)) if (!skip.has(k)) filters[k] = v;
+    return [{
+      created: true, rule_id: rid, kind: "cves", name: g(rule, "name") || a.name,
+      filters, delivery: { in_app: true, email, webhooks: "every active webhook on the account" },
+      customer_id: customerId, preview,
+      note: "Every filter set must match. It fires on new and updated CVEs from now on. my_rules lists it; delete_rule removes it.",
+    }, cost];
+  }
+
+  async tool_my_rules(a: { customer_id?: number }): Promise<ToolResult> {
+    const customerId = a.customer_id ?? null;
+    let cost = 0;
+    const rules: Record<string, any>[] = [];
+    for (const [path, kind] of [["/alert-rules", "stories"], ["/cve-alerts", "cves"]]) {
+      const [body, c] = await this.client.get(path, { mssp_customer_id: customerId });
+      cost += c;
+      for (const r of arr(g(body, "rules"))) {
+        if (!isObj(r)) continue;
+        rules.push({ rule_id: g(r, "rule_uuid") || g(r, "uuid"), kind, name: g(r, "name"),
+          active: g(r, "is_active"), follows_feed: g(r, "source_feed_id") !== null,
+          conditions: kind === "stories" ? g(r, "conditions") : null,
+          created: dateOnly(g(r, "created_at")) });
+      }
+    }
+    for (const r of rules) {
+      if (r.conditions === null) delete r.conditions;
+      else r.conditions = arr(r.conditions).filter(isObj).map((c) => ({ type: g(c, "entity_type"), value: g(c, "entity_value") })).slice(0, 20);
+    }
+    return [{ customer_id: customerId, count: rules.length, rules }, cost];
+  }
+
+  async tool_delete_rule(a: { rule_id: string; kind?: string }): Promise<ToolResult> {
+    const rid = a.rule_id.trim();
+    const table: Record<string, string[]> = { stories: ["/alert-rules"], cves: ["/cve-alerts"] };
+    const paths = table[a.kind || ""] || ["/alert-rules", "/cve-alerts"];
+    let cost = 0;
+    for (const path of paths) {
+      try {
+        const [, c] = await this.client.send("DELETE", `${path}/${pyQuote(rid)}`);
+        cost += c;
+        return [{ deleted: true, rule_id: rid, kind: path === "/alert-rules" ? "stories" : "cves",
+          note: "Alerts it already sent stay in my_alerts." }, cost];
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.status !== 404) throw e;
+        cost += e.cost;
+      }
+    }
+    throw new ToolInputError(`no rule with id '${rid}' on this account; my_rules lists the ids`);
+  }
+
+  async tool_create_feed(a: { name: string; keywords: string[]; description?: string; customer_id?: number }): Promise<ToolResult> {
+    const customerId = a.customer_id ?? null;
+    const kws = a.keywords.filter((k) => k && k.trim()).map((k) => k.trim());
+    if (!kws.length) throw new ToolInputError("give at least one keyword");
+    const [body, cost] = await this.client.send("POST", "/feeds", null, { name: Array.from(a.name.trim()).slice(0, 100).join(""),
+      keywords: kws.slice(0, 50), description: a.description ?? null, mssp_customer_id: customerId });
+    return [{ created: true, feed_id: g(body, "feed_id"), name: g(body, "name") || a.name,
+      keywords_added: g(body, "keywords_added"), customer_id: customerId,
+      note: `Read it with my_feed (feed="${pyStr(g(body, "name") || a.name)}").` }, cost];
   }
 
   async tool_daily_brief(a: { period: string; country?: string; sector?: string; include_watch_feed: boolean }): Promise<ToolResult> {

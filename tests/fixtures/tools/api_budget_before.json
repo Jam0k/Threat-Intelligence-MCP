@@ -8,7 +8,7 @@
   "text": null,
   "structured": {
    "tool": "api_budget",
-   "as_of": "2026-12-05T18:20:38Z",
+   "as_of": "2026-12-05T18:42:40Z",
    "cost": 0,
    "budget": {
     "remaining": 90,
@@ -17,7 +17,7 @@
    },
    "key_configured": true,
    "key_source": "env",
-   "api_base": "http://127.0.0.1:38057/api/public/v1",
+   "api_base": "http://127.0.0.1:38469/api/public/v1",
    "account": {
     "plan": "starter",
     "rate_limit": "60/minute",
@@ -49,13 +49,13 @@
     "pack_balance": null
    },
    "session": {
-    "started_at": "2026-12-05T18:20:38Z",
+    "started_at": "2026-12-05T18:42:40Z",
     "api_calls": 1,
     "credits_spent": 0,
     "requests_last_minute": 1
    },
    "last_response": {
-    "at": "2026-12-05T18:20:38Z",
+    "at": "2026-12-05T18:42:40Z",
     "status": 200
    },
    "last_error": null,

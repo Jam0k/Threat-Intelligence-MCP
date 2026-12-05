@@ -8,7 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0] - 2026-12-05
 
 ### Added
-- 11 tools (21 in all):
+- 17 tools (27 in all), 11 of them read-only:
   - Indicators: `lookup_ioc` (up to 25 IPs, domains, URLs or hashes, defanged accepted) and `recent_iocs`.
   - Reporting: `daily_brief` (a morning or weekly brief in one call) and `early_signals` (early warnings and breaking stories).
   - Entities: `related_entities` (co-occurring malware, ATT&CK techniques, CVEs, actors).
@@ -16,6 +16,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - The account: `my_feed` (watched topics or a saved feed), `my_alerts` and `list_customers` (MSSP scoping via `customer_id`).
 - `get_vulnerability` takes `cve_ids` (up to 20) and reports affected products and versions from CPE data.
 - `api_budget` asks `GET /me` (0 credits): plan, credits used today, key scopes.
+- Six tools that change the account, each marked `readOnlyHint: false` so clients ask before running them:
+  - `manage_watches` adds and removes watched topics; free keys can use it through the new `watches:write` scope.
+  - `create_alert_rule` creates an incident rule and `create_cve_alert` a CVE rule. Both return a preview of what the
+    rule would have matched recently.
+  - `my_rules` lists the account's rules and `delete_rule` removes one.
+  - `create_feed` creates a saved feed.
+  Tools may carry their own `annotations` in tools.json.
 - Five workflow prompts: `daily_brief`, `investigate_indicator`, `exposure_check`, `actor_brief`, `cve_triage`.
 - Argument aliases in the spec (`arg_aliases`), so guessed names such as `cluster_id` or `query` work. A list
   argument accepts a comma-separated string.

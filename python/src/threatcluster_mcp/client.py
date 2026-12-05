@@ -284,9 +284,24 @@ class ThreatClusterClient:
         """GET ``path`` (relative to the API base). Returns ``(json, cost)``.
         Raises :class:`ApiError` for any non-2xx status, network failure or
         non-JSON body. ``None``-valued params are dropped."""
+        return await self._request("GET", path, params, None)
+
+    async def send(self, method: str, path: str, params: Optional[dict[str, Any]] = None,
+                   body: Optional[dict[str, Any]] = None) -> tuple[Any, int]:
+        """POST / PATCH / DELETE for the account tools (watches, rules, feeds).
+        Same errors and accounting as :meth:`get`."""
+        if method not in ("POST", "PATCH", "DELETE"):
+            raise ValueError(f"unsupported method {method}")
+        return await self._request(method, path, params, body)
+
+    async def _request(self, method: str, path: str, params: Optional[dict[str, Any]],
+                       body: Optional[dict[str, Any]]) -> tuple[Any, int]:
         clean = {k: v for k, v in (params or {}).items() if v is not None and v != ""}
         try:
-            resp = await self._client().get(path, params=clean)
+            if method == "GET":
+                resp = await self._client().get(path, params=clean)
+            else:
+                resp = await self._client().request(method, path, params=clean, json=body)
         except httpx.TimeoutException:
             err = ApiError(0, "timeout", f"no response from {self.base} within {int(self.timeout)}s", path=path)
             self.budget.last_error = err.to_dict()

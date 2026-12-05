@@ -12,10 +12,10 @@
   "text": null,
   "structured": {
    "tool": "newest_threats",
-   "as_of": "2026-12-05T18:20:45Z",
+   "as_of": "2026-12-05T18:42:49Z",
    "cost": 1,
    "budget": {
-    "remaining": 39645,
+    "remaining": 39590,
     "limit": 40000,
     "resets_at": "2026-12-06T00:00:00Z"
    },
@@ -23,6 +23,67 @@
    "sort_by": "new",
    "count": 3,
    "clusters": [
+    {
+     "cluster_id": "1a3f6fda-0f8e-4646-acb4-4799bb51d368",
+     "short_id": "bb51d368",
+     "title": "CVS to Close Somerset County, PA Distribution Center by 2027",
+     "date": "2026-12-05",
+     "threat_score": 9.47,
+     "article_count": 2,
+     "summary": null,
+     "sources": [
+      "Hoodline",
+      "Centredaily"
+     ],
+     "entities": {
+      "company": [
+       "CVS Health",
+       "CVS PA Distribution LLC"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/bb51d368?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "cluster_id": "cbfb1ec7-7b6d-457b-a725-91d214c412ed",
+     "short_id": "14c412ed",
+     "title": "G.SKILL download links hijacked to distribute Windows backdoor via fake domain",
+     "date": "2026-12-05",
+     "threat_score": 68.56558,
+     "article_count": 0,
+     "summary": "Unknown attackers manipulated download links on the official G.SKILL website, redirecting users to the external domain gskill[.]cfd, which was reportedly registered on 1 December. The malicious installers were distributed for Trident Z Lighting Control (versions 1.00.31 to 1.00.38) and drivers for t…",
+     "sources": [
+      "www.notebookcheck.com",
+      "www.ghacks.net"
+     ],
+     "entities": {
+      "malware": [
+       "Hijackloader"
+      ],
+      "tool": [
+       "Microsoft Defender Offline Tool",
+       "Twake Desktop"
+      ],
+      "company": [
+       "G.Skill"
+      ],
+      "platform": [
+       "Windows"
+      ],
+      "attack_type": [
+       "Malware",
+       "Supply Chain Attack",
+       "Trojan"
+      ],
+      "mitre_attack": [
+       "T1041 - Exfiltration Over C2 Channel",
+       "T1059 - Command And Scripting Interpreter",
+       "T1071 - Application Layer Protocol",
+       "T1195 - Supply Chain Compromise",
+       "T1547 - Boot Or Logon Autostart Execution"
+      ]
+     },
+     "url": "https://threatcluster.io/cluster/gskill-download-links-hijacked-to-distribute-windows-backdoo-14c412ed?utm_source=mcp&utm_medium=agent"
+    },
     {
      "cluster_id": "116a45e2-6893-4298-b737-da7efa8be810",
      "short_id": "fa8be810",
@@ -36,34 +97,6 @@
      ],
      "entities": {},
      "url": "https://threatcluster.io/cluster/two-unrelated-github-container-packages-listed-debim-and-dul-fa8be810?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "cluster_id": "14e8f908-37bb-44d4-974c-1f2ec4301b06",
-     "short_id": "c4301b06",
-     "title": "Two Python packages for public-key authentication and key rotation policy published on PyPI",
-     "date": "2026-12-05",
-     "threat_score": 22.4907,
-     "article_count": 2,
-     "summary": "Four sources dated 2026-12-05 describe two Python packages, tba-contracts-public-key-authentication (version 0.4.0) and tba-contracts-security-key-rotation-policy (version 0.1.1), which are published on PyPI and mirrored in the tigrbl_auth GitHub repository. The public-key package covers protocol-ne…",
-     "sources": [
-      "Pypi"
-     ],
-     "entities": {},
-     "url": "https://threatcluster.io/cluster/two-python-packages-for-public-key-authentication-and-key-ro-c4301b06?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "cluster_id": "8a9d94e7-68ad-4764-a21a-88604a306b56",
-     "short_id": "4a306b56",
-     "title": "HOL Guard plugin-scanner and hol-guard 3.62.0a56/a58 prerelease packages published to PyPI",
-     "date": "2026-12-05",
-     "threat_score": 24.653924999999997,
-     "article_count": 2,
-     "summary": "Two PyPI packages, plugin-scanner 3.62.0a58 and hol-guard 3.62.0a56, were published on 2026-12-05 with near-identical descriptions for HOL Guard, a local tool that reviews agent actions such as shell commands, file access, package installs and MCP tool calls before they run. According to the package…",
-     "sources": [
-      "Pypi"
-     ],
-     "entities": {},
-     "url": "https://threatcluster.io/cluster/hol-guard-plugin-scanner-and-hol-guard-3620a56a58-prerelease-4a306b56?utm_source=mcp&utm_medium=agent"
     }
    ]
   }
