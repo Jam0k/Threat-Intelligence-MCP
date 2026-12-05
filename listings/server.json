@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Jam0k/threatcluster",
-  "description": "Threat intel for agents: incidents, IOCs, actors, CVEs with KEV/EPSS, leak sites, watches and alerts.",
+  "description": "Threat intel for agents: incidents, IOCs, actors, CVEs with KEV/EPSS, leak sites, watches, alerts.",
   "repository": {
     "url": "https://github.com/Jam0k/Threat-Intelligence-MCP",
     "source": "github"
