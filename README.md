@@ -70,6 +70,12 @@ claude mcp add threatcluster -e THREATCLUSTER_API_KEY=tc_live_... -- uvx threatc
 { "context_servers": { "threatcluster": { "command": { "path": "npx", "args": ["-y", "threatcluster-mcp"], "env": { "THREATCLUSTER_API_KEY": "tc_live_..." } } } } }
 ```
 
+**Gemini CLI** (hosted server, sign in when prompted; no key in a file)
+
+```bash
+gemini extensions install https://github.com/Jam0k/Threat-Intelligence-MCP
+```
+
 Check a configuration without starting a client: `THREATCLUSTER_API_KEY=... npx -y threatcluster-mcp --check` (prints where the key came from and where it will be sent — never the key).
 
 ## 3. Tools
