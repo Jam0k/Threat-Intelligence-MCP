@@ -363,7 +363,8 @@
      "description": "Incorrect authorization in Azure API Management allows an unauthorized attacker to elevate privileges over a network.",
      "cvss": {
       "score": 9.8,
-      "severity": "CRITICAL"
+      "severity": "CRITICAL",
+      "version": "3.x"
      },
      "epss": {
       "score": 0.015,

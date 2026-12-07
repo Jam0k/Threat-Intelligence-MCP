@@ -618,7 +618,7 @@
     {
       "name": "leak_site_victims",
       "title": "Ransomware leak-site victims",
-      "description": "Ransomware leak-site victim listings: who a group claims to have hit, when, sector, country. These are claims by the groups, not confirmed breaches. Returns the newest listings matching the filters plus a tally of every listing in the window by group, sector and country, so 'most active group' and 'most hit sector' questions are answered from the tally, not the sample. Use for any question about ransomware victims, a group's activity, or a sector / country being hit. 2 credits (listings + tally).",
+      "description": "Ransomware leak-site victim listings: who a group claims to have hit, when, sector, country. These are claims by the groups, not confirmed breaches. Returns the newest listings matching the filters plus a tally of every listing in the window by group, sector and country (narrowed by the group, sector and country filters when given), so 'most active group' and 'most hit sector' questions are answered from the tally, not the sample. Use for any question about ransomware victims, a group's activity, or a sector / country being hit. 2 credits (listings + tally).",
       "inputSchema": {
         "type": "object",
         "properties": {

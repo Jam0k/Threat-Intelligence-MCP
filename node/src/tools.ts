@@ -279,6 +279,30 @@ export function trunc(s: unknown, n: number): string | null {
   return cps.length <= n ? str : cps.slice(0, n).join("").trimEnd() + "…";
 }
 
+const SCORE_RE = /^-?[0-9]+(\.[0-9]+)?$/;
+
+/** A CVSS score as a number: the API sends v3 as a number and v4 as a string ("9.5"). */
+export function scoreNum(v: unknown): unknown {
+  if (typeof v === "string" && SCORE_RE.test(v)) return Number(v);
+  return v;
+}
+
+/** The CVSS block and its vector: v3 when the CVE has a v3 score, else v4 when it has one. */
+export function cvssOf(c: any): [Record<string, unknown>, unknown] {
+  if (g(c, "cvss_v3_score") === null && g(c, "cvss_v4_score") !== null) {
+    return [{ score: scoreNum(g(c, "cvss_v4_score")), severity: g(c, "cvss_v4_severity"), version: "4.0" }, g(c, "cvss_v4_vector")];
+  }
+  return [{ score: scoreNum(g(c, "cvss_v3_score")), severity: g(c, "cvss_v3_severity"),
+    version: g(c, "cvss_v3_score") !== null ? "3.x" : null }, g(c, "cvss_v3_vector")];
+}
+
+/** The Monday (YYYY-MM-DD) of the UTC week that contains `now`. */
+export function weekMonday(now: Date): string {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
 export function dateOnly(v: unknown): string | null {
   if (v === null || v === undefined || v === "") return null;
   return String(v).slice(0, 10);
@@ -431,7 +455,7 @@ export class Shaper {
   }
 
   cve(c: any, full: boolean): Record<string, unknown> {
-    const cvss: Record<string, unknown> = { score: g(c, "cvss_v3_score"), severity: g(c, "cvss_v3_severity") };
+    const [cvss, vector] = cvssOf(c);
     const out: Record<string, unknown> = {
       cve_id: g(c, "cve_id"),
       description: trunc(g(c, "description"), full ? 600 : 240),
@@ -452,7 +476,7 @@ export class Shaper {
     if (full) {
       out.affected = cpeProducts(g(c, "cpe_configurations"));
       out.first_exploit_date = dateOnly(g(c, "first_exploit_date"));
-      cvss.vector = g(c, "cvss_v3_vector");
+      cvss.vector = vector;
       out.cwe_ids = Array.isArray(c.cwe_ids) ? c.cwe_ids.slice() : [];
       out.exploit_urls = (Array.isArray(c.exploit_urls) ? c.exploit_urls : [])
         .map((e: any) => (isObj(e) ? g(e, "url") : pyStr(e))).slice(0, 5);
@@ -544,6 +568,8 @@ export function mergeNotices(notices: Record<string, unknown>[]): Record<string,
 
 export class ToolRunner {
   readonly shape: Shaper;
+  /** The clock ransomware_trends uses to spot the current, unfinished week; tests replace it. */
+  now: () => Date = () => new Date();
   constructor(readonly client: ThreatClusterClient) {
     this.shape = new Shaper(client.site);
   }
@@ -832,7 +858,11 @@ export class ToolRunner {
       const needle = a.victim.toLowerCase();
       rows = rows.filter((v) => `${g(v, "name") || ""} ${g(v, "website") || ""}`.toLowerCase().includes(needle));
     }
-    const [facets, c2] = await this.client.get("/darkweb/ransomware/victims/facets", { days: a.days });
+    const facetParams: Record<string, unknown> = { days: a.days };
+    if (a.group) facetParams.group = a.group;
+    if (country) facetParams.country = country;
+    if (a.sector) facetParams.sector = a.sector;
+    const [facets, c2] = await this.client.get("/darkweb/ransomware/victims/facets", facetParams);
     cost += c2;
     const tally = (key: string, n: number) => arr(facets[key]).slice(0, n).filter(isObj).map((f) => ({ value: g(f, "value"), count: g(f, "count") }));
     const byGroup = tally("groups", 12).map((f) => ({ group: f.value, count: f.count, url: this.shape.groupUrl(String(f.value)) }));
@@ -850,7 +880,8 @@ export class ToolRunner {
       listings_count: Math.min(rows.length, a.limit),
       listings: rows.slice(0, a.limit).map((v) => this.shape.victim(v)),
       note: "Listings are claims by the groups, not confirmed breaches. The tally covers every listing in the window " +
-        "(all groups, sectors and countries); the listings are the newest that match the filters.",
+        "that matches the group, country and sector filters (the victim filter applies to the listings only); " +
+        "the listings are the newest that match all the filters.",
     }, cost];
   }
 
@@ -1153,7 +1184,12 @@ export class ToolRunner {
         url: this.shape.groupUrl(pyStr(grp)) };
     });
     const weekly = arr(g(body, "victims_weekly")).filter(isObj).map((w) => ({ week: g(w, "week"), victims: g(w, "count") }));
-    const counts: number[] = weekly.map((w) => w.victims || 0);
+    // The API returns the current, unfinished week last, and can return one partial
+    // week first (more entries than asked for). The change compares complete weeks only.
+    let complete = weekly.length > weeks ? weekly.slice(weekly.length - weeks) : weekly.slice();
+    const partial = weekly.length > 0 && pyStr(weekly[weekly.length - 1].week || "").slice(0, 10) === weekMonday(this.now());
+    if (partial) complete = complete.slice(0, -1);
+    const counts: number[] = complete.map((w) => w.victims || 0);
     const half = Math.floor(counts.length / 2);
     const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
     let change: number | null = null;
@@ -1165,11 +1201,13 @@ export class ToolRunner {
       sector,
       victims_weekly: weekly,
       change_pct_second_half_vs_first: change,
+      latest_week_partial: partial,
       top_industries: arr(g(body, "top_industries")).slice(0, 12).filter(isObj)
         .map((r) => ({ industry: g(r, "industry"), victims: g(r, "count") })),
       group_weeks: arr(g(hm, "weeks")).slice(),
       top_groups: groups.slice().sort((x, y) => y.total - x.total),
-      note: "Counts are leak-site postings (claims). The latest week may be partial.",
+      note: "Counts are leak-site postings (claims). victims_weekly is as returned, so its latest week may be " +
+        "partial (see latest_week_partial); the change compares complete weeks only.",
     }, cost];
   }
 
@@ -1420,7 +1458,7 @@ export class ToolRunner {
     }
     const rows = arr(g(pv, "matches")).filter(isObj);
     return [{ window_days: g(pv, "preview_window_days"), would_have_matched: g(pv, "match_count"),
-      examples: rows.slice(0, 5).map((m) => ({ cve_id: g(m, "cve_id"), cvss: g(m, "cvss_v3_score"), in_kev: g(m, "in_kev"),
+      examples: rows.slice(0, 5).map((m) => ({ cve_id: g(m, "cve_id"), cvss: cvssOf(m)[0].score, cvss_version: cvssOf(m)[0].version, in_kev: g(m, "in_kev"),
         has_exploit: g(m, "has_exploit"), url: this.shape.cveUrl(String(g(m, "cve_id") || "")) })) }, c];
   }
 

@@ -23,143 +23,38 @@
    "filters": {
     "sector": "Healthcare"
    },
-   "window_total_listings": 510,
+   "window_total_listings": 3,
    "by_group": [
     {
-     "group": "n0n",
-     "count": 116,
-     "url": "https://threatcluster.io/dark-web/group/n0n?utm_source=mcp&utm_medium=agent"
+     "group": "scarlettgroup",
+     "count": 1,
+     "url": "https://threatcluster.io/dark-web/group/scarlettgroup?utm_source=mcp&utm_medium=agent"
+    },
+    {
+     "group": "redwire",
+     "count": 1,
+     "url": "https://threatcluster.io/dark-web/group/redwire?utm_source=mcp&utm_medium=agent"
     },
     {
      "group": "thegentlemen",
-     "count": 71,
+     "count": 1,
      "url": "https://threatcluster.io/dark-web/group/thegentlemen?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "qilin",
-     "count": 37,
-     "url": "https://threatcluster.io/dark-web/group/qilin?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "m3rx",
-     "count": 32,
-     "url": "https://threatcluster.io/dark-web/group/m3rx?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "alduin",
-     "count": 30,
-     "url": "https://threatcluster.io/dark-web/group/alduin?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "incransom",
-     "count": 17,
-     "url": "https://threatcluster.io/dark-web/group/incransom?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "vortex",
-     "count": 15,
-     "url": "https://threatcluster.io/dark-web/group/vortex?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "akira",
-     "count": 13,
-     "url": "https://threatcluster.io/dark-web/group/akira?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "booba project",
-     "count": 13,
-     "url": "https://threatcluster.io/dark-web/group/booba%20project?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "h4x0r laab",
-     "count": 11,
-     "url": "https://threatcluster.io/dark-web/group/h4x0r%20laab?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "inception",
-     "count": 11,
-     "url": "https://threatcluster.io/dark-web/group/inception?utm_source=mcp&utm_medium=agent"
-    },
-    {
-     "group": "silentransomgroup",
-     "count": 10,
-     "url": "https://threatcluster.io/dark-web/group/silentransomgroup?utm_source=mcp&utm_medium=agent"
     }
    ],
    "by_sector": [
     {
-     "value": "Not Found",
-     "count": 109
-    },
-    {
      "value": "Healthcare",
-     "count": 62
-    },
-    {
-     "value": "Manufacturing",
-     "count": 57
-    },
-    {
-     "value": "Professional Services",
-     "count": 56
-    },
-    {
-     "value": "Technology",
-     "count": 54
-    },
-    {
-     "value": "Other",
-     "count": 45
-    },
-    {
-     "value": "Retail & E-Commerce",
-     "count": 36
-    },
-    {
-     "value": "Transportation",
-     "count": 20
-    },
-    {
-     "value": "Financial Services",
-     "count": 19
-    },
-    {
-     "value": "Energy & Utilities",
-     "count": 12
+     "count": 3
     }
    ],
    "by_country": [
     {
      "value": "US",
-     "count": 193
-    },
-    {
-     "value": "GB",
-     "count": 59
-    },
-    {
-     "value": "FR",
-     "count": 31
-    },
-    {
-     "value": "DE",
-     "count": 21
-    },
-    {
-     "value": "BR",
-     "count": 15
+     "count": 1
     },
     {
      "value": "CA",
-     "count": 14
-    },
-    {
-     "value": "IT",
-     "count": 11
-    },
-    {
-     "value": "CH",
-     "count": 8
+     "count": 1
     }
    ],
    "listings_count": 3,
@@ -192,7 +87,7 @@
      "url": "https://threatcluster.io/dark-web/victim/fae4b624275e6d12?utm_source=mcp&utm_medium=agent"
     }
    ],
-   "note": "Listings are claims by the groups, not confirmed breaches. The tally covers every listing in the window (all groups, sectors and countries); the listings are the newest that match the filters."
+   "note": "Listings are claims by the groups, not confirmed breaches. The tally covers every listing in the window that matches the group, country and sector filters (the victim filter applies to the listings only); the listings are the newest that match all the filters."
   }
  }
 }

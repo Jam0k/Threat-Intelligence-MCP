@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from importlib import resources
 from typing import Any, Optional
 from urllib.parse import quote
@@ -190,6 +190,31 @@ def trunc(s: Any, n: int) -> Optional[str]:
     return s if len(s) <= n else s[:n].rstrip() + "…"
 
 
+_SCORE_RE = re.compile(r"-?[0-9]+(\.[0-9]+)?")
+
+
+def score_num(v: Any) -> Any:
+    """A CVSS score as a number: the API sends v3 as a number and v4 as a string ("9.5")."""
+    if isinstance(v, str) and _SCORE_RE.fullmatch(v):
+        return float(v)
+    return v
+
+
+def cvss_of(c: dict) -> tuple[dict, Any]:
+    """The CVSS block and its vector: v3 when the CVE has a v3 score, else v4 when it has one."""
+    if c.get("cvss_v3_score") is None and c.get("cvss_v4_score") is not None:
+        return {"score": score_num(c.get("cvss_v4_score")), "severity": c.get("cvss_v4_severity"),
+                "version": "4.0"}, c.get("cvss_v4_vector")
+    return {"score": score_num(c.get("cvss_v3_score")), "severity": c.get("cvss_v3_severity"),
+            "version": "3.x" if c.get("cvss_v3_score") is not None else None}, c.get("cvss_v3_vector")
+
+
+def week_monday(now: datetime) -> str:
+    """The Monday (YYYY-MM-DD) of the UTC week that contains ``now``."""
+    d = now.astimezone(timezone.utc).date()
+    return (d - timedelta(days=d.weekday())).isoformat()
+
+
 def date_only(v: Any) -> Optional[str]:
     if v is None or v == "":
         return None
@@ -335,10 +360,11 @@ class Shaper:
         return out
 
     def cve(self, c: dict, full: bool) -> dict:
+        cvss, vector = cvss_of(c)
         out: dict[str, Any] = {
             "cve_id": c.get("cve_id"),
             "description": trunc(c.get("description"), 600 if full else 240),
-            "cvss": {"score": c.get("cvss_v3_score"), "severity": c.get("cvss_v3_severity")},
+            "cvss": cvss,
             "epss": {"score": c.get("epss_score"), "percentile": c.get("epss_percentile")},
             "in_kev": c.get("in_kev"),
             "kev_added_date": c.get("kev_added_date"),
@@ -355,7 +381,7 @@ class Shaper:
         if full:
             out["affected"] = cpe_products(c.get("cpe_configurations"))
             out["first_exploit_date"] = date_only(c.get("first_exploit_date"))
-            out["cvss"]["vector"] = c.get("cvss_v3_vector")
+            out["cvss"]["vector"] = vector
             out["cwe_ids"] = list(c.get("cwe_ids") or [])
             out["exploit_urls"] = [(e.get("url") if isinstance(e, dict) else str(e)) for e in (c.get("exploit_urls") or [])][:5]
             refs = c.get("reference_urls") or []
@@ -439,6 +465,8 @@ class ToolRunner:
     def __init__(self, client: ThreatClusterClient) -> None:
         self.client = client
         self.shape = Shaper(client.site)
+        # The clock ransomware_trends uses to spot the current, unfinished week; tests replace it.
+        self.now = lambda: datetime.now(timezone.utc)
 
     async def run(self, name: str, args: dict) -> dict:
         fn = getattr(self, f"tool_{name}", None)
@@ -754,7 +782,14 @@ class ToolRunner:
         if victim:
             needle = victim.lower()
             rows = [v for v in rows if needle in f"{v.get('name') or ''} {v.get('website') or ''}".lower()]
-        facets, c2 = await self.client.get("/darkweb/ransomware/victims/facets", {"days": days})
+        facet_params: dict[str, Any] = {"days": days}
+        if group:
+            facet_params["group"] = group
+        if country:
+            facet_params["country"] = country.upper()
+        if sector:
+            facet_params["sector"] = sector
+        facets, c2 = await self.client.get("/darkweb/ransomware/victims/facets", facet_params)
         cost += c2
 
         def tally(key: str, n: int) -> list[dict]:
@@ -774,7 +809,8 @@ class ToolRunner:
             "listings_count": min(len(rows), limit),
             "listings": [self.shape.victim(v) for v in rows[:limit]],
             "note": ("Listings are claims by the groups, not confirmed breaches. The tally covers every listing in the window "
-                     "(all groups, sectors and countries); the listings are the newest that match the filters."),
+                     "that matches the group, country and sector filters (the victim filter applies to the listings only); "
+                     "the listings are the newest that match all the filters."),
         }, cost
 
     # -- lookup_entity ---------------------------------------------------------
@@ -1055,7 +1091,13 @@ class ToolRunner:
         groups = [{"group": g, "weekly": list(cells.get(g) or []), "total": sum(int(x or 0) for x in (cells.get(g) or [])),
                    "url": self.shape.group_url(str(g))} for g in (hm.get("groups") or [])]
         weekly = [{"week": w.get("week"), "victims": w.get("count")} for w in (body.get("victims_weekly") or []) if isinstance(w, dict)]
-        counts = [w["victims"] or 0 for w in weekly]
+        # The API returns the current, unfinished week last, and can return one partial
+        # week first (more entries than asked for). The change compares complete weeks only.
+        complete = weekly[len(weekly) - weeks:] if len(weekly) > weeks else list(weekly)
+        partial = bool(weekly) and str(weekly[-1]["week"] or "")[:10] == week_monday(self.now())
+        if partial:
+            complete = complete[:-1]
+        counts = [w["victims"] or 0 for w in complete]
         half = len(counts) // 2
         change = None
         if half >= 2 and sum(counts[:half]):
@@ -1065,11 +1107,13 @@ class ToolRunner:
             "sector": sector,
             "victims_weekly": weekly,
             "change_pct_second_half_vs_first": change,
+            "latest_week_partial": partial,
             "top_industries": [{"industry": r.get("industry"), "victims": r.get("count")}
                                for r in (body.get("top_industries") or [])[:12] if isinstance(r, dict)],
             "group_weeks": list(hm.get("weeks") or []),
             "top_groups": sorted(groups, key=lambda g: -g["total"]),
-            "note": "Counts are leak-site postings (claims). The latest week may be partial.",
+            "note": ("Counts are leak-site postings (claims). victims_weekly is as returned, so its latest week may be "
+                     "partial (see latest_week_partial); the change compares complete weeks only."),
         }, cost
 
     # -- related_entities ------------------------------------------------------------
@@ -1299,10 +1343,11 @@ class ToolRunner:
                                   "date": date_only(m.get("created_at")),
                                   "url": self.shape.cluster_url({"cluster_id": m.get("cluster_id")})} for m in rows[:5]]}, c
         rows = [m for m in (pv.get("matches") or []) if isinstance(m, dict)]
+        scores = [cvss_of(m)[0] for m in rows[:5]]
         return {"window_days": pv.get("preview_window_days"), "would_have_matched": pv.get("match_count"),
-                "examples": [{"cve_id": m.get("cve_id"), "cvss": m.get("cvss_v3_score"), "in_kev": m.get("in_kev"),
+                "examples": [{"cve_id": m.get("cve_id"), "cvss": sc["score"], "cvss_version": sc["version"], "in_kev": m.get("in_kev"),
                               "has_exploit": m.get("has_exploit"), "url": self.shape.cve_url(str(m.get("cve_id") or ""))}
-                             for m in rows[:5]]}, c
+                             for m, sc in zip(rows[:5], scores)]}, c
 
     async def tool_create_alert_rule(self, name: str, companies: Optional[list[str]] = None,
                                      products: Optional[list[str]] = None, actors: Optional[list[str]] = None,

@@ -51,6 +51,7 @@
      {
       "cve_id": "CVE-2026-0001",
       "cvss": 9.8,
+      "cvss_version": "3.x",
       "in_kev": true,
       "has_exploit": true,
       "url": "https://threatcluster.io/entities/cve/CVE-2026-0001?utm_source=mcp&utm_medium=agent"

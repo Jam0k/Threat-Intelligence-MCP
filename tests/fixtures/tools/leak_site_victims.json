@@ -207,7 +207,7 @@
      "url": "https://threatcluster.io/dark-web/victim/5d8fb19a00b7960b?utm_source=mcp&utm_medium=agent"
     }
    ],
-   "note": "Listings are claims by the groups, not confirmed breaches. The tally covers every listing in the window (all groups, sectors and countries); the listings are the newest that match the filters."
+   "note": "Listings are claims by the groups, not confirmed breaches. The tally covers every listing in the window that matches the group, country and sector filters (the victim filter applies to the listings only); the listings are the newest that match all the filters."
   }
  }
 }

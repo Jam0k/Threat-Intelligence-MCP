@@ -5,6 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-07
+
+### Fixed
+- `ransomware_trends`: `change_pct_second_half_vs_first` now compares complete weeks only. The API returns the
+  current, unfinished week last and can return a partial week first, which inflated the change. `victims_weekly` is
+  still returned as the API sent it, and the new `latest_week_partial` field says whether its last week is the current one.
+- `get_vulnerability` and the other CVE results use the CVSS v4 score, severity and vector when a CVE has no v3 score.
+  The `cvss` object gains `version` ("3.x" or "4.0"), and the CVE examples in a `create_cve_alert` preview gain `cvss_version`.
+- `leak_site_victims`: the group, country and sector filters now apply to the tally (`by_group`, `by_sector`,
+  `by_country`, `window_total_listings`) as well as the listings. The `victim` name filter still applies to the listings only.
+
 ## [0.3.1] - 2026-12-05
 
 ### Changed

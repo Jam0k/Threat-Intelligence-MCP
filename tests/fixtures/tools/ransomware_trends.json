@@ -58,7 +58,7 @@
      "victims": 493
     }
    ],
-   "change_pct_second_half_vs_first": 103,
+   "change_pct_second_half_vs_first": 36,
    "top_industries": [
     {
      "industry": "Manufacturing",
@@ -186,7 +186,8 @@
      "url": "https://threatcluster.io/dark-web/group/incransom?utm_source=mcp&utm_medium=agent"
     }
    ],
-   "note": "Counts are leak-site postings (claims). The latest week may be partial."
+   "note": "Counts are leak-site postings (claims). victims_weekly is as returned, so its latest week may be partial (see latest_week_partial); the change compares complete weeks only.",
+   "latest_week_partial": false
   }
  }
 }

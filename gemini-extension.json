@@ -1,6 +1,6 @@
 {
   "name": "threatcluster",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Threat intelligence from 30,000+ sources: incidents, IOC lookups, CVEs with KEV/EPSS/exploit status, threat actors and ransomware leak-site victims.",
   "mcpServers": {
     "threatcluster": {

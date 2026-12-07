@@ -3277,6 +3277,50 @@
     ]
    }
   },
+  "GET /darkweb/ransomware/victims/facets?days=7&sector=Healthcare": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "40000",
+    "x-ratelimit-remaining": "39585",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "countries": [
+     {
+      "value": "US",
+      "count": 1
+     },
+     {
+      "value": "CA",
+      "count": 1
+     }
+    ],
+    "sectors": [
+     {
+      "value": "Healthcare",
+      "count": 3
+     }
+    ],
+    "groups": [
+     {
+      "value": "scarlettgroup",
+      "count": 1
+     },
+     {
+      "value": "redwire",
+      "count": 1
+     },
+     {
+      "value": "thegentlemen",
+      "count": 1
+     }
+    ]
+   },
+   "derived": "0.3.2: facets now take the listing filters. Not recorded: tallied from the three recorded sector=Healthcare listings so the replay has a consistent filtered answer."
+  },
   "GET /darkweb/ransomware/victims?country=US&days=1&limit=10": {
    "status": 200,
    "headers": {
