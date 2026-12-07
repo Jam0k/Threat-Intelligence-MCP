@@ -114,3 +114,15 @@ test("leak-site tally unfiltered by default", async () => {
   const [, params] = await leak({});
   assert.deepEqual(params, { days: "7" });
 });
+
+async function brief(args) {
+  const { client, calls } = stub({ [FACETS]: { groups: [{ value: "akira", count: 4 }] } });
+  const out = await new ToolRunner(client).run("daily_brief", { period: "24h", include_watch_feed: false, ...args });
+  assert.equal(out.ransomware.listings_in_period, 4);
+  return calls.find((c) => c.path === FACETS).params;
+}
+
+test("daily_brief tally takes the filters", async () => {
+  assert.deepEqual(await brief({ country: "de", sector: "Healthcare" }), { days: "1", country: "DE", sector: "Healthcare" });
+  assert.deepEqual(await brief({}), { days: "1" });
+});

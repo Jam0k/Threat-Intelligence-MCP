@@ -388,37 +388,37 @@
     }
    ],
    "ransomware": {
-    "listings_in_period": 113,
+    "listings_in_period": 10,
     "most_active_groups": [
      {
-      "group": "thegentlemen",
-      "victims": 44,
-      "url": "https://threatcluster.io/dark-web/group/thegentlemen?utm_source=mcp&utm_medium=agent"
+      "group": "vexy ransomware",
+      "victims": 1,
+      "url": "https://threatcluster.io/dark-web/group/vexy%20ransomware?utm_source=mcp&utm_medium=agent"
      },
      {
-      "group": "n0n",
-      "victims": 43,
-      "url": "https://threatcluster.io/dark-web/group/n0n?utm_source=mcp&utm_medium=agent"
+      "group": "interlock",
+      "victims": 1,
+      "url": "https://threatcluster.io/dark-web/group/interlock?utm_source=mcp&utm_medium=agent"
+     },
+     {
+      "group": "wallstreet",
+      "victims": 1,
+      "url": "https://threatcluster.io/dark-web/group/wallstreet?utm_source=mcp&utm_medium=agent"
      },
      {
       "group": "qilin",
-      "victims": 3,
+      "victims": 1,
       "url": "https://threatcluster.io/dark-web/group/qilin?utm_source=mcp&utm_medium=agent"
      },
      {
-      "group": "h4x0r laab",
-      "victims": 2,
-      "url": "https://threatcluster.io/dark-web/group/h4x0r%20laab?utm_source=mcp&utm_medium=agent"
+      "group": "akira",
+      "victims": 1,
+      "url": "https://threatcluster.io/dark-web/group/akira?utm_source=mcp&utm_medium=agent"
      },
      {
       "group": "kotik",
-      "victims": 2,
+      "victims": 1,
       "url": "https://threatcluster.io/dark-web/group/kotik?utm_source=mcp&utm_medium=agent"
-     },
-     {
-      "group": "payoutsking",
-      "victims": 2,
-      "url": "https://threatcluster.io/dark-web/group/payoutsking?utm_source=mcp&utm_medium=agent"
      }
     ],
     "filters": {

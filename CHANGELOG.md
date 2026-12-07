@@ -15,6 +15,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The `cvss` object gains `version` ("3.x" or "4.0"), and the CVE examples in a `create_cve_alert` preview gain `cvss_version`.
 - `leak_site_victims`: the group, country and sector filters now apply to the tally (`by_group`, `by_sector`,
   `by_country`, `window_total_listings`) as well as the listings. The `victim` name filter still applies to the listings only.
+- `daily_brief`: the country and sector filters now apply to the ransomware tally (`listings_in_period`,
+  `most_active_groups`) as well as the newest listings.
 
 ## [0.3.1] - 2026-12-05
 

@@ -1487,7 +1487,12 @@ class ToolRunner:
         cost += c
         kev, c = await self.client.get("/vulnerabilities", {"days": max(days, 2), "kev_only": "true", "limit": 10})
         cost += c
-        facets, c = await self.client.get("/darkweb/ransomware/victims/facets", {"days": days})
+        facet_params: dict[str, Any] = {"days": days}
+        if country:
+            facet_params["country"] = country.upper()
+        if sector:
+            facet_params["sector"] = sector
+        facets, c = await self.client.get("/darkweb/ransomware/victims/facets", facet_params)
         cost += c
         vic, c = await self.client.get("/darkweb/ransomware/victims", {"days": days, "limit": 10,
                                                                          "country": country.upper() if country else None,

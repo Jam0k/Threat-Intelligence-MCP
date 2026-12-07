@@ -115,3 +115,15 @@ def test_leak_site_tally_takes_the_filters():
 def test_leak_site_tally_unfiltered_by_default():
     _, params = _leak({})
     assert params == {"days": 7}
+
+
+def _brief(args: dict) -> dict:
+    c = _Client({FACETS: {"groups": [{"value": "akira", "count": 4}]}})
+    out = asyncio.run(ToolRunner(c).run("daily_brief", {"period": "24h", "include_watch_feed": False, **args}))
+    assert out["ransomware"]["listings_in_period"] == 4
+    return next(p for path, p in c.calls if path == FACETS)
+
+
+def test_daily_brief_tally_takes_the_filters():
+    assert _brief({"country": "de", "sector": "Healthcare"}) == {"days": 1, "country": "DE", "sector": "Healthcare"}
+    assert _brief({}) == {"days": 1}

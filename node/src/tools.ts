@@ -1608,7 +1608,10 @@ export class ToolRunner {
     cost += c;
     [kev, c] = await this.client.get("/vulnerabilities", { days: Math.max(days, 2), kev_only: "true", limit: 10 });
     cost += c;
-    [facets, c] = await this.client.get("/darkweb/ransomware/victims/facets", { days });
+    const facetParams: Record<string, unknown> = { days };
+    if (country) facetParams.country = country;
+    if (sector) facetParams.sector = sector;
+    [facets, c] = await this.client.get("/darkweb/ransomware/victims/facets", facetParams);
     cost += c;
     [vic, c] = await this.client.get("/darkweb/ransomware/victims", { days, limit: 10, country, sector });
     cost += c;

@@ -2491,6 +2491,102 @@
     ]
    }
   },
+  "GET /darkweb/ransomware/victims/facets?country=US&days=1": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-request-cost": "1",
+    "x-ratelimit-limit": "40000",
+    "x-ratelimit-remaining": "39557",
+    "x-ratelimit-reset": "1796515200"
+   },
+   "json": true,
+   "body": {
+    "countries": [
+     {
+      "value": "US",
+      "count": 10
+     }
+    ],
+    "sectors": [
+     {
+      "value": "Technology",
+      "count": 2
+     },
+     {
+      "value": "Manufacturing",
+      "count": 2
+     },
+     {
+      "value": "Not Found",
+      "count": 1
+     },
+     {
+      "value": "Education",
+      "count": 1
+     },
+     {
+      "value": "Professional Services",
+      "count": 1
+     },
+     {
+      "value": "Transportation",
+      "count": 1
+     },
+     {
+      "value": "Other",
+      "count": 1
+     },
+     {
+      "value": "Healthcare",
+      "count": 1
+     }
+    ],
+    "groups": [
+     {
+      "value": "vexy ransomware",
+      "count": 1
+     },
+     {
+      "value": "interlock",
+      "count": 1
+     },
+     {
+      "value": "wallstreet",
+      "count": 1
+     },
+     {
+      "value": "qilin",
+      "count": 1
+     },
+     {
+      "value": "akira",
+      "count": 1
+     },
+     {
+      "value": "kotik",
+      "count": 1
+     },
+     {
+      "value": "h4x0r laab",
+      "count": 1
+     },
+     {
+      "value": "pear",
+      "count": 1
+     },
+     {
+      "value": "redwire",
+      "count": 1
+     },
+     {
+      "value": "takahashi",
+      "count": 1
+     }
+    ]
+   },
+   "derived": "0.3.2: facets now take the listing filters. Not recorded: tallied from the ten recorded country=US listings so the replay has a consistent filtered answer."
+  },
   "GET /darkweb/ransomware/victims/facets?days=1": {
    "status": 200,
    "headers": {
