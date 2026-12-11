@@ -535,6 +535,36 @@ export function guessIndicatorType(v: string): string {
   return "unknown";
 }
 
+/** The attack flow as ordered steps an agent can quote: ATT&CK technique, what happened,
+ *  the outlets that report it and up to 3 D3FEND countermeasures. Edges become "next" ids. */
+function compactAttackFlow(body: any): Record<string, unknown> {
+  const flow = isObj(body) && isObj(body.flow) ? body.flow : {};
+  const nxt: Record<string, string[]> = {};
+  for (const e of arr(flow.edges)) {
+    if (isObj(e) && e.source && e.target) (nxt[String(e.source)] ||= []).push(String(e.target));
+  }
+  const steps: Record<string, unknown>[] = [];
+  for (const n of arr(flow.nodes)) {
+    if (!isObj(n)) continue;
+    const step: Record<string, unknown> = {};
+    for (const k of ["id", "label", "type", "tactic", "technique", "evidence"]) if (n[k]) step[k] = n[k];
+    if (n.sources && (!Array.isArray(n.sources) || n.sources.length)) step.reported_by = n.sources;
+    const cms = arr(n.countermeasures).filter(isObj);
+    if (cms.length) {
+      step.countermeasures = cms.slice(0, 3).map((c: any) => {
+        const r: Record<string, unknown> = {};
+        for (const k of ["id", "label", "tactic"]) if (c[k]) r[k] = c[k];
+        return r;
+      });
+    }
+    if (nxt[String(n.id)]?.length) step.next = nxt[String(n.id)];
+    steps.push(step);
+  }
+  const out: Record<string, unknown> = { steps };
+  if (flow.confidence) out.confidence = flow.confidence;
+  return out;
+}
+
 function compactIoc(row: any): any {
   if (!row || typeof row !== "object") return row;
   const picked: Record<string, unknown> = {};
@@ -826,7 +856,7 @@ export class ToolRunner {
     }, cost];
   }
 
-  async tool_get_threat(a: { identifier: string; include_iocs: boolean }): Promise<ToolResult> {
+  async tool_get_threat(a: { identifier: string; include_iocs: boolean; include_attack_flow?: boolean; include_hunt_queries?: boolean }): Promise<ToolResult> {
     // A cited URL comes back as the identifier: keep only its last path segment.
     let ident = a.identifier.trim().split("?")[0].split("#")[0].replace(/\/+$/, "");
     if (ident.includes("/")) ident = ident.slice(ident.lastIndexOf("/") + 1);
@@ -845,6 +875,35 @@ export class ToolRunner {
         block.note = "email-type indicators are omitted from agent responses; retrieve them via the API IOC export";
       }
       out.iocs = block;
+    }
+    // Attack flow and hunting queries (Starter plan). A plan refusal or "not built yet"
+    // becomes a note on that key so the rest of the record still comes back.
+    const cid = String(g(body, "cluster_id") || ident);
+    if (a.include_attack_flow) {
+      try {
+        const [flow, c3] = await this.client.get(`/threats/${pyQuote(cid)}/attack-flow`);
+        cost += c3;
+        out.attack_flow = compactAttackFlow(flow);
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        cost += e.cost;
+        out.attack_flow = { note: e.toText() };
+      }
+    }
+    if (a.include_hunt_queries) {
+      try {
+        const [hunt, c4] = await this.client.get(`/threats/${pyQuote(cid)}/hunt-queries`);
+        cost += c4;
+        out.hunt_queries = arr(isObj(hunt) ? hunt.queries : null).filter(isObj).map((q: any) => {
+          const r: Record<string, unknown> = {};
+          for (const k of ["purpose", "sigma", "kql", "spl"]) if (q[k]) r[k] = q[k];
+          return r;
+        });
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        cost += e.cost;
+        out.hunt_queries = { note: e.toText() };
+      }
     }
     return [out, cost];
   }

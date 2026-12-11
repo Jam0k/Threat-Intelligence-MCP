@@ -264,6 +264,16 @@
             "type": "boolean",
             "default": false,
             "description": "also return validated IOCs (domains, IPs, hashes, URLs) for the cluster"
+          },
+          "include_attack_flow": {
+            "type": "boolean",
+            "default": false,
+            "description": "also return the attack flow: the attacker's steps in order, mapped to MITRE ATT&CK, with the outlets that report each step and MITRE D3FEND countermeasures (Starter plan, 3 credits)"
+          },
+          "include_hunt_queries": {
+            "type": "boolean",
+            "default": false,
+            "description": "also return threat hunting queries: each a Sigma rule with Microsoft KQL and Splunk SPL conversions, built from the cluster's own indicators (Starter plan, 5 credits)"
           }
         },
         "required": [

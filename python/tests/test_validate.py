@@ -40,7 +40,7 @@ def test_out_of_range_integers_are_clamped():
 
 def test_aliases_and_string_lists():
     t = tool_spec("get_threat")
-    assert validate_args(t["inputSchema"], {"cluster_id": "4cb63a79"}, t["arg_aliases"]) == {"identifier": "4cb63a79", "include_iocs": False}
+    assert validate_args(t["inputSchema"], {"cluster_id": "4cb63a79"}, t["arg_aliases"]) == {"identifier": "4cb63a79", "include_iocs": False, "include_attack_flow": False, "include_hunt_queries": False}
     assert validate_args(t["inputSchema"], {"identifier": "abcd", "cluster_id": "zzzz"}, t["arg_aliases"])["identifier"] == "abcd"
     t = tool_spec("search_everything")
     assert "alternatives" not in validate_args(t["inputSchema"], {"query": "x", "alternatives": ["y"]}, t["arg_aliases"])
@@ -76,3 +76,18 @@ def test_not_an_object():
     with pytest.raises(ToolInputError) as e:
         validate_args(schema("api_budget"), [1])
     assert str(e.value) == "arguments must be an object"
+
+
+def test_compact_attack_flow_steps():
+    from threatcluster_mcp.tools import compact_attack_flow
+    body = {"flow": {"confidence": "medium",
+                     "nodes": [{"id": "a", "label": "Phishing email", "type": "action", "tactic": "TA0001", "technique": "T1566.001",
+                                "sources": ["Malwarebytes"], "countermeasures": [{"id": "D3-MA", "label": "Message Analysis", "tactic": "Detect", "definition": "long"}]},
+                               {"id": "b", "label": "PowerShell", "technique": "T1059.001"}],
+                     "edges": [{"source": "a", "target": "b"}]}}
+    out = compact_attack_flow(body)
+    assert out["confidence"] == "medium"
+    a, b = out["steps"]
+    assert a["reported_by"] == ["Malwarebytes"] and a["next"] == ["b"]
+    assert a["countermeasures"] == [{"id": "D3-MA", "label": "Message Analysis", "tactic": "Detect"}]
+    assert "next" not in b and compact_attack_flow(None) == {"steps": []}

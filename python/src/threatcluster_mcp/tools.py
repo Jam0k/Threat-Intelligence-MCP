@@ -51,6 +51,34 @@ def prompt_specs() -> list[dict]:
 # package, no jsonschema dependency, stricter than draft-7 defaults because
 # additionalProperties is always false in the spec)
 # ---------------------------------------------------------------------------
+
+def compact_attack_flow(body: Any) -> dict:
+    """The attack flow as ordered steps an agent can quote: ATT&CK technique, what happened,
+    the outlets that report it and up to 3 D3FEND countermeasures. Edges become "next" ids."""
+    flow = (body or {}).get("flow") if isinstance(body, dict) else None
+    flow = flow if isinstance(flow, dict) else {}
+    nxt: dict[str, list] = {}
+    for e in flow.get("edges") or []:
+        if isinstance(e, dict) and e.get("source") and e.get("target"):
+            nxt.setdefault(str(e["source"]), []).append(str(e["target"]))
+    steps = []
+    for n in flow.get("nodes") or []:
+        if not isinstance(n, dict):
+            continue
+        step = {k: n.get(k) for k in ("id", "label", "type", "tactic", "technique", "evidence") if n.get(k)}
+        if n.get("sources"):
+            step["reported_by"] = n["sources"]
+        cms = [c for c in (n.get("countermeasures") or []) if isinstance(c, dict)]
+        if cms:
+            step["countermeasures"] = [{k: c.get(k) for k in ("id", "label", "tactic") if c.get(k)} for c in cms[:3]]
+        if nxt.get(str(n.get("id"))):
+            step["next"] = nxt[str(n.get("id"))]
+        steps.append(step)
+    out: dict[str, Any] = {"steps": steps}
+    if flow.get("confidence"):
+        out["confidence"] = flow["confidence"]
+    return out
+
 class ToolInputError(ValueError):
     pass
 
@@ -748,7 +776,8 @@ class ToolRunner:
         }, cost
 
     # -- get_threat ----------------------------------------------------------
-    async def tool_get_threat(self, identifier: str, include_iocs: bool = False):
+    async def tool_get_threat(self, identifier: str, include_iocs: bool = False,
+                              include_attack_flow: bool = False, include_hunt_queries: bool = False):
         # A cited URL comes back as the identifier: keep only its last path segment.
         ident = identifier.strip().split("?")[0].split("#")[0].rstrip("/")
         if "/" in ident:
@@ -770,6 +799,26 @@ class ToolRunner:
             if len(kept) < len(rows):
                 out["iocs"]["note"] = ("email-type indicators are omitted from agent responses; "
                                        "retrieve them via the API IOC export")
+        # Attack flow and hunting queries (Starter plan). A plan refusal or "not built yet"
+        # becomes a note on that key so the rest of the record still comes back.
+        cid = str(body.get("cluster_id") or ident)
+        if include_attack_flow:
+            try:
+                flow, c3 = await self.client.get(f"/threats/{quote(cid, safe='')}/attack-flow")
+                cost += c3
+                out["attack_flow"] = compact_attack_flow(flow)
+            except ApiError as e:
+                cost += e.cost
+                out["attack_flow"] = {"note": e.to_text()}
+        if include_hunt_queries:
+            try:
+                hunt, c4 = await self.client.get(f"/threats/{quote(cid, safe='')}/hunt-queries")
+                cost += c4
+                out["hunt_queries"] = [{k: q.get(k) for k in ("purpose", "sigma", "kql", "spl") if q.get(k)}
+                                       for q in (hunt.get("queries") or []) if isinstance(q, dict)]
+            except ApiError as e:
+                cost += e.cost
+                out["hunt_queries"] = {"note": e.to_text()}
         return out, cost
 
     # -- leak_site_victims ---------------------------------------------------

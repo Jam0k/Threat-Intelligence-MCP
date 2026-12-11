@@ -93,7 +93,7 @@ Costs are ThreatCluster API credits (free keys: 100 a day). Every result carries
 | `newest_threats` | What is new in 1h / 24h / 7d / 30d, by first report or by momentum | `GET /threats` | 1 |
 | `daily_brief` | A whole morning or weekly brief in one call: top stories, early warnings, KEV adds, ransomware activity (optionally one country or sector), your watch feed | six reads | about 6 |
 | `early_signals` | Single-source early warnings before wider coverage, or stories that broke across several sources within hours | `GET /early-warning`, `GET /breaking` | 1 |
-| `get_threat` | Full record for one cluster: summary, timeline, articles, entities; `include_iocs` adds validated indicators | `GET /threats/{id}` (+ `/iocs`) | 1 (+1) |
+| `get_threat` | Full record for one cluster: summary, timeline, articles, entities; `include_iocs` adds validated indicators, `include_attack_flow` the ATT&CK steps with sources and D3FEND countermeasures, `include_hunt_queries` Sigma/KQL/SPL hunting queries (both Starter plan) | `GET /threats/{id}` (+ `/iocs`, `/attack-flow`, `/hunt-queries`) | 1 (+1, +3, +5) |
 
 **Indicators**
 

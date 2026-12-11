@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-11
+
+### Added
+- `get_threat` takes `include_attack_flow`: the attacker's steps in order, mapped to MITRE ATT&CK, with the
+  outlets that report each step and up to 3 MITRE D3FEND countermeasures per step (Starter plan, 3 credits).
+- `get_threat` takes `include_hunt_queries`: threat hunting queries for the cluster, each a Sigma rule with its
+  Microsoft KQL and Splunk SPL conversions, built from the cluster's own indicators (Starter plan, 5 credits).
+- Either option on a plan without it, or on a cluster with nothing built yet, returns a note on that key instead
+  of failing the whole call.
+
 ## [0.3.2] - 2026-12-07
 
 ### Fixed

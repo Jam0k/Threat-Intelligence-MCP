@@ -42,7 +42,7 @@ test("out-of-range integers are clamped", () => {
 
 test("aliases and string lists", () => {
   let t = toolSpec("get_threat");
-  assert.deepEqual(validateArgs(t.inputSchema, { cluster_id: "4cb63a79" }, t.arg_aliases), { identifier: "4cb63a79", include_iocs: false });
+  assert.deepEqual(validateArgs(t.inputSchema, { cluster_id: "4cb63a79" }, t.arg_aliases), { identifier: "4cb63a79", include_iocs: false, include_attack_flow: false, include_hunt_queries: false });
   assert.equal(validateArgs(t.inputSchema, { identifier: "abcd", cluster_id: "zzzz" }, t.arg_aliases).identifier, "abcd");
   t = toolSpec("search_everything");
   assert.ok(!("alternatives" in validateArgs(t.inputSchema, { query: "x", alternatives: ["y"] }, t.arg_aliases)));
