@@ -34,6 +34,7 @@ const cases = [
   [401, { error: "Unauthorized", detail: "Authentication required" }, {}, "Unauthorized", "THREATCLUSTER_API_KEY", null],
   [403, { detail: { error: "insufficient_scope", message: "needs scope", required_scope: "mssp:read", granted_scopes: ["threats:read"] } }, {}, "insufficient_scope", "mssp:read", null],
   [403, { detail: { error: "lookback_exceeded", message: "older", lookback_days: 7 } }, {}, "lookback_exceeded", "last 7 days", null],
+  [404, { detail: { error: "not_generated", message: "No attack flow has been generated for this cluster yet." } }, {}, "not_generated", "No attack flow has been generated for this cluster yet.", null],
   [404, { error: "Endpoint not found" }, {}, "not_found", "nothing matches /threats/zzz", null],
   [429, { detail: { error: "rate_limit_exceeded", message: "30/min", retry_after: 17 } }, { "Retry-After": "17" }, "rate_limit_exceeded", "Retry after 17 seconds", 17],
   [429, { detail: { error: "daily_budget_exceeded", message: "100/day" } }, { "Retry-After": "3600" }, "daily_budget_exceeded", "00:00 UTC", 3600],

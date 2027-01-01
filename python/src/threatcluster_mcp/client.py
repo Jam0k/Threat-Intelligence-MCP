@@ -371,6 +371,8 @@ class ThreatClusterClient:
                 hint = f"Free keys see the last {detail.get('lookback_days', 7) if isinstance(detail, dict) else 7} days; Starter sees 90 days and Growth the full archive: {PRICING_URL}"
             else:
                 code = code or "forbidden"
+        elif status == 404 and code == "not_generated":
+            pass  # the record exists but this part has not been made yet: keep the API's own words
         elif status == 404:
             code = "not_found"
             message = f"nothing matches {path}"

@@ -59,6 +59,7 @@ async def test_none_params_dropped_and_budget_parsed():
                       "required_scope": "mssp:read", "granted_scopes": ["threats:read"]}}, {}, "insufficient_scope", "mssp:read", None),
     (403, {"detail": {"error": "lookback_exceeded", "message": "older than the 7-day window", "lookback_days": 7}}, {},
      "lookback_exceeded", "last 7 days", None),
+    (404, {"detail": {"error": "not_generated", "message": "No attack flow has been generated for this cluster yet."}}, {}, "not_generated", "No attack flow has been generated for this cluster yet.", None),
     (404, {"error": "Endpoint not found", "path": "/x"}, {}, "not_found", "nothing matches /threats/zzz", None),
     (429, {"detail": {"error": "rate_limit_exceeded", "message": "Free keys are limited to 30 requests per minute.",
                       "retry_after": 17}}, {"Retry-After": "17"}, "rate_limit_exceeded", "Retry after 17 seconds", 17),

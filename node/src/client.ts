@@ -355,6 +355,8 @@ export class ThreatClusterClient {
       } else {
         code = code || "forbidden";
       }
+    } else if (status === 404 && code === "not_generated") {
+      // the record exists but this part has not been made yet: keep the API's own words
     } else if (status === 404) {
       code = "not_found";
       message = `nothing matches ${path}`;
