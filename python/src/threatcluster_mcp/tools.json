@@ -270,12 +270,12 @@
           "include_attack_flow": {
             "type": "boolean",
             "default": false,
-            "description": "also return the attack flow: the attacker's steps in order, mapped to MITRE ATT&CK, with the outlets that report each step and MITRE D3FEND countermeasures (Starter plan, 3 credits)"
+            "description": "also return the attack flow: the attacker's steps in order, mapped to MITRE ATT&CK, with the outlets that report each step and MITRE D3FEND countermeasures (needs a plan that includes it, 3 credits)"
           },
           "include_hunt_queries": {
             "type": "boolean",
             "default": false,
-            "description": "also return threat hunting queries: each a Sigma rule with Microsoft KQL and Splunk SPL conversions, built from the cluster's own indicators (Starter plan, 5 credits)"
+            "description": "also return threat hunting queries: each a Sigma rule with Microsoft KQL and Splunk SPL conversions, built from the cluster's own indicators (needs a plan that includes it, 5 credits)"
           }
         },
         "required": [
@@ -1221,7 +1221,7 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       },
       "endpoints": [
         "POST /alert-rules",
@@ -1334,7 +1334,7 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       },
       "endpoints": [
         "POST /cve-alerts",

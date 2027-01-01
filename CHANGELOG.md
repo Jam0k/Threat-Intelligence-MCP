@@ -8,6 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - Three more skills in the Claude and ChatGPT plugins: ransomware group, exposure check, and region and sector report.
 
+### Changed
+- `create_alert_rule` and `create_cve_alert` are marked `openWorldHint: true`, because their alerts go out by email and webhook.
+- `get_threat`: the attack flow and hunting query options no longer name a plan.
+
 ## [0.3.4] - 2027-01-01
 
 ### Added
