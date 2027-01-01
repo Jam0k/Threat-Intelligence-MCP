@@ -1,7 +1,7 @@
 {
   "name": "threatcluster",
   "displayName": "ThreatCluster",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Live, cited cyber threat intelligence: threat briefs, supplier and leak-site checks, CVE triage and indicator lookups.",
   "author": {
     "name": "ThreatCluster Ltd",
@@ -19,5 +19,8 @@
     "ioc",
     "dark web"
   ],
-  "privacyPolicyUrl": "https://threatcluster.io/privacy"
+  "privacyPolicyUrl": "https://threatcluster.io/privacy",
+  "termsOfServiceUrl": "https://threatcluster.io/terms",
+  "documentationUrl": "https://threatcluster.io/integrations/mcp",
+  "supportUrl": "https://threatcluster.io/contact"
 }

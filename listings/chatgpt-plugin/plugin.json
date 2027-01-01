@@ -116,7 +116,7 @@
         "commerce_description": "The plugin does not sell products or process payments. Paid ThreatCluster plans are bought on threatcluster.io, outside ChatGPT."
       },
       "publication": {
-        "release_notes": "Rewrites the get started skill so setup opens with a cited weekly brief. Adds four focused skills: threat brief, supplier check, CVE triage and indicator check. No change to the tools, server address or sign-in."
+        "release_notes": "Rewrites the get started skill so setup opens with a cited weekly brief. Adds seven focused skills: threat brief, supplier check, CVE triage, indicator check, ransomware group, exposure check, and region and sector report. No change to the tools, server address or sign-in."
       }
     }
   }

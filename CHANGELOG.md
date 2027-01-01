@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Three more skills in the Claude and ChatGPT plugins: ransomware group, exposure check, and region and sector report.
+
 ## [0.3.4] - 2027-01-01
 
 ### Added

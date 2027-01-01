@@ -1,6 +1,6 @@
 ---
 name: threat-brief
-description: Writes a cited cyber threat brief from ThreatCluster. Use when the user asks for a daily, morning or weekly security briefing, what is new in cyber threats, what they need to know today, or wants a scheduled threat summary, including one for a country or sector.
+description: Writes a cited cyber threat brief from ThreatCluster. Use when the user asks for a daily, morning or weekly security briefing, what is new in cyber threats, what they need to know today, or wants a scheduled threat summary.
 ---
 
 1. Call the ThreatCluster connector's `daily_brief` tool once. Use `period` "24h" for a daily brief and "7d" for a weekly one. Pass `country` (ISO-2 code) or `sector` if the user named one. They narrow the ransomware section only.
