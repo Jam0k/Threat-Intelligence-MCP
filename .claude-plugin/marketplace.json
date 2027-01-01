@@ -1,0 +1,12 @@
+{
+  "name": "threatcluster",
+  "owner": { "name": "ThreatCluster Ltd", "email": "hello@threatcluster.io" },
+  "description": "ThreatCluster threat intelligence for Claude",
+  "plugins": [
+    {
+      "name": "threatcluster",
+      "source": "./claude-plugin",
+      "description": "Live, cited cyber threat intelligence: threat briefs, supplier and leak-site checks, CVE triage and indicator lookups."
+    }
+  ]
+}

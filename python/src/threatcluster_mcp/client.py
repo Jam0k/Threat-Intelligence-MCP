@@ -159,6 +159,7 @@ class Budget:
     def __init__(self) -> None:
         self.limit: Optional[int] = None
         self.remaining: Optional[int] = None
+        self.batch_low: Optional[int] = None
         self.reset_epoch: Optional[int] = None
         self.credits_balance: Optional[int] = None
         self.session_calls = 0
@@ -178,6 +179,11 @@ class Budget:
         except ValueError:
             return None
 
+    def settle_batch(self) -> None:
+        """Calls made together can answer out of order; the lowest balance is the true one."""
+        if self.batch_low is not None:
+            self.remaining = self.batch_low
+
     def observe(self, status: int, headers: Any, cost: int) -> None:
         self.session_calls += 1
         self.session_cost += cost
@@ -193,6 +199,7 @@ class Budget:
             self.limit = lim
         if rem is not None:
             self.remaining = rem
+            self.batch_low = rem if self.batch_low is None else min(self.batch_low, rem)
         if rst is not None:
             self.reset_epoch = rst
         if bal is not None:

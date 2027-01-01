@@ -1,24 +1,22 @@
 ---
 name: get-started
-description: How to use ThreatCluster well: call a tool before stating any threat fact, cite the url fields, watch the credit cost, and ask before changing the user's account.
+description: Sets up ThreatCluster and shows what it can do. Use right after ThreatCluster is installed or connected, when the user asks what ThreatCluster can do, or when they want to set up watches for the vendors, products and threats they care about.
 ---
 
-ThreatCluster is a live cyber threat intelligence corpus. Use it whenever the user asks what is happening with a threat, actor, malware family, CVE, vendor, product, country, industry, indicator or ransomware victim.
+Show the user something useful first, then tailor it.
 
-Rules:
-- Always call a tool before stating a fact about a threat. Never answer from memory.
-- Every result carries `url` fields. Cite them in the answer.
-- Every result carries `cost` in credits. A free key has 100 credits a day and a 7-day lookback. Call `api_budget` (free) to check what is left before a long investigation.
+1. Call the ThreatCluster connector's `daily_brief` tool with `period` "7d". Do this before anything else. Do not open with `api_budget`.
+2. Give the 3 to 5 stories that matter most, one line each, with the `url` from the result as a link. Say what each one affects.
+3. Ask one question: which vendors, products, suppliers or sector should ThreatCluster watch for them?
+4. When they answer, show the list you will add and get a yes. Then call `manage_watches` with `add`. Never add a topic they did not name or agree to.
+5. Call `my_feed` and show what already matches. If nothing matches yet, say so.
+6. Finish with two questions they could ask next, based on what they told you.
+
+If the user arrived with a question of their own, answer that first and skip the tour.
+
+Rules for every ThreatCluster answer:
+- Call a tool before stating a fact about a threat. Never answer from memory.
+- Link the `url` from the result next to the fact it supports. Never invent a link.
 - Leak-site listings are claims by the groups, not confirmed breaches. Say so.
-- An indicator that `lookup_ioc` reports as not seen is not a verdict that it is safe. Say so.
-- Only call the account tools (`manage_watches` with add or remove, `create_alert_rule`, `create_cve_alert`, `delete_rule`, `create_feed`) when the user asks for that change. Confirm what will be created or removed.
-
-Which tool:
-- `search_threats` for named things (an actor, a product, a campaign); `search_everything` when the question spans clusters, entities and leak sites.
-- `newest_threats` for "what is new today / this week".
-- `get_threat` for depth on the one to three clusters that matter. Do not fetch every cluster.
-- `lookup_ioc` for any IP, domain, URL or hash (up to 25 in one call); `recent_iocs` for newly reported indicators.
-- `lookup_entity` for a profile of an actor, malware, tool, vendor, product, country or industry; `related_entities` for what it is reported with (malware, ATT&CK techniques, CVEs); `trending_entities` for what is rising.
-- `get_vulnerability` for one CVE or up to 20; `exploited_vulnerabilities` for CVEs in a window that are in KEV or have public exploits.
-- `leak_site_victims` for who was hit, by group, sector or country; `ransomware_group` for one group; `ransomware_trends` for weekly activity; `watch_hits` to check company names against every listing.
-- The user's own account: `my_alerts` for alerts their rules fired, `my_rules` for their rules, `list_customers` for managed customers.
+- Only change the account (watches, rules, feeds) when the user asks for that change.
+- Call `api_budget` only if the user asks about credits or a tool says the allowance is used up.

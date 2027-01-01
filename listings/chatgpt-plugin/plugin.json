@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "threatcluster",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Live cyber threat intelligence: incident clusters built from every source that covered a story, indicator lookups, threat actor and malware profiles, CVE records with KEV, EPSS and exploit status, ransomware leak-site listings and group profiles, plus your own watched topics and alerts. Every answer cited.",
   "author": {
     "name": "ThreatCluster Ltd",
@@ -57,13 +57,13 @@
             {
               "description": "What is new this week",
               "prompt": "What are the biggest cyber threats this week?",
-              "tools_triggered": "newest_threats",
-              "expected_behavior": "Returns the newest incident clusters from the last 7 days ranked by threat score, each with a title, score, date and a threatcluster.io URL, and summarises the top few with citations."
+              "tools_triggered": "daily_brief, get_threat",
+              "expected_behavior": "Returns a weekly brief: the top stories from the last 7 days with why they matter, newly exploited vulnerabilities and ransomware activity, each line linked to a threatcluster.io URL. It notes that leak-site listings are claims."
             },
             {
               "description": "CVE exploitation status",
               "prompt": "Is CVE-2026-27032 being exploited in the wild?",
-              "tools_triggered": "get_vulnerability",
+              "tools_triggered": "get_vulnerability, search_threats",
               "expected_behavior": "Returns the CVE record with CVSS, EPSS, CISA KEV status and known exploitation, states clearly whether exploitation is confirmed, and cites the record URL."
             },
             {
@@ -116,7 +116,7 @@
         "commerce_description": "The plugin does not sell products or process payments. Paid ThreatCluster plans are bought on threatcluster.io, outside ChatGPT."
       },
       "publication": {
-        "release_notes": "1.0.3: indicator lookups (up to 25 at once), batch CVE lookups, ransomware group profiles and trends, leak-site name checks, related-entity pivots, recent indicators, and the signed-in user's own watched topics, alerts and rules, with tools to watch topics, create or delete alert rules and create saved feeds on the user's own account (marked readOnlyHint false; ChatGPT asks before each)."
+        "release_notes": "Rewrites the get started skill so setup opens with a cited weekly brief. Adds four focused skills: threat brief, supplier check, CVE triage and indicator check. No change to the tools, server address or sign-in."
       }
     }
   }

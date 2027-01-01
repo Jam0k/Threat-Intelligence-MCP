@@ -5,6 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.4] - 2027-01-01
+
+### Added
+- A Claude plugin (`claude-plugin/`) with five skills: get started, threat brief, supplier check, CVE triage and
+  indicator check. The ChatGPT plugin ships the same five.
+
+### Changed
+- `search_threats` and `search_everything` fetch the terms of one search step together, up to 3 at a time. Results,
+  credits and the 8-call cap are the same.
+
+### Fixed
+- `leak_site_victims`: the `victim` filter is matched by the API over every listing in the window. It used to look only
+  at the newest rows the plan returns, so a free key could miss a company that was listed.
+- `time_filter` ("24h", "7d") is accepted by the tools that take `days`.
+
 ## [0.3.3] - 2026-12-11
 
 ### Added

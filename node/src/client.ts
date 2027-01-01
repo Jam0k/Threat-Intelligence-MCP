@@ -134,6 +134,7 @@ export class ApiError extends Error {
 export class Budget {
   limit: number | null = null;
   remaining: number | null = null;
+  batchLow: number | null = null;
   resetEpoch: number | null = null;
   creditsBalance: number | null = null;
   sessionCalls = 0;
@@ -150,6 +151,11 @@ export class Budget {
     return Number.isFinite(n) ? n : null;
   }
 
+  /** Calls made together can answer out of order; the lowest balance is the true one. */
+  settleBatch(): void {
+    if (this.batchLow !== null) this.remaining = this.batchLow;
+  }
+
   observe(status: number, headers: Headers, cost: number): void {
     this.sessionCalls += 1;
     this.sessionCost += cost;
@@ -162,7 +168,10 @@ export class Budget {
     const rst = Budget.int(headers.get("X-RateLimit-Reset"));
     const bal = Budget.int(headers.get("X-Credits-Balance"));
     if (lim !== null) this.limit = lim;
-    if (rem !== null) this.remaining = rem;
+    if (rem !== null) {
+      this.remaining = rem;
+      this.batchLow = this.batchLow === null ? rem : Math.min(this.batchLow, rem);
+    }
     if (rst !== null) this.resetEpoch = rst;
     if (bal !== null) this.creditsBalance = bal;
   }

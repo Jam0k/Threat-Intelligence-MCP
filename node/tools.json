@@ -62,7 +62,8 @@
       "credits_max": 8,
       "arg_aliases": {
         "q": "query",
-        "keyword": "query"
+        "keyword": "query",
+        "time_filter": "days"
       }
     },
     {
@@ -104,7 +105,8 @@
       "credits_max": 25,
       "arg_aliases": {
         "alternatives": null,
-        "q": "query"
+        "q": "query",
+        "time_filter": "days"
       }
     },
     {
@@ -623,7 +625,10 @@
         "GET /vulnerabilities"
       ],
       "credits": "1",
-      "credits_max": 1
+      "credits_max": 1,
+      "arg_aliases": {
+        "time_filter": "days"
+      }
     },
     {
       "name": "leak_site_victims",
@@ -657,7 +662,7 @@
           "victim": {
             "type": "string",
             "maxLength": 100,
-            "description": "substring of a victim organisation name or domain (matched client-side over the newest listings)"
+            "description": "part of a victim organisation name or website, matched over every listing in the window"
           },
           "limit": {
             "type": "integer",
@@ -680,7 +685,8 @@
         "name": "victim",
         "company": "victim",
         "ransomware_group": "group",
-        "industry": "sector"
+        "industry": "sector",
+        "time_filter": "days"
       }
     },
     {
@@ -971,7 +977,8 @@
       "arg_aliases": {
         "status": "state",
         "mssp_customer_id": "customer_id",
-        "since_days": "days"
+        "since_days": "days",
+        "time_filter": "days"
       },
       "endpoints": [
         "GET /alerts",

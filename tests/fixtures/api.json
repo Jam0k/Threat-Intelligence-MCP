@@ -3694,7 +3694,7 @@
     "count": 10
    }
   },
-  "GET /darkweb/ransomware/victims?days=7&limit=100": {
+  "GET /darkweb/ransomware/victims?days=7&limit=100&victim=.com": {
    "status": 200,
    "headers": {
     "content-type": "application/json",

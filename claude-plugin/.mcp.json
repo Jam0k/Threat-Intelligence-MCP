@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "threatcluster": {
+      "type": "http",
+      "url": "https://threatcluster.io/mcp"
+    }
+  }
+}

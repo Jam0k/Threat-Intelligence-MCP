@@ -8,7 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { ApiError, ThreatClusterClient, nowIso, type Json } from "./client.js";
+import { ApiError, Budget, ThreatClusterClient, nowIso, type Json } from "./client.js";
 
 // ---------------------------------------------------------------------------
 // Spec
@@ -176,6 +176,15 @@ export function splitList(v: string): string[] {
   return out;
 }
 
+/** '7d' -> 7 and '24h' -> 1, for agents that send a tool which takes `days`
+ *  the time_filter other tools take. Anything else is left for the type check. */
+export function windowToDays(v: unknown): unknown {
+  const m = typeof v === "string" ? /^\s*(\d{1,4})\s*([hd])\s*$/i.exec(v) : null;
+  if (!m) return v;
+  const n = Number(m[1]);
+  return m[2].toLowerCase() === "d" ? n : Math.max(1, Math.ceil(n / 24));
+}
+
 export function validateArgs(schema: ToolSpec["inputSchema"], args: unknown,
                              aliases?: Record<string, string | null> | null): Record<string, unknown> {
   if (args === null || args === undefined) args = {};
@@ -188,7 +197,9 @@ export function validateArgs(schema: ToolSpec["inputSchema"], args: unknown,
       if (Object.prototype.hasOwnProperty.call(a, alias) && !Object.prototype.hasOwnProperty.call(props, alias)) {
         const v = a[alias];
         delete a[alias];
-        if (real && Object.prototype.hasOwnProperty.call(props, real) && (a[real] === null || a[real] === undefined)) a[real] = v;
+        if (real && Object.prototype.hasOwnProperty.call(props, real) && (a[real] === null || a[real] === undefined)) {
+          a[real] = real === "days" ? windowToDays(v) : v;
+        }
       }
     }
   }
@@ -206,6 +217,22 @@ export function validateArgs(schema: ToolSpec["inputSchema"], args: unknown,
   return out;
 }
 
+/** `fn` over `items`, SEARCH_PARALLEL at a time, results in item order. A failure
+ *  is raised once its batch has finished, and no later batch starts. */
+export async function gatherInOrder<A, B>(budget: Budget, fn: (x: A) => Promise<B>, items: A[]): Promise<B[]> {
+  const out: B[] = [];
+  for (let i = 0; i < items.length; i += SEARCH_PARALLEL) {
+    budget.batchLow = null;
+    const batch = await Promise.allSettled(items.slice(i, i + SEARCH_PARALLEL).map(fn));
+    budget.settleBatch();
+    for (const r of batch) {
+      if (r.status === "rejected") throw r.reason;
+      out.push(r.value);
+    }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // Shaping helpers (mirrored from tools.py)
 // ---------------------------------------------------------------------------
@@ -217,6 +244,9 @@ const PRIMARY_ENTITY_TYPES = ["apt_group", "ransomware_group", "malware", "tool"
   "country", "industry", "attack_type", "mitre_attack"];
 const INDICATOR_TYPES = new Set(["ipv4", "ipv6", "domain", "url", "email", "md5", "sha1", "sha256", "btc", "eth", "xmr"]);
 const MAX_SEARCH_CALLS = 8;
+/** Terms of one search stage are independent, so they are fetched together. Kept
+ *  small: one search must not take a handful of API connections at once. */
+const SEARCH_PARALLEL = 3;
 const TIME_FILTER_DAYS: Record<string, number> = { "24h": 1, "7d": 7, "14d": 14, "30d": 30, "90d": 90 };
 /** A stage is good enough to stop laddering at this many hits. */
 const ENOUGH_HITS = 3;
@@ -684,11 +714,8 @@ export class ToolRunner {
       const foundBefore = found.length;
       for (const [, terms, isWords] of stages) {
         if (calls >= MAX_SEARCH_CALLS) break;
-        const perTerm: any[][] = [];
-        for (const term of terms) {
-          if (calls >= MAX_SEARCH_CALLS) break;
-          perTerm.push(await fetchTerm(term, tf));
-        }
+        const perTerm: any[][] = await gatherInOrder(this.client.budget, (term: string) => fetchTerm(term, tf),
+          terms.slice(0, MAX_SEARCH_CALLS - calls));
         if (!perTerm.length) continue;
         if (isWords) {
           const ids = perTerm.map((rows) => new Set(rows.map((r) => String(r.cluster_id))));
@@ -788,9 +815,9 @@ export class ToolRunner {
     // over "Qilin" — 2,250 generic clusters instead of the 135 that matter.
     if (!goodEnough(body) && qWords.length >= 2) {
       const per: Record<string, unknown>[] = [];
-      for (const w of qWords) {
-        if (w.length < 2) continue;
-        const [wb, wc] = await this.client.get("/search", { q: w, limit: a.limit, days: a.days ?? null });
+      for (const [wb, wc] of await gatherInOrder(
+        this.client.budget, (w: string) => this.client.get("/search", { q: w, limit: a.limit, days: a.days ?? null }),
+        qWords.filter((w) => w.length >= 2))) {
         cost += wc;
         per.push(isObj(wb) ? (wb as Record<string, unknown>) : {});
       }
@@ -910,7 +937,7 @@ export class ToolRunner {
 
   async tool_leak_site_victims(a: { days: number; sector?: string; group?: string; country?: string; victim?: string; limit: number }): Promise<ToolResult> {
     const country = a.country ? a.country.toUpperCase() : null;
-    const params = { days: a.days, limit: a.victim ? 100 : a.limit, group: a.group ?? null, country, sector: a.sector ?? null };
+    const params = { days: a.days, limit: a.victim ? 100 : a.limit, group: a.group ?? null, country, sector: a.sector ?? null, victim: a.victim ?? null };
     let [body, cost] = await this.client.get("/darkweb/ransomware/victims", params);
     let rows = arr(body.victims).filter(isObj);
     if (a.victim) {

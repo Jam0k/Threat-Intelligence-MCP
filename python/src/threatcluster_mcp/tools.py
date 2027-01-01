@@ -8,6 +8,7 @@ JSON for the same recorded API responses.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from datetime import datetime, timedelta, timezone
@@ -146,6 +147,19 @@ def split_list(v: str) -> list[str]:
     return out
 
 
+_WINDOW_RE = re.compile(r"\s*(\d{1,4})\s*([hd])\s*", re.I)
+
+
+def window_to_days(v: Any) -> Any:
+    """'7d' -> 7 and '24h' -> 1, for agents that send a tool which takes ``days``
+    the time_filter other tools take. Anything else is left for the type check."""
+    m = _WINDOW_RE.fullmatch(v) if isinstance(v, str) else None
+    if not m:
+        return v
+    n = int(m.group(1))
+    return n if m.group(2).lower() == "d" else max(1, -(-n // 24))
+
+
 def validate_args(schema: dict, args: Any, aliases: Optional[dict] = None) -> dict:
     """Validate ``args`` against a tool's inputSchema and fill defaults.
     Raises :class:`ToolInputError` with an agent-readable message.
@@ -165,7 +179,7 @@ def validate_args(schema: dict, args: Any, aliases: Optional[dict] = None) -> di
             if alias in args and alias not in props:
                 v = args.pop(alias)
                 if real and real in props and args.get(real) is None:
-                    args[real] = v
+                    args[real] = window_to_days(v) if real == "days" else v
     for k in args:
         if k not in props:
             raise ToolInputError(f"unknown argument '{k}'")
@@ -181,6 +195,21 @@ def validate_args(schema: dict, args: Any, aliases: Optional[dict] = None) -> di
     return out
 
 
+async def gather_in_order(budget: Any, fn: Any, items: list) -> list:
+    """``fn`` over ``items``, SEARCH_PARALLEL at a time, results in item order.
+    A failure is raised once its batch has finished, and no later batch starts."""
+    out: list = []
+    for i in range(0, len(items), SEARCH_PARALLEL):
+        budget.batch_low = None
+        batch = await asyncio.gather(*(fn(x) for x in items[i:i + SEARCH_PARALLEL]), return_exceptions=True)
+        budget.settle_batch()
+        for r in batch:
+            if isinstance(r, BaseException):
+                raise r
+        out.extend(batch)
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Shaping helpers (mirrored in node/src/tools.ts)
 # ---------------------------------------------------------------------------
@@ -192,6 +221,9 @@ PRIMARY_ENTITY_TYPES = ["apt_group", "ransomware_group", "malware", "tool", "cam
                         "country", "industry", "attack_type", "mitre_attack"]
 INDICATOR_TYPES = {"ipv4", "ipv6", "domain", "url", "email", "md5", "sha1", "sha256", "btc", "eth", "xmr"}
 MAX_SEARCH_CALLS = 8
+# Terms of one search stage are independent, so they are fetched together. Kept
+# small: one search must not take a handful of API connections at once.
+SEARCH_PARALLEL = 3
 # A stage is good enough to stop laddering at this many hits (search_threats
 # uses the same number for its phrase -> all words -> any word walk).
 ENOUGH_HITS = 3
@@ -589,11 +621,8 @@ class ToolRunner:
             for stage_name, terms, is_words in stages:
                 if calls >= MAX_SEARCH_CALLS:
                     break
-                per_term: list[list[dict]] = []
-                for term in terms:
-                    if calls >= MAX_SEARCH_CALLS:
-                        break
-                    per_term.append(await fetch(term, tf))
+                per_term: list[list[dict]] = await gather_in_order(
+                    self.client.budget, lambda term: fetch(term, tf), terms[:MAX_SEARCH_CALLS - calls])
                 if not per_term:
                     continue
                 if is_words:
@@ -712,10 +741,9 @@ class ToolRunner:
         # the union is the last resort.
         if not good_enough(body) and len(words) >= 2:
             per: list[dict] = []
-            for w in words:
-                if len(w) < 2:
-                    continue
-                wb, wc = await self.client.get("/search", {"q": w, "limit": limit, "days": days})
+            for wb, wc in await gather_in_order(
+                    self.client.budget, lambda w: self.client.get("/search", {"q": w, "limit": limit, "days": days}),
+                    [w for w in words if len(w) >= 2]):
                 cost += wc
                 per.append(wb if isinstance(wb, dict) else {})
             if per:
@@ -825,7 +853,7 @@ class ToolRunner:
     async def tool_leak_site_victims(self, days: int = 7, sector: Optional[str] = None, group: Optional[str] = None,
                                      country: Optional[str] = None, victim: Optional[str] = None, limit: int = 10):
         params = {"days": days, "limit": 100 if victim else limit, "group": group, "country": country.upper() if country else None,
-                  "sector": sector}
+                  "sector": sector, "victim": victim}
         body, cost = await self.client.get("/darkweb/ransomware/victims", params)
         rows = [v for v in (body.get("victims") or []) if isinstance(v, dict)]
         if victim:

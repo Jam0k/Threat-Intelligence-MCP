@@ -1,0 +1,23 @@
+{
+  "name": "threatcluster",
+  "displayName": "ThreatCluster",
+  "version": "1.0.0",
+  "description": "Live, cited cyber threat intelligence: threat briefs, supplier and leak-site checks, CVE triage and indicator lookups.",
+  "author": {
+    "name": "ThreatCluster Ltd",
+    "email": "hello@threatcluster.io",
+    "url": "https://threatcluster.io"
+  },
+  "homepage": "https://threatcluster.io/integrations/mcp",
+  "repository": "https://github.com/Jam0k/Threat-Intelligence-MCP",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "threat intelligence",
+    "cybersecurity",
+    "cve",
+    "ransomware",
+    "ioc",
+    "dark web"
+  ],
+  "privacyPolicyUrl": "https://threatcluster.io/privacy"
+}
