@@ -8,6 +8,9 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "authorizationUrl": "https://login.threatcluster.io/authorize",
+            "tokenUrl": "https://login.threatcluster.io/oauth/token",
+            "registrationUrl": "https://login.threatcluster.io/oidc/register",
             "client": { "mode": "dcr" },
             "resource": "https://threatcluster.io/mcp",
             "baseScopes": ["openid", "email"]
