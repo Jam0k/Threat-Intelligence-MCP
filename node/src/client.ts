@@ -348,7 +348,8 @@ export class ThreatClusterClient {
       if (code === "insufficient_scope" && detail && typeof detail === "object") {
         const granted: string[] = Array.isArray(detail.granted_scopes) ? detail.granted_scopes : [];
         hint = `This key lacks the '${detail.required_scope}' scope (granted: ${granted.join(", ") || "none"}). ` +
-          `Free keys carry the five read scopes; MSSP scopes need a Business or MSSP plan: ${PRICING_URL}`;
+          `Scopes depend on the plan (${PRICING_URL}) and, for a tc_agent_ key, on what was chosen when ` +
+          "it was made; if the plan includes this one, create a new key with it.";
       } else if (code === "lookback_exceeded") {
         const days = detail && typeof detail === "object" && detail.lookback_days ? detail.lookback_days : 7;
         hint = `Free keys see the last ${days} days; Starter sees 90 days and Growth the full archive: ${PRICING_URL}`;

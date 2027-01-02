@@ -195,6 +195,12 @@ def validate_args(schema: dict, args: Any, aliases: Optional[dict] = None) -> di
     return out
 
 
+def rate_limited(e: ApiError, left: list[str]) -> dict[str, Any]:
+    """What a batch lookup adds when a rate limit stops it part way: the results so far are kept."""
+    wait = f" in {e.retry_after} seconds" if e.retry_after is not None else " later"
+    return {"not_checked": left, "stopped": f"Rate limit reached. Look up the not_checked items again{wait}; they have no result yet."}
+
+
 async def gather_in_order(budget: Any, fn: Any, items: list) -> list:
     """``fn`` over ``items``, SEARCH_PARALLEL at a time, results in item order.
     A failure is raised once its batch has finished, and no later batch starts."""
@@ -943,11 +949,14 @@ class ToolRunner:
             return self.shape.cve(body, full=True), cost
         # Batch: in Nov 2026 one user's agent made 1,100 single lookups in
         # bursts of 30-50, one round trip each. Same credits, one tool call.
-        cost, found, missing = 0, [], []
-        for c in wanted:
+        cost, found, missing, stopped = 0, [], [], {}
+        for i, c in enumerate(wanted):
             try:
                 body, c1 = await self.client.get(f"/vulnerabilities/{quote(c, safe='')}")
             except ApiError as e:
+                if e.status == 429 and i:
+                    stopped = rate_limited(e, wanted[i:])
+                    break
                 if e.status != 404:
                     raise
                 cost += e.cost
@@ -955,7 +964,7 @@ class ToolRunner:
                 continue
             cost += c1
             found.append(self.shape.cve(body, full=False) | {"affected": cpe_products(body.get("cpe_configurations"))})
-        return {"requested": len(wanted), "count": len(found), "not_found": missing, "cves": found}, cost
+        return {"requested": len(wanted), "count": len(found), "not_found": missing, **stopped, "cves": found}, cost
 
     # -- exploited_vulnerabilities -------------------------------------------------
     async def tool_exploited_vulnerabilities(self, days: int = 7, kev_only: bool = True, has_exploit: bool = False,
@@ -1033,14 +1042,20 @@ class ToolRunner:
             raise ToolInputError("give at least one indicator")
         if len(wanted) > MAX_BATCH_IOCS:
             raise ToolInputError(f"at most {MAX_BATCH_IOCS} indicators per call")
-        cost, rows = 0, []
-        for v in wanted:
+        cost, rows, stopped = 0, [], {}
+        for i, v in enumerate(wanted):
             kind = guess_indicator_type(v)
             if kind == "email":
                 rows.append({"indicator": v, "type": kind, "seen": None,
                              "note": "email addresses are not looked up through this server"})
                 continue
-            body, c = await self.client.get("/iocs/lookup", {"value": v, "limit": max(limit, 1)})
+            try:
+                body, c = await self.client.get("/iocs/lookup", {"value": v, "limit": max(limit, 1)})
+            except ApiError as e:
+                if e.status != 429 or not any(r["seen"] is not None for r in rows):
+                    raise
+                stopped = rate_limited(e, wanted[i:])
+                break
             cost += c
             clusters = [x for x in (body.get("clusters") or []) if isinstance(x, dict)]
             row: dict[str, Any] = {
@@ -1061,6 +1076,7 @@ class ToolRunner:
         return {
             "checked": len(rows),
             "seen": seen,
+            **stopped,
             "results": rows,
             "note": ("seen=true means threat reporting ThreatCluster tracks names this indicator (cite the report url). "
                      "seen=false means no tracked report names it; that is not a verdict that it is safe."),

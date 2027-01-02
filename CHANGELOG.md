@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.5] - 2027-01-02
+
 ### Added
 - Three more skills in the Claude and ChatGPT plugins: ransomware group, exposure check, and region and sector report.
 
@@ -12,6 +14,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `create_alert_rule` and `create_cve_alert` are marked `openWorldHint: true`, because their alerts go out by email and webhook.
 - `get_threat`: the attack flow and hunting query options no longer name a plan.
 - A story without an attack flow or hunting queries now says so, instead of "nothing matches".
+- `lookup_ioc` and `get_vulnerability`: a rate limit part way through a batch keeps the results so far and lists the rest under `not_checked`.
+- A refused scope now explains that an agent key keeps the scopes chosen when it was made.
 
 ## [0.3.4] - 2027-01-01
 

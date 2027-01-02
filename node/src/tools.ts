@@ -217,6 +217,12 @@ export function validateArgs(schema: ToolSpec["inputSchema"], args: unknown,
   return out;
 }
 
+/** What a batch lookup adds when a rate limit stops it part way: the results so far are kept. */
+function rateLimited(e: ApiError, left: string[]): Record<string, unknown> {
+  const wait = e.retryAfter !== null && e.retryAfter !== undefined ? ` in ${e.retryAfter} seconds` : " later";
+  return { not_checked: left, stopped: `Rate limit reached. Look up the not_checked items again${wait}; they have no result yet.` };
+}
+
 /** `fn` over `items`, SEARCH_PARALLEL at a time, results in item order. A failure
  *  is raised once its batch has finished, and no later batch starts. */
 export async function gatherInOrder<A, B>(budget: Budget, fn: (x: A) => Promise<B>, items: A[]): Promise<B[]> {
@@ -1026,11 +1032,16 @@ export class ToolRunner {
     let cost = 0;
     const found: Record<string, unknown>[] = [];
     const missing: string[] = [];
-    for (const c of wanted) {
+    let stopped: Record<string, unknown> = {};
+    for (const [i, c] of wanted.entries()) {
       let body: any, c1: number;
       try {
         [body, c1] = await this.client.get(`/vulnerabilities/${pyQuote(c)}`);
       } catch (e) {
+        if (e instanceof ApiError && e.status === 429 && i) {
+          stopped = rateLimited(e, wanted.slice(i));
+          break;
+        }
         if (!(e instanceof ApiError) || e.status !== 404) throw e;
         cost += e.cost;
         missing.push(c);
@@ -1039,7 +1050,7 @@ export class ToolRunner {
       cost += c1;
       found.push({ ...this.shape.cve(body, false), affected: cpeProducts(g(body, "cpe_configurations")) });
     }
-    return [{ requested: wanted.length, count: found.length, not_found: missing, cves: found }, cost];
+    return [{ requested: wanted.length, count: found.length, not_found: missing, ...stopped, cves: found }, cost];
   }
 
   async tool_exploited_vulnerabilities(a: { days: number; kev_only: boolean; has_exploit: boolean; severity?: string; vendor?: string; product?: string; limit: number }): Promise<ToolResult> {
@@ -1119,13 +1130,21 @@ export class ToolRunner {
     if (wanted.length > MAX_BATCH_IOCS) throw new ToolInputError(`at most ${MAX_BATCH_IOCS} indicators per call`);
     let cost = 0;
     const rows: Record<string, unknown>[] = [];
-    for (const v of wanted) {
+    let stopped: Record<string, unknown> = {};
+    for (const [i, v] of wanted.entries()) {
       const kind = guessIndicatorType(v);
       if (kind === "email") {
         rows.push({ indicator: v, type: kind, seen: null, note: "email addresses are not looked up through this server" });
         continue;
       }
-      const [body, c] = await this.client.get("/iocs/lookup", { value: v, limit: Math.max(limit, 1) });
+      let body: any, c: number;
+      try {
+        [body, c] = await this.client.get("/iocs/lookup", { value: v, limit: Math.max(limit, 1) });
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.status !== 429 || !rows.some((r) => r.seen !== null)) throw e;
+        stopped = rateLimited(e, wanted.slice(i));
+        break;
+      }
       cost += c;
       const clusters = arr(g(body, "clusters")).filter(isObj);
       const hit = clusters.find((x) => truthy(g(x, "matched_entity_type")));
@@ -1149,6 +1168,7 @@ export class ToolRunner {
     return [{
       checked: rows.length,
       seen,
+      ...stopped,
       results: rows,
       note: "seen=true means threat reporting ThreatCluster tracks names this indicator (cite the report url). " +
         "seen=false means no tracked report names it; that is not a verdict that it is safe.",

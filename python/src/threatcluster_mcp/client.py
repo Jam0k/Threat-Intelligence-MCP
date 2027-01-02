@@ -366,7 +366,8 @@ class ThreatClusterClient:
                 req = detail.get("required_scope")
                 granted = detail.get("granted_scopes") or []
                 hint = (f"This key lacks the '{req}' scope (granted: {', '.join(granted) or 'none'}). "
-                        f"Free keys carry the five read scopes; MSSP scopes need a Business or MSSP plan: {PRICING_URL}")
+                        f"Scopes depend on the plan ({PRICING_URL}) and, for a tc_agent_ key, on what was chosen when "
+                        "it was made; if the plan includes this one, create a new key with it.")
             elif code == "lookback_exceeded":
                 hint = f"Free keys see the last {detail.get('lookback_days', 7) if isinstance(detail, dict) else 7} days; Starter sees 90 days and Growth the full archive: {PRICING_URL}"
             else:
