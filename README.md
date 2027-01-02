@@ -1,5 +1,7 @@
 # ThreatCluster: free threat intelligence MCP server and CTI API
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-jam0k-threat-intelligence-mcp-f1a7c2b0/badge.svg)](https://www.tensorblock.co/mcp/servers/github-jam0k-threat-intelligence-mcp-f1a7c2b0)
+
 A free threat intelligence API (100 credits a day, no card) and an MCP server over it. Ask Claude, Cursor or any MCP client what is new, who was hit, whether a CVE is exploited, and get answers from a live corpus of deduplicated incident clusters, actor and malware profiles, CVEs with KEV and EPSS, and ransomware leak-site victims.
 
 An [MCP](https://modelcontextprotocol.io) server that gives Claude, Cursor, VS Code, Windsurf, Zed and any other MCP client live threat intelligence from [ThreatCluster](https://threatcluster.io) ([setup guide](https://threatcluster.io/integrations/mcp)): incident clusters (one deduplicated story per incident, with a threat score, timeline and extracted entities), entity profiles (actors, malware, tools, vendors, CVEs), CVE records with KEV / EPSS / exploit status, and ransomware leak-site victims.
